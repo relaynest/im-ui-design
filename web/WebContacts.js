@@ -4,7 +4,7 @@ class Component extends Page {
   get centerDialog() { return true; }
   constructor(p) { super(p); this.state = { v: p.c && Chats.who(p.c) ? p.c : 'lin', q: '', view: p.c ? 'main' : 'list', wide: innerWidth }; if (p.make) setTimeout(() => this.make()); addEventListener('resize', () => this.setState({ wide: innerWidth })); }
   demo() { const see = Page.mem.get('seeOn', true); if (this.state.v === 'new') return Friend.reqDemo(this); return [['好友在线状态', [[true, '可以看'], [false, '不可见']], see, v => { Page.mem.set('seeOn', v); this.forceUpdate(); }], ['群发助手', [[true, '开启'], [false, '关闭']], Feat.get('broadcast'), v => { Feat.set('broadcast', v); this.forceUpdate(); }]]; }
-  moved() { if (!/^(new|grp|tag)$/.test(this.state.v) && !Chats.who(this.state.v)) this.setState({ v: 'lin' }); }
+  moved() { const { v, view } = this.state; super.moved(); this.setState({ v: /^(new|grp|tag)$/.test(v) || Chats.who(v) ? v : 'lin', view }); }
   make() { this.setState({ sel: SEL.get('pick', []), pq: '' }); this.open('make'); }
   go(v) { this.setState({ v, view: 'main' }); }
   view() {

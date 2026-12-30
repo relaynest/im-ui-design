@@ -49,8 +49,8 @@
     },
     /* 邀请入群：最近新增的好友在前，已在群里的不能选 */
     invite(d) {
-      const S = this.state, inG = Chats.members(d.k).map(m => m.p), q = (S.iq || '').trim(), sel = S.isel || [], L = Chats.recent().filter(p => (p.n + p.note + p.acc).includes(q));
-      return K.drawer(this, { title: d.make ? '发起群聊' : '邀请好友', body: [K.search(S.iq || '', iq => this.setState({ iq }), '搜好友'), K.pickList(this, L, sel, isel => this.setState({ isel }), k => inG.includes(k) ? '已在群里' : '')],
+      const S = this.state, inG = d.make ? [] : Chats.visible(d.k).map(m => m.p), q = (S.iq || '').trim(), sel = S.isel || [], L = Chats.recent().filter(p => (p.n + p.note + p.acc).includes(q));
+      return K.drawer(this, { title: d.make ? '发起群聊' : '邀请好友', body: [K.search(S.iq || '', iq => this.setState({ iq }), '搜好友'), K.pickList(this, L, sel, isel => this.setState({ isel }), k => inG.includes(k) ? '已在群里' : ''), Chats.hidden(d.k) && K.note('这个群隐藏了成员，已经在群里的人不会重复邀请。')],
         foot: K.btn(sel.length ? '邀请 ' + sel.length + ' 人' : '先选人', () => { this.close(); this.setState({ isel: [] }); this.say('已发出邀请，等群主同意'); }, 'primary', { disabled: !sel.length }) });
     }
   };
@@ -223,7 +223,7 @@
     /* 顶部：连接状态、置顶消息、查找结果返回 */
     heads() {
       const c = this.c, net = Chats.net(), pins = (c.pins || []).map(id => c.l.find(m => m.id === id)).filter(Boolean), last = pins[pins.length - 1], hs = c.hs;
-      const w = Page.store.get('pending', null); // 上一笔付款没查清，回到聊天里也看得到
+      const w = Pay.pending(); // 上一笔付款没查清，回到聊天里也看得到
       return [w && h('div.m-net.re', { role: 'status' }, K.icon('clock', 18), h('span', {}, (w.kind === 'rp' ? '发到「' : '转给「') + Chats.get(w.k).n + '」的 ¥ ' + K.yuan(w.fen) + ' 还没查清'), h('button', { type: 'button', onclick: () => APP ? location.href = (w.kind === 'rp' ? 'SendPacket' : 'Transfer') + '.html?c=' + w.k : Pay.open(this, { k: w.k, kind: w.kind }) }, '去查询')), net !== 'ok' && h('div.m-net', { role: 'status', class: net }, net === 'off' ? K.icon('wifi-off', 18) : h('i.k-spin'), h('span', {}, Chats.netText[net]), net === 'off' && h('button', { type: 'button', onclick: () => { Page.mem.set('net', 're'); this.forceUpdate(); setTimeout(() => { Page.mem.set('net', 'sync'); this.forceUpdate(); }, 900); setTimeout(() => { Page.mem.set('net', 'ok'); this.forceUpdate(); this.seen(); }, 1900); } }, '重新连接')),
         last && h('div.m-pin', {}, h('button', { type: 'button', onclick: () => this.jump(last.id) }, h('b', {}, '置顶'), h('span', {}, this.sender(last).n + '：' + Chats.brief(last))), h('button', { type: 'button', onclick: () => this.open('pins') }, pins.length > 1 ? '共 ' + pins.length + ' 条' : '管理')),
         hs && hs.from && h('div.m-back', {}, h('button', { type: 'button', onclick: () => { Chats.set(c.k, { hs: { ...hs, from: 0 } }); this.open('history'); } }, K.icon('back', 18), '返回查找结果'), h('button', { type: 'button', 'aria-label': '不再返回', onclick: () => this.upd({ hs: { ...hs, from: 0 } }) }, K.icon('close-small', 16)))];
@@ -277,8 +277,9 @@
         merge: d => K.drawer(this, { title: d.t, body: [K.cells(d.l.map(x => ({ t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, x.w + '　' + (x.t || '')), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, x.x) }))), K.note('转发时的内容，原聊天之后的变化不会同步过来。')] }),
         readers(d) {
           if (!Feat.get('seen')) return K.sheet(this, { title: '消息已读情况', body: K.state({ icon: 'lock', t: '已读未读暂未开放' }) });
-          const all = Chats.members(this.key).filter(m => m.p !== 'me'), n = Math.min(d.n, all.length), t = this.state.rt || 0, L = t ? all.slice(n) : all.slice(0, n), rest = this.c.g - 1 - all.length;
-          return K.sheet(this, { title: '消息已读情况', body: [K.seg(['已读 ' + n, '未读 ' + (this.c.g - 1 - n)], t, rt => this.setState({ rt })), L.length ? K.cells(L.map(m => ({ t: m.n, img: m.i }))) : K.state({ t: t ? '大家都看过了' : '还没有人看' }), t && rest > 0 && K.note('另有 ' + rest + ' 人未列出')] });
+          /* 人数照常给，名字只列现在看得到的人（Chats.visible）。名单和人数对不上时写明 */
+          const k = this.key, sum = this.c.g - 1, n = Math.min(d.n, sum), t = this.state.rt || 0, seen = Chats.visible(k).map(m => m.u), all = Chats.members(k).filter(m => m.p !== 'me'), L = (t ? all.slice(n) : all.slice(0, n)).filter(m => seen.includes(m.u)), rest = (t ? sum - n : n) - L.length;
+          return K.sheet(this, { title: '消息已读情况', body: [K.seg(['已读 ' + n, '未读 ' + (sum - n)], t, rt => this.setState({ rt })), L.length ? K.cells(L.map(m => ({ t: m.n, img: m.i }))) : !rest && K.state({ t: t ? '大家都看过了' : '还没有人看' }), rest > 0 && K.note(Chats.hidden(k) ? '这个群隐藏了成员，只列出群主和管理员。另有 ' + rest + ' 人。' : '另有 ' + rest + ' 人未列出')] });
         },
         pins() {
           const c = this.c, adm = !c.g || Chats.role(c.k) !== 'member', L = (c.pins || []).map(id => c.l.find(m => m.id === id)).filter(Boolean).reverse();
@@ -291,9 +292,9 @@
           return K.drawer(this, { title: '转发给', body: [many && K.seg(['逐条转发', '合并转发'], S.how === 'merge' ? 1 : 0, i => this.setState({ how: i ? 'merge' : 'each' })), K.note(many ? msgs.length + ' 条消息' : '「' + Chats.brief(msgs[0] || {}) + '」'), pickTargets(this)], foot: K.btn(S.fsel.length ? '发送给 ' + S.fsel.length + ' 个' : '先选人或群', () => runForward(this, msgs, S.how, S.fsel), 'primary', { disabled: !S.fsel.length }) });
         },
         callPick(d) {
-          const S = this.state, sel = S.csel || [], L = Chats.members(this.key).filter(m => m.p !== 'me'), max = 8;
-          return K.drawer(this, { title: d.video ? '发起群视频' : '发起群语音', body: [K.note('最多选 ' + max + ' 人，通话中还能再邀请。'), K.cells(L.map(m => ({ t: m.n, img: m.i, sel: sel.includes(m.n), go: () => sel.includes(m.n) ? this.setState({ csel: sel.filter(x => x !== m.n) }) : sel.length >= max ? this.say('最多选 ' + max + ' 人') : this.setState({ csel: sel.concat(m.n) }) })))],
-            foot: K.btn(sel.length ? '呼叫 ' + sel.length + ' 人' : '先选人', () => { Page.mem.set('callWith', sel); location.href = (APP ? (d.video ? 'Call' : 'VoiceCall') : d.video ? 'WebCall' : 'WebVoice') + '.html?c=' + this.key; }, 'primary', { disabled: !sel.length }) });
+          const S = this.state, k = this.key, pick = () => Chats.visible(k).filter(m => m.p !== 'me'), L = pick(), sel = (S.csel || []).filter(n => L.some(m => m.n === n)), max = 8; // 看不到的人不列、不能选；选好以后看不到了，也从已选里去掉
+          return K.drawer(this, { title: d.video ? '发起群视频' : '发起群语音', body: [K.note('最多选 ' + max + ' 人，通话中还能再邀请。' + (Chats.hidden(k) ? '这个群隐藏了成员，只能选群主和管理员。' : '')), K.cells(L.map(m => ({ t: m.n, img: m.i, sel: sel.includes(m.n), go: () => sel.includes(m.n) ? this.setState({ csel: sel.filter(x => x !== m.n) }) : sel.length >= max ? this.say('最多选 ' + max + ' 人') : this.setState({ csel: sel.concat(m.n) }) })))],
+            foot: K.btn(sel.length ? '呼叫 ' + sel.length + ' 人' : '先选人', () => { const ok = sel.filter(n => pick().some(m => m.n === n)); if (!ok.length) return this.forceUpdate(); Page.mem.set('callWith', ok); location.href = (APP ? (d.video ? 'Call' : 'VoiceCall') : d.video ? 'WebCall' : 'WebVoice') + '.html?c=' + this.key; }, 'primary', { disabled: !sel.length }) });
         }
       };
     }

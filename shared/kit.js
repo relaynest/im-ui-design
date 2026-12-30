@@ -135,8 +135,28 @@
     get sup() { return Adm.id() === 'sup'; },
     head: () => h('a.adm-me', { href: LOGS }, K.img(STAFF[Adm.id()][1], 32), Adm.name)
   };
-  /* 当前身份平时管不管这一页。原型照常显示，只在演示面板里说明 */
-  const offDuty = f => { const g = MENU.find(([, l]) => l.some(x => x[0] === (SUB[f] || f))), who = OWN[f] || (g && DUTY[g[0]]); return who && !who.includes(Adm.id()) ? '这一页平时由' + who.map(k => STAFF[k][0]).join('、') + '处理。原型照常显示，方便看设计。' : ''; };
+  /* 当前身份平时管不管这一页。资金页按 POWER 真的拦住，其他页只在演示面板里说明 */
+  const offDuty = f => { const g = MENU.find(([, l]) => l.some(x => x[0] === (SUB[f] || f))), who = OWN[f] || (g && DUTY[g[0]]); return who && !who.includes(Adm.id()) ? '这一页平时由' + names(who) + '处理。' + (FUND[f] ? '其他身份只能看，不能操作。' : '原型照常显示，方便看设计。') : ''; };
+  /* 资金权限，和「角色权限」页的表一致：系统管理员也不能动钱。红包和转账额度跟风控规则一样，只有财务主管能改
+   *   Adm.can('payout')           现在能不能做，每次重新读身份和登录状态
+   *   Adm.deny                    不能做时弹窗里写的话
+   *   this.ask(k, { power, old }) 确认前再查一次：没有权限、或 old() 说已经变了，就不执行 fn */
+  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'] };
+  const FUND = { AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'adjust', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'rule' };
+  const names = l => l.map(k => STAFF[k][0]).join('、'), here = () => FUND[location.pathname.split('/').pop().replace('.html', '')];
+  Object.defineProperties(Adm, Object.getOwnPropertyDescriptors({
+    can: k => !Page.mem.get('gate', '') && POWER[k].includes(Adm.id()),
+    get deny() { return Page.mem.get('gate', '') ? '登录状态已经变了，这次没有改动。请重新登录后再试。' : '现在的身份是' + Adm.name + '，没有这项权限。这次没有改动。'; },
+    /* 这一页的按钮出不出现；不是资金页的都出现 */
+    get here() { const k = here(); return !k || Adm.can(k); },
+    /* 资金页顶上的一句说明，有权限时不出现 */
+    tip: () => { const k = here(); return k && !Adm.can(k) && K.tip('你现在是' + Adm.name + '，' + (k === 'trade' ? '没有查看交易流水的权限，这里只展示示例，不能导出。' : '这一页只能看。') + '有权限的是' + names(POWER[k]) + '。', 'info'); },
+    /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
+    book(key, rows) {
+      const S = Page.sample.of(Page.store), all = () => S.get('adm-' + key, rows), save = l => S.set('adm-' + key, l), one = k => all().find(r => r.k === k);
+      return { all, one, put: (r, i, v) => save(all().map(x => (x.k === r.k ? { ...x, c: x.c.map((c, j) => (j === i ? v : c)) } : x))), add: c => save([{ k: 'n' + Date.now() + all().length, c }, ...all()]), old: r => (JSON.stringify(one(r.k)) !== JSON.stringify(r) ? '这一条刚刚在别处改过，这次没有改动。请重新核对。' : '') };
+    }
+  }));
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
   const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image', 1], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
@@ -155,7 +175,7 @@
       h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
-  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, o.body)];
+  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, Adm.tip(), o.body)];
 
   /* ---------- 演示面板 ----------
    * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
@@ -172,7 +192,7 @@
         /\/admin\/(?!AdmLogin)/.test(location.pathname) && pick('登录状态', [['', '正常'], ['out', '登录过期'], ['no', '不能看这一页']], Page.mem.get('gate', ''), v => { Page.mem.set('gate', v); p.forceUpdate(); }),
         pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
-        (window.Friend || /\/admin\//.test(location.pathname)) && pick('示例品牌', [['', '甲（默认）'], ['b', '乙']], Page.sample.id(), v => { Page.sample.set(v); p.forceUpdate(); }),
+        (window.Friend || window.Acct || /\/admin\//.test(location.pathname)) && pick('示例品牌', [['', '甲（默认）'], ['b', '乙']], Page.sample.id(), v => { Page.sample.set(v); p.forceUpdate(); }),
         pick('设计提案', [[false, '隐藏'], [true, '显示']], !!Feat.get('proposal'), v => { Feat.set('proposal', v); p.forceUpdate(); }),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
   };

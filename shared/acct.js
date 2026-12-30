@@ -1,5 +1,6 @@
 /*
  * 示例账户：余额、账单、额度只有这一份，App、网页版、后台都从这里读。
+ * 示例品牌甲、乙各有一个账户：余额、账单、付款单、提现、支付密码锁定、额度都不相通。
  *
  *   Acct.bal()             零钱余额（分）
  *   Acct.bills()           账单，新的在前：付成的单、领到的钱、提现和原有示例合在一起，按单号对得上
@@ -12,9 +13,9 @@
  *   短时间笔数红包和转账各算各的；示例里的「今天」固定是 2026-12-28。
  */
 (function () {
-  const S = Page.store, DAY = '2026-12-28', av = n => '../assets/avatars/' + n + '.svg';
+  const S = Page.sample.of(Page.store, 1), DAY = '2026-12-28', av = n => '../assets/avatars/' + n + '.svg';
   const LIM = { rpMax: '200', rpTotal: '10000', rpCount: '100', rpDay: '20000', rpDayN: '50', trMax: '50000', trDay: '200000', trDayN: '50', winMin: '10', winN: '20', hours: '24' };
-  const WD0 = { id: 'TX20261228103000817', fen: 50000, k: 'card', to: '工商银行 储蓄卡（6021）', name: '宁*', st: 'a', at: '12-28 10:30' };
+  const WD0 = () => ({ id: Page.sample.id() ? 'TX20261228103000829' : 'TX20261228103000817', fen: 50000, k: 'card', to: '工商银行 储蓄卡（6021）', name: '宁*', st: 'a', at: '12-28 10:30' });
   const WD = { a: '待审核', p: '待打款', done: '已到账', rej: '已驳回，已退回', back: '已退回零钱' };
   /* [单号, 类型, 头像, 名称, 时间, 金额（分）, 状态, 说明] */
   const BASE = [
@@ -32,7 +33,7 @@
   const paid = kind => S.get('orders', []).filter(o => o.st === 'ok' && (!kind || o.kind === kind));
   const yuan = v => (v / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
   const Acct = {
-    WD0, LIM,
+    S, LIM, get WD0() { return WD0(); },
     bal: () => S.get('pay', {}).balance ?? 128650,
     move: fen => S.set('pay', { ...S.get('pay', {}), balance: Acct.bal() + fen }),
     /* 领到的红包、收到的转账。同一单号只进一次账 */
@@ -40,7 +41,7 @@
     got(o) { S.load(); if (Acct.has(o.id)) return; S.set('got', S.get('got', []).concat({ at: '今天 10:32', ...o })); Acct.move(o.fen); },
     bills() {
       S.load();
-      const w = [S.get('wd', WD0)].concat(S.get('wds', [])).map(r => ({ id: r.id, k: '提现', i: '', n: '提现到' + r.to.replace(/ 储蓄卡|（.*）/g, ''), at: full(r.at), fen: -r.fen, st: WD[r.st], memo: r.why || '' }));
+      const w = [S.get('wd', WD0())].concat(S.get('wds', [])).map(r => ({ id: r.id, k: '提现', i: '', n: '提现到' + r.to.replace(/ 储蓄卡|（.*）/g, ''), at: full(r.at), fen: -r.fen, st: WD[r.st], memo: r.why || '' }));
       const o = paid().map(o => ({ id: o.id, k: o.kind === 'rp' ? '红包' : '转账', i: o.i, n: (o.kind !== 'rp' ? '转账给' + o.n : o.grp ? '发到「' + o.n + '」' : '发给' + o.n + '的红包'), at: full(o.at), fen: -o.fen, st: o.kind === 'rp' ? '等待领取' : '等对方收款', memo: o.memo || '' })).reverse();
       const g = S.get('got', []).map(g => ({ k: '红包', st: '已存入', memo: '', ...g, at: full(g.at) })).reverse();
       return o.concat(g, w, BASE).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));

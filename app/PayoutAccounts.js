@@ -9,7 +9,7 @@ class Component extends Page {
     const s = { none: k === 'card' ? '添加本人名下的银行卡' : '上传本人的' + P.KIND[k][0], wait: '新收款码在安全等待期，' + P.WAIT + '后可用（示例）', ok: k === 'card' ? '尾号 ' + a.tail : '收款人 ' + a.name, stale: '实名资料变更过，请重新绑定' }[a.st];
     return { t: k === 'card' && a.n ? a.n : P.KIND[k][0], tag: K.tag(t, c), s, icon: P.KIND[k][1], go: () => a.st === 'none' ? (k === 'card' ? (location.href = 'AddCard.html') : this.open('code', { k })) : this.pick && use ? this.choose(k) : this.open(k === 'card' ? 'card' : 'code', { k }) };
   }
-  choose(k) { Page.mem.set('wdto', k); location.href = 'Withdraw.html'; }
+  choose(k) { P.pick.set('wdto', k); location.href = 'Withdraw.html'; }
   drop(k) {
     if (P.live() && P.req().k === k) return this.ask('live', { title: '现在不能解绑', text: '有一笔提现正在用它收款，处理完再解绑。', info: true });
     this.ask('drop', { title: '解绑' + P.KIND[k][0] + '？', text: '解绑后不能用它收提现的钱。重新添加要再等生效。', ok: '解绑', danger: true, toast: '已解绑', fn: () => { P.drop(k); this.closeAll(); } });
@@ -17,7 +17,7 @@ class Component extends Page {
   view() { return K.app({ title: this.pick ? '选择收款方式' : '提现收款资料', back: this.pick ? 'Withdraw.html' : 'Wallet.html', body: [K.cells(['card', 'wx', 'ali'].map(k => this.row(k)), null, '收款人必须是本人，姓名要和实名认证一致。收款资料只给处理提现的财务看。'), !this.pick && K.cells([{ t: '管理银行卡', go: 'Cards.html' }, { t: '向别人收款', s: '出示我的收款码', go: 'ReceiveCode.html' }])] }); }
   upload(k) {
     this.setState({ busy: true, e: '' });
-    setTimeout(() => { const o = this.state.out; this.setState(o ? { busy: false, e: { big: '图片太大，请选 5 MB 以内的图片', bad: '没认出收款码，请上传完整、清楚的收款码', net: '网络不通，没有传上去，请重试' }[o] } : { busy: false, up: k }); }, 700);
+    Page.sample.later(() => { const o = this.state.out; this.setState(o ? { busy: false, e: { big: '图片太大，请选 5 MB 以内的图片', bad: '没认出收款码，请上传完整、清楚的收款码', net: '网络不通，没有传上去，请重试' }[o] } : { busy: false, up: k }); }, 700);
   }
   layers = {
     card() { const a = P.acc('card'); return K.page(this, { title: '银行卡', body: [K.kv([['银行', a.n], ['卡号', '**** ' + a.tail], ['户名', '宁*，和实名一致'], ['状态', P.ST[a.st][0]]]), this.pick && K.btn('用这张卡收款', () => this.choose('card')), K.btn('更换银行卡', 'AddCard.html', 'white'), K.btn('解绑', () => this.drop('card'), 'white', { class: 'red' })] }); },

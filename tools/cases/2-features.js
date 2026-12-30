@@ -85,7 +85,7 @@ test('11 群发：选人、确认、进度、部分失败、记录', WEB, async 
 test('11 群发结果没回来时先查，不能重发', WEB, async k => { await k.open('web/WebBroadcast.html'); await demo(k, '结果没回来'); await k.css('.bc-l .k-cell'); await k.fill('内容', '通知'); await k.tap('发送给 1 人'); await k.tap('发送', { in: '.k-pop' }); await k.wait(1600); ok(await k.has('不要重新发送') && !(await k.has('再发一条')), '允许重发'); await k.tap('查询这次任务'); ok(await k.has('全部发送成功'), '没查到'); });
 
 /* ---------- 12 财务 ---------- */
-test('12 红包和转账额度分开列，有共用窗口和操作记录', WEB, async k => { await k.open('admin/AdmLimits.html?clean=1'); const t = await k.text(); for (const x of ['单笔', '每天', '笔', '生效', '记录']) ok(t.includes(x), '缺少 ' + x); });
+test('12 红包和转账额度分开列，有共用窗口和操作记录', WEB, async k => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); const t = await k.text(); for (const x of ['单笔', '每天', '笔', '生效', '记录']) ok(t.includes(x), '缺少 ' + x); });
 
 /* ---------- 13 用户和安全 ---------- */
 test('13 导入有错时整批不创建，标出错在哪行', WEB, async k => {

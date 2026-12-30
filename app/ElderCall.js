@@ -1,6 +1,7 @@
 // 大字版 · 通话：?kind=video 或 voice，?c= 指定跟谁通话
 class Component extends Page {
   constructor(p) { super(p); this.state = { st: 'ring', spk: true }; }
+  again_() { clearTimeout(this.t); this.componentDidMount(); }
   componentDidMount() { this.t = setTimeout(() => this.state.st === 'ring' && this.setState({ st: 'on' }), 2500); }
   componentWillUnmount() { clearTimeout(this.t); }
   demo() { return [['状态', [['ring', '呼叫中'], ['on', '通话中'], ['busy', '忙线'], ['miss', '没人接'], ['net', '网络断开'], ['deny', '没有权限'], ['end', '结束']], this.state.st, st => { clearTimeout(this.t); this.setState({ st }); }]]; }

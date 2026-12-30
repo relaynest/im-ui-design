@@ -1,13 +1,14 @@
 // 签到：日期和奖励由服务端算，客户端只显示结果。后台「签到」里关掉后，「发现」不再显示入口
 const R = { on: true, base: 10, bonus: [[3, 20], [7, 88]], ...Page.store.get('checkin', {}) };
+const SG = Page.sample.of(Page.mem); // 奖励进零钱，签没签也按示例品牌分开
 class Component extends Page {
-  constructor(p) { super(p); this.state = { t: p.t === 'log' ? 1 : 0, done: Page.mem.get('signed', false), run: 4, st: '' }; }
-  demo() { return [['今天', [[false, '没签'], [true, '已签']], this.state.done, done => { Page.mem.set('signed', done); this.setState({ done }); }], ['签到结果', [['', '成功'], ['wait', '奖励还没到账'], ['err', '失败'], ['kyc', '要先实名']], this.state.st, st => this.setState({ st })], ['功能', [[true, '开启'], [false, '关闭']], Feat.get('checkin'), v => { Feat.set('checkin', v); this.forceUpdate(); }]]; }
+  constructor(p) { super(p); this.state = { t: p.t === 'log' ? 1 : 0, done: SG.get('signed', false), run: 4, st: '' }; }
+  demo() { return [['今天', [[false, '没签'], [true, '已签']], this.state.done, done => { SG.set('signed', done); this.setState({ done }); }], ['签到结果', [['', '成功'], ['wait', '奖励还没到账'], ['err', '失败'], ['kyc', '要先实名']], this.state.st, st => this.setState({ st })], ['功能', [[true, '开启'], [false, '关闭']], Feat.get('checkin'), v => { Feat.set('checkin', v); this.forceUpdate(); }]]; }
   amt(n) { const b = R.bonus.find(x => x[0] === n); return b ? b[1] : R.base; }
   sign() {
     const S = this.state; if (S.st === 'err') return this.say('没有签上，请重试');
     if (S.st === 'kyc') return this.ask('k', { title: '先完成实名认证', text: '奖励会存入零钱，要先确认是你本人。', ok: '去认证', go: 'RealName.html' });
-    Page.mem.set('signed', true); this.setState({ done: true }); this.say(S.st === 'wait' ? '已签到，奖励稍后到账' : '已签到，' + K.yuan(this.amt(S.run + 1)) + ' 元存入零钱');
+    SG.set('signed', true); this.setState({ done: true }); this.say(S.st === 'wait' ? '已签到，奖励稍后到账' : '已签到，' + K.yuan(this.amt(S.run + 1)) + ' 元存入零钱');
   }
   view() {
     const S = this.state, n = S.run + (S.done ? 1 : 0);

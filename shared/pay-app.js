@@ -37,7 +37,7 @@
       const S = this.state, no = Acct.check(this.kind, S.fen, (S.x || {}).count || 1); if (no) { this.closeAll(); return this.ask('p', { title: no.t, text: no.s, info: true }); } // 填完以后额度、开关可能变了
       const tx = Pay.save({ id: Pay.no(), k: this.key, kind: this.kind, fen: S.fen, at: '今天 10:32', ...S.x });
       PayPin.good(); this.closeAll(); this.setState({ step: 'busy', tx, id: tx.id, old: 0, pin: '' });
-      setTimeout(() => {
+      Page.sample.later(() => {
         if (c.out === 'ok') return this.done(tx);
         if (c.out === 'fail') { Pay.finish(tx, 'fail'); return this.setState({ step: 'fail', why: '付款没有成功，零钱没有扣款' }); }
         this.setState({ step: 'wait' });
@@ -47,7 +47,7 @@
       const was = Pay.order(this.state.id); if (was) return this.setState({ step: was.st === 'ok' ? 'ok' : 'fail', why: '已查到：这笔没有付款，零钱没有扣款', tx: was, fen: was.fen }); // 已经在别的页面查清了
       const tx = Pay.pending() || this.state.tx || { id: this.state.id, k: this.key, kind: this.kind, fen: this.state.fen };
       this.setState({ step: 'query' });
-      setTimeout(() => {
+      Page.sample.later(() => {
         const out = Pay.cfg().out;
         if (out === 'off') return this.setState({ step: 'wait', again: 1 });
         if (out === 'slowfail' || out === 'fail') { Pay.finish(tx, 'fail'); this.setState({ step: 'fail', tx, why: '已查到：这笔没有付款，零钱没有扣款' }); } else this.done(tx);

@@ -21,7 +21,7 @@
  *
  * 演示数据：Page.store 存在浏览器本地，各页面、各标签页共用（例如用户端提现，后台能看到）。
  *           Page.mem 只在当前标签页有效（草稿、免打扰、未读）。总览页可以恢复初始数据。
- *           群、好友、申请、授权按示例品牌分开存，见 Page.sample。
+ *           群、好友、申请、授权，以及钱包、账单、提现、支付密码锁定按示例品牌分开存，见 Page.sample。
  *
  * 状态写法：this.state、this.setState(对象或函数)，状态变了页面自动更新。
  */
@@ -48,16 +48,21 @@
   /* 示例品牌：甲（''）和乙（'b'）各存各的，切回来接着上次的进度。当前是哪个只存一处，所有标签页跟着变。
    *   Page.sample.id() / set(v)          当前品牌 / 切换
    *   Page.sample.of(Page.store)         同 Page.store 的 get、set，只是按品牌分开；Page.mem 也一样
-   *   Page.sample.run(id, fn)            在指定品牌里做一件事：付款、上传这类过一会儿才有结果的，回到发起时的品牌 */
+   *   Page.sample.of(box, 1)             同上，但甲沿用原来的键名，浏览器里以前存的演示数据还在
+   *   Page.sample.run(id, fn)            在指定品牌里做一件事
+   *   Page.sample.later(fn, 毫秒)        过一会儿才有结果的（付款、上传）：换了品牌也记到发起时的那个，不改现在这一页的画面 */
   let fixed = null;
   const sample = {
     id: () => { if (fixed !== null) return fixed; store.load(); return store.get('sample', '') === 'b' ? 'b' : ''; },
     set(v) { store.set('sample', v === 'b' ? 'b' : ''); sampled(); },
-    of: b => { const at = k => k + '@' + (sample.id() || 'a'); return { get: (k, d) => b.get(at(k), d), set: (k, v) => b.set(at(k), v) }; },
-    run(id, fn) { const was = fixed; fixed = id || ''; try { return fn(); } finally { fixed = was; } }
+    of: (b, plain) => { const at = k => { const id = sample.id(); return plain && !id ? k : k + '@' + (id || 'a'); }; return { get: (k, d) => b.get(at(k), d), set: (k, v) => b.set(at(k), v), load: () => b.load() }; },
+    run(id, fn) { const was = fixed; fixed = id || ''; try { return fn(); } finally { fixed = was; } },
+    later(fn, ms) { const id = sample.id(); return setTimeout(() => sample.run(id, fn), ms); }
   };
-  /* 品牌换了：没关的弹窗属于上一个品牌，一律关掉，免得确认到另一个品牌里。别的标签页整页重新打开 */
-  const sampled = () => { if (!page || page.at === sample.id()) return; page.at = sample.id(); page.stack = []; page.setState(s => ({ u: { ...(s.u || {}), d: null }, bulk: null, ...(Array.isArray(s.sel) && { sel: [] }) })); if (page.moved) page.moved(); };
+  /* 品牌换了：没关的弹窗、填了一半的内容都属于上一个品牌，这一页重新开始，免得确认到另一个品牌里。别的标签页整页重新打开 */
+  const sampled = () => { if (!page || page.at === sample.id()) return; page.at = sample.id(); page.stack = []; page.moved(); };
+  /* 这一页打开以后品牌已经换了，但还没来得及刷新：这一下点击不算数，先刷新 */
+  const stale = () => { if (!page || page.at === sample.id()) return false; location.reload(); return true; };
 
   const q0 = new URLSearchParams(location.search);
   /* 网页版字号：整体放大。放大后能用的地方变小，高度（--zoom）和断点（data-w、data-h）都按能用的尺寸算，输入栏才不会被挤出屏幕 */
@@ -116,7 +121,7 @@
       if (n === 'key' || n === 'ref' || n === 'html' || n === 'value' || n === 'checked') continue;
       if (n.startsWith('on')) {
         const type = n.slice(2);
-        if (!(type in el._on)) el.addEventListener(type, e => { const fn = el._on[type]; if (fn) { fn(e); if (type === 'input' || type === 'change') Page.flush(); } });
+        if (!(type in el._on)) el.addEventListener(type, e => { if (stale()) return; const fn = el._on[type]; if (fn) { fn(e); if (type === 'input' || type === 'change') Page.flush(); } });
         el._on[type] = x;
       } else if (old[n] !== x) {
         if (x == null || (x === false && !n.startsWith('aria-'))) el.removeAttribute(n); else el.setAttribute(n, x === true && !n.startsWith('aria-') ? '' : String(x));
@@ -228,7 +233,7 @@
       if (type === 'change') event = node.localName === 'textarea' || (node.localName === 'input' && !/^(checkbox|radio)$/.test(node.type)) ? 'input' : 'change';
       el.addEventListener(event, e => {
         const fn = handlers[type];
-        if (typeof fn !== 'function') return;
+        if (typeof fn !== 'function' || stale()) return;
         e.nativeEvent = e;
         fn(e);
         if (type === 'change') Page.flush(), syncControl();
@@ -333,10 +338,18 @@
     }
 
     setState(change, done) {
+      if (fixed !== null && this.at !== undefined && this.at !== fixed) return; // 另一个品牌的延迟结果，不动现在的画面
       this.queue.push([change, done]);
       if (!this.waiting) { this.waiting = true; Promise.resolve().then(() => this.flush()); }
     }
     forceUpdate() { this.setState({}); }
+    /* 换了示例品牌：和重新打开这一页一样。聊天这类要留在原处的页面自己改写 */
+    moved() { this.renew(); }
+    renew() {
+      const n = new this.constructor(this.props); clearTimeout(this.tm);
+      Object.keys(n).forEach(k => { if (!/^(props|queue|tree|waiting|layers|acts)$/.test(k) && typeof n[k] !== 'function') this[k] = n[k]; });
+      this.queue = []; this.forceUpdate(); if (this.again_) this.again_(); // 有计时器的页面在 again_ 里重新开始计时
+    }
 
     flush() {
       this.waiting = false;
@@ -359,13 +372,15 @@
      * say('已保存')            底部浮出一条提示，2.2 秒后消失
      * ask('key', { title, text, ok, danger, input, opts, sel, go, info, fn, toast })
      * 样式在各页 HTML 末尾的 role="dialog" 和 role="status" 两段。
+     * power：后台权限名，打开和确认时都查；old()：返回一句话表示内容已经变了，不执行 fn。
      * App 端：带 opts 时从底部弹出；网页和后台（centerDialog = true）：总在中间。 */
     say(t) {
       clearTimeout(this.tm);
       this.setState(s => ({ u: { ...(s.u || {}), toast: t } }));
       this.tm = setTimeout(() => this.setState(s => ({ u: { ...(s.u || {}), toast: '' } })), 2200);
     }
-    ask(k, d) { this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
+    ask(k, d) { if (d.power && !Adm.can(d.power)) d = this.no_(Adm.deny); this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
+    no_(text) { return { title: '没有生效', text, info: true }; }
     componentWillUnmount() { clearTimeout(this.tm); }
     ui(A) {
       const u = this.state.u || {}, V = u.v || {}, d = u.d, r = {}, web = !!this.centerDialog;
@@ -376,6 +391,7 @@
         if ('val' in a) r['v_' + k] = V[k] ?? a.val;
       });
       const end = v => {
+        const no = d.power && !Adm.can(d.power) ? Adm.deny : d.old && d.old(); if (no) return put({ d: this.no_(no), err: '' });
         const t = String(v ?? '').trim();
         if (d.input && !d.opt && !t) return put({ err: d.need || '请先填写' });
         if (d.num) { const x = K.money(t), no = K.moneyErr(x); if (no) return put({ err: no }); v = x; }
@@ -385,7 +401,7 @@
         if (d.toast) this.say(d.toast.replace('%s', v));
       };
       if (window.K && K.nav) r.nav = K.nav(this);
-      if (window.Adm) r.me = Adm.head();
+      if (window.Adm) { r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.here; r.cant = !r.can; }
       const o = d && d.opts, sheet = o && !web;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',

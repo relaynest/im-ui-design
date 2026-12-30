@@ -148,7 +148,7 @@
     const id = Chats.add(k, { ...m, st: 'sending' }); Chats.settle(page, k, id); return id;
   };
   /* 每条消息只由最近一次操作推进：重试、继续、刷新后恢复都沿用原来的消息标识，所以只会有一个气泡 */
-  const later = (fn, ms) => { const b = Page.sample.id(); setTimeout(() => Page.sample.run(b, fn), ms); }; // 等结果的时候换了示例品牌，结果仍记到原来那个
+  const later = Page.sample.later; // 等结果的时候换了示例品牌，结果仍记到原来那个
   const run = {}, turn = id => (run[id] = (run[id] || 0) + 1), one = (k, id) => Chats.get(k).l.find(x => x.id === id);
   Chats.settle = (page, k, id) => {
     const off = Chats.net() !== 'ok', out = off ? 'net' : Page.mem.get('out', 'ok'), t = turn(id);

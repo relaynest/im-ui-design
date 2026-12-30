@@ -17,6 +17,8 @@ const kit = (p, ctx) => ({
   fill: (label, v) => p.getByLabel(label, { exact: true }).locator('visible=true').last().fill(v).then(() => p.waitForTimeout(30)),
   text: () => p.evaluate(() => document.body.innerText),
   has: async t => (await p.evaluate(() => document.body.innerText)).includes(t),
+  /* 后台换成另一个演示身份，走演示面板：fin 财务主管、acc 财务、sup 系统管理员、ops 运营、cs 客服 */
+  as: async who => { await kit(p, ctx).open('admin/AdmHome.html'); for (const t of ['演示', { fin: '陈立（财务主管）', acc: '许静（财务）', sup: '系统管理员', ops: '阿明（运营）', cs: '小何（客服）' }[who], '收起']) await kit(p, ctx).tap(t); },
   wait: ms => p.waitForTimeout(ms),
   /* 元素是否完整落在屏幕里 */
   inView: async s => p.locator(s).locator('visible=true').first().evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }),

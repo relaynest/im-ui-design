@@ -18,6 +18,6 @@ class Component extends AppPay {
         h('div.pa-total', {}, '¥ ' + K.yuan(fen)), K.btn('塞钱进红包', go, 'danger', { style: 'align-self:center;width:230px;max-width:100%' }),
         h('span.k-grow'), h('p.k-note', { style: 'text-align:center' }, C.hours + ' 小时没领完，剩下的按规则退回零钱')]] });
   }
-  layers = { ...this.layers, one() { const c = Chats.get(this.key); return K.page(this, { title: '发给谁', body: K.cells(Chats.members(c.k).filter(m => m.p !== 'me').map(m => ({ t: m.n, img: m.i, go: () => { this.setState({ to: m.n }); this.close(); } }))) }); } };
+  layers = { ...this.layers, one() { const c = Chats.get(this.key); return K.page(this, { title: '发给谁', body: K.cells(Chats.visible(c.k).filter(m => m.p !== 'me').map(m => ({ t: m.n, img: m.i, go: () => { this.setState({ to: m.n }); this.close(); } }))) }); } };
 }
 Page.mount(Component);

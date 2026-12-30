@@ -1,7 +1,7 @@
 // 提现：选收款方式 → 填金额 → 核对 → 支付密码 → 提交，之后在 WithdrawDone 看进度
 const P = Payout;
 class Component extends Page {
-  constructor(p) { super(p); const r = P.req(); this.state = { a: r.st === 'rej' ? String(r.fen / 100) : '500', k: Page.mem.get('wdto', '') || (r.st === 'rej' ? r.k : 'card'), pin: '' }; }
+  constructor(p) { super(p); const r = P.req(); this.state = { a: r.st === 'rej' ? String(r.fen / 100) : '500', k: P.pick.get('wdto', '') || (r.st === 'rej' ? r.k : 'card'), pin: '' }; }
   demo() { return [['上一笔提现', [['done', '没有在处理的'], ['a', '正在审核'], ['rej', '被驳回']], P.req().st, st => { P.set({ st, why: st === 'rej' ? P.WHY[0] : '' }); this.forceUpdate(); }], ['收款方式', [['ok', '可用'], ['wait', '等待生效'], ['stale', '实名变更']], P.acc(this.state.k).st, st => { P.setAcc(this.state.k, { st }); this.forceUpdate(); }], ['支付密码', [['ok', '已设置'], ['locked', '已锁定']], PayPin.now().pin, pin => { PayPin.put(pin); this.forceUpdate(); }]]; }
   view() {
     const S = this.state, a = P.acc(S.k), r = P.req(), fen = K.fen(S.a), over = fen > P.BAL, bad = { none: '还没有添加，请先添加', wait: '新收款码在安全等待期，请稍后提现', stale: '实名资料变更过，请重新绑定' }[a.st];
@@ -16,7 +16,7 @@ class Component extends Page {
   layers = {
     ok({ fen }) { const S = this.state; return K.sheet(this, { title: '核对提现', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), K.kv([['转到', P.label(S.k)], ['收款人', '宁*（本人）'], ['手续费', '不收'], ['提交后', '这笔钱会先冻结']])], foot: [K.btn('返回修改', () => this.close(), 'plain'), K.btn('确认提现', () => { this.close(); this.setState({ pin: '', e: '' }); this.open('pin', { fen }); })] }); },
     pin({ fen }) {
-      const S = this.state, on = pin => { this.setState({ pin, e: '' }); if (pin.length < 6) return; const r = P.submit(pin, fen, S.k); if (r.ok) { Page.mem.set('wdto', undefined); return location.href = 'WithdrawDone.html'; } this.setState({ pin: '', e: r.e || '' }); if (r.stop) { this.close(); this.say(r.stop); } };
+      const S = this.state, on = pin => { this.setState({ pin, e: '' }); if (pin.length < 6) return; const r = P.submit(pin, fen, S.k); if (r.ok) { P.pick.set('wdto', undefined); return location.href = 'WithdrawDone.html'; } this.setState({ pin: '', e: r.e || '' }); if (r.stop) { this.close(); this.say(r.stop); } };
       if (PayPin.now().pin === 'locked') return K.sheet(this, { title: '支付密码已锁定', body: P.lockView(), foot: [K.btn('忘记密码', 'ForgotPin.html', 'plain'), K.btn('知道了', () => this.closeAll())] });
       return K.sheet(this, { title: '输入支付密码', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), h('a.k-link', { href: 'ForgotPin.html' }, '忘记密码'), K.pin(S.pin, on, S.e)] });
     }

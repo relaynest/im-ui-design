@@ -12,7 +12,7 @@ class Component extends Page {
     };
   }
   row(c) {
-    const pic = c.g ? h('span.c-pic.four', {}, (GROUP[c.k] ? GROUP[c.k].map(Chats.av) : Chats.members(c.k).slice(0, 4).map(m => m.i)).map(src => h('img', { alt: '', src }))) : c.self ? h('span.c-pic.file', {}, K.icon('file-transfer', 24)) : h('img.c-pic', { alt: '', src: c.i });
+    const pic = c.g ? h('span.c-pic.four', {}, (GROUP[c.k] ? GROUP[c.k].map(Chats.av) : Chats.visible(c.k).slice(0, 4).map(m => m.i)).map(src => h('img', { alt: '', src }))) : c.self ? h('span.c-pic.file', {}, K.icon('file-transfer', 24)) : h('img.c-pic', { alt: '', src: c.i });
     return h('a.c-row', { key: c.k, 'data-c': c.k, href: Chats.url(c), class: c.top ? 'top' : null, oncontextmenu: this.hold(c) }, pic,
       h('span.c-main', {}, h('span', {}, h('b', {}, c.n), c.mute ? K.icon('mute-bell', 15) : null, h('small', {}, c.time)), h('span', {}, c.draft ? h('em', {}, '[草稿]') : c.at ? h('em', {}, '[有人@我]') : null, h('span', {}, c.draft || c.text), c.u ? K.badge(c.u > 99 ? '99+' : c.u, c.mute) : c.mark ? h('i', { role: 'img', 'aria-label': '标为未读' }) : null)));
   }

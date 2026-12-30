@@ -6,7 +6,7 @@ class Component extends ChatPage {
     Object.assign(this.state, { cur: Chats.has(p.c) ? p.c : 'family', info: Page.size().w >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: Page.size().w });
     addEventListener('resize', () => { const w = Page.size().w; if ((w >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: w >= 1180 }); if (w !== this.state.wide) this.setState({ wide: w }); });
   }
-  moved() { if (!Chats.has(this.key)) this.setState({ cur: 'family' }); }
+  moved() { const k = this.key; super.moved(); this.setState({ cur: Chats.has(k) ? k : 'family' }); }
   get narrow() { return this.state.wide < 900; }
   componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => (s.pay && s.pay.step === 'form' && !Acct.check('rp', 8800, 5) ? { pay: { ...s.pay, fen: 8800, luck: 1, step: 'confirm' } } : {})); } }
   seen() { if (!this.narrow || this.state.view === 'chat') super.seen(); }

@@ -13,6 +13,7 @@
     }
     componentDidMount() { this.tick = setInterval(() => { if (this.state.st === 'on') this.setState(s => ({ sec: s.sec + 1 })); }, 1000); this.ring(); }
     componentWillUnmount() { super.componentWillUnmount(); clearInterval(this.tick); clearTimeout(this.wait); }
+    again_() { this.ring(); }
     ring() { clearTimeout(this.wait); if (this.state.st === 'ring') this.wait = setTimeout(() => this.state.st === 'ring' && this.setState({ st: 'on', sec: 0 }), 2500); }
     demo() { return [['通话状态', [['ring', '呼叫中'], ['on', '通话中'], ['net', '网络中断'], ['busy', '忙线'], ['miss', '没人接'], ['deny', '没有权限'], ['end', '已结束']], this.state.st, st => { clearTimeout(this.wait); this.setState({ st }); }]]; }
     get back() { return APP ? Chats.url(this.c) : 'WebChat.html?c=' + this.c.k; }
@@ -20,11 +21,11 @@
     get text() { const dev = this.video ? '摄像头和麦克风' : '麦克风'; return { ring: '正在呼叫…', on: this.time, net: '网络中断，正在重新连接…', busy: '对方正在通话中', miss: '对方没有接听', deny: '需要允许使用' + dev, end: '通话结束，时长 ' + this.time }[this.state.st]; }
     get tip() { return { busy: '可以等会儿再打，或者留言', miss: '已经给对方留下未接来电', deny: APP ? '在系统设置里打开权限后，再回来重试' : '点浏览器地址栏左边的图标，选择「允许」，再重试' }[this.state.st]; }
     end() { clearTimeout(this.wait); const s = this.state.st; if (s === 'ring') location.href = this.back; else this.setState({ st: 'end' }); }
-    people() { const M = Chats.members(this.c.k), w = this.state.who; return M.filter(m => m.p !== 'me' && (w ? w.includes(m.n) : M.indexOf(m) < 6)).concat({ n: '我', i: '../assets/avatars/koi.svg', me: 1 }); }
+    people() { const M = Chats.visible(this.c.k), w = this.state.who; return M.filter(m => m.p !== 'me' && (w ? w.includes(m.n) : M.indexOf(m) < 6)).concat({ n: '我', i: '../assets/avatars/koi.svg', me: 1 }); }
     ctl(k, a, b, icon, off) { const on = this.state[k]; return h('button', { type: 'button', 'aria-pressed': !on, class: on ? null : 'off', onclick: () => this.setState({ [k]: !on }) }, h('i', {}, K.icon(on ? icon : off || icon, APP ? 28 : 25)), on ? a : b); }
     after() { const s = this.state.st, L = [s === 'deny' ? ['重试', () => { this.setState({ st: 'ring' }); setTimeout(() => this.ring()); }] : ['再打一次', () => { this.setState({ st: 'ring' }); setTimeout(() => this.ring()); }]]; return h('div.cl-after', {}, L.map(([t, f]) => K.btn(t, f)), K.btn('回到聊天', this.back, 'white')); }
     tiles() { const s = this.state; return h('div.cl-grid', {}, this.people().map((m, i) => h('div', { key: m.n, class: s.st === 'on' && i === 0 ? 'talk' : null }, K.img(m.i, APP ? 72 : 116), h('span', {}, K.icon(m.me ? (s.mic ? 'mic' : 'mic-off') : i % 3 === 2 ? 'mic-off' : 'mic', 16), m.n, s.st === 'ring' && !m.me ? '（呼叫中）' : m.me && this.video && !s.cam ? '（摄像头已关）' : '')))); }
-    inviteLayer() { const S = this.state, now = this.people().map(m => m.n), sel = S.sel || [], L = Chats.members(this.c.k).filter(m => !now.includes(m.n) && m.p !== 'me'); return K.drawer(this, { title: '邀请加入通话', body: L.length ? K.cells(L.map(m => ({ t: m.n, img: m.i, sel: sel.includes(m.n), go: () => this.setState({ sel: sel.includes(m.n) ? sel.filter(x => x !== m.n) : sel.concat(m.n) }) }))) : K.state({ icon: 'group', t: '群成员都在通话里' }), foot: K.btn(sel.length ? '邀请 ' + sel.length + ' 人' : '先选人', () => { this.setState({ who: now.filter(n => n !== '我').concat(sel), sel: [] }); this.close(); }, 'primary', { disabled: !sel.length }) }); }
+    inviteLayer() { const S = this.state, now = this.people().map(m => m.n), sel = S.sel || [], L = Chats.visible(this.c.k).filter(m => !now.includes(m.n) && m.p !== 'me'); return K.drawer(this, { title: '邀请加入通话', body: L.length ? K.cells(L.map(m => ({ t: m.n, img: m.i, sel: sel.includes(m.n), go: () => this.setState({ sel: sel.includes(m.n) ? sel.filter(x => x !== m.n) : sel.concat(m.n) }) }))) : K.state({ icon: 'group', t: Chats.hidden(this.c.k) ? '没有可以邀请的人' : '群成员都在通话里', s: Chats.hidden(this.c.k) ? '这个群隐藏了成员，只能邀请群主和管理员。' : '' }), foot: K.btn(sel.length ? '邀请 ' + sel.length + ' 人' : '先选人', () => { this.setState({ who: now.filter(n => n !== '我').concat(sel), sel: [] }); this.close(); }, 'primary', { disabled: !sel.length }) }); }
     layers = { invite() { return this.inviteLayer(); } };
     view() {
       const S = this.state, c = this.c, V = this.video, over = FULL.includes(S.st), mom = V && c.k === 'mom' && S.st === 'on', g = !!c.g;

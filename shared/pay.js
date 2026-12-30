@@ -3,6 +3,7 @@
  *
  * 只有收到明确的「没有付款」才能重新付。结果不明时先查原来那笔，查清之前不能再付第二笔。
  * 一按「付款」就先存下这笔单（Page.store 的 pending：单号、对象、类型、金额，不存密码），再去提交。
+ * 单子按示例品牌分开；等结果时换了品牌，结果仍记到付款的那个（Page.sample.later）。
  * 刷新、换页面、换到 App 或网页版，看到的都是同一笔；结果按单号记在 orders，同一单号只记一次。
  * 余额、账单、额度，以及支付密码的剩余次数和锁定时间（PayPin）都在 acct.js，界面不写死。
  *
@@ -12,19 +13,19 @@
 (function () {
   const CFG = { out: 'ok', balance: 128650, groupPacket: true };
   const Pay = {
-    cfg: () => { const p = PayPin.now(); return { ...CFG, ...Page.store.get('pay', {}), ...p, ...Acct.lim() }; },
-    put: o => Page.store.set('pay', { ...Page.store.get('pay', {}), ...o }),
-    pending: () => { Page.store.load(); return Page.store.get('pending', null); },
+    cfg: () => { const p = PayPin.now(); return { ...CFG, ...Acct.S.get('pay', {}), ...p, ...Acct.lim() }; },
+    put: o => Acct.S.set('pay', { ...Acct.S.get('pay', {}), ...o }),
+    pending: () => { Acct.S.load(); return Acct.S.get('pending', null); },
     /* 存单：只留这几项 */
-    save(tx) { const c = Chats.get(tx.k), o = { n: c.n, i: c.i, grp: c.g ? 1 : 0, ts: Date.now(), sb: Page.sample.id() }; ['id', 'k', 'kind', 'fen', 'memo', 'luck', 'count', 'only', 'at'].forEach(k => { if (tx[k] != null && tx[k] !== '') o[k] = tx[k]; }); Page.store.set('pending', o); return o; },
-    orders: () => { Page.store.load(); return Page.store.get('orders', []); },
+    save(tx) { const c = Chats.get(tx.k), o = { n: c.n, i: c.i, grp: c.g ? 1 : 0, ts: Date.now(), sb: Page.sample.id() }; ['id', 'k', 'kind', 'fen', 'memo', 'luck', 'count', 'only', 'at'].forEach(k => { if (tx[k] != null && tx[k] !== '') o[k] = tx[k]; }); Acct.S.set('pending', o); return o; },
+    orders: () => { Acct.S.load(); return Acct.S.get('orders', []); },
     order: id => Pay.orders().find(o => o.id === id),
-    /* 查清了：按单号记一次，付成了就扣零钱、进账单，并在聊天里补上这条消息 */
-    finish(tx, st) {
-      const w = Pay.pending(); if (w && w.id === tx.id) Page.store.set('pending', undefined);
-      if (!Pay.order(tx.id)) { Page.store.set('orders', Pay.orders().concat({ ...tx, st })); if (st === 'ok') Acct.move(-tx.fen); }
-      // 聊天按示例品牌分开，消息补到付款时的那个品牌里
-      if (st === 'ok') Page.sample.run(tx.sb, () => { if (!Chats.get(tx.k).l.some(m => m.tx === tx.id)) Chats.add(tx.k, tx.kind === 'rp' ? { tx: tx.id, packet: tx.memo || '恭喜发财', fen: tx.fen, mine: 1, luck: tx.luck, count: tx.count, only: tx.only } : { tx: tx.id, card: { kind: 'tr', fen: tx.fen, s: '等对方收款', st: 'wait', memo: tx.memo } }); });
+    /* 查清了：按单号记一次，付成了就扣零钱、进账单，并在聊天里补上这条消息。单子上记着付款时的品牌（sb），都记到那一个里 */
+    finish: (tx, st) => (tx.sb === undefined ? Pay.end_(tx, st) : Page.sample.run(tx.sb, () => Pay.end_(tx, st))),
+    end_(tx, st) {
+      const w = Pay.pending(); if (w && w.id === tx.id) Acct.S.set('pending', undefined);
+      if (!Pay.order(tx.id)) { Acct.S.set('orders', Pay.orders().concat({ ...tx, st })); if (st === 'ok') Acct.move(-tx.fen); }
+      if (st === 'ok' && !Chats.get(tx.k).l.some(m => m.tx === tx.id)) Chats.add(tx.k, tx.kind === 'rp' ? { tx: tx.id, packet: tx.memo || '恭喜发财', fen: tx.fen, mine: 1, luck: tx.luck, count: tx.count, only: tx.only } : { tx: tx.id, card: { kind: 'tr', fen: tx.fen, s: '等对方收款', st: 'wait', memo: tx.memo } });
     },
     /* 红包种类，核对、结果、聊天里都用这一句 */
     rpText: x => (x.only ? '专属，只有' + x.only + '能领' : (x.luck ? '拼手气' : '普通') + '，' + (x.count || 1) + ' 个'),
@@ -53,7 +54,7 @@
       const grp = S.kind === 'rp' && Chats.get(S.k).g, no = Acct.check(S.kind, S.fen, grp ? +S.count : 1); if (no) return set({ step: 'form', pin: '', amt: Pay.each(S).toFixed(2), err: { amt: no.s } }); // 填完以后额度、开关可能变了
       const tx = Pay.save({ id: Pay.no(), k: S.k, kind: S.kind, fen: S.fen, memo: S.memo, luck: grp ? S.luck : null, count: grp ? +S.count : null, at: '今天 10:32' });
       PayPin.good(); set({ step: 'busy', pin: '', id: tx.id });
-      setTimeout(() => {
+      Page.sample.later(() => {
         if (c.out === 'ok') return Pay.done(page, tx);
         if (c.out === 'fail') { Pay.finish(tx, 'fail'); return set({ step: 'fail', why: '付款没有成功，零钱没有扣款' }); }
         set({ step: 'wait' });
@@ -64,7 +65,7 @@
       const S = page.state.pay, tx = Pay.pending(), set = o => page.setState(s => ({ pay: { ...s.pay, ...o } }));
       if (!tx) { const o = Pay.order(S.id); return set(o ? { ...o, step: o.st === 'ok' ? 'ok' : 'fail', why: '已查到：这笔没有付款' } : { step: 'fail', why: '已查到：这笔没有付款' }); } // 已经在别的页面查清了
       set({ step: 'query' });
-      setTimeout(() => {
+      Page.sample.later(() => {
         const out = Pay.cfg().out;
         if (out === 'off') return set({ step: 'wait', again: (page.state.pay.again || 0) + 1 });
         if (out === 'slowfail' || out === 'fail') { Pay.finish(tx, 'fail'); set({ ...tx, step: 'fail', why: '已查到：这笔没有付款' }); } else Pay.done(page, tx);

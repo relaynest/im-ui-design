@@ -11,10 +11,10 @@
     { k: 'zhang', n: '张大哥', i: av('bamboo'), t: '昨天', real: '张*', acc: 'zhang_dage', l: [{ id: 1, x: '桥修好了，你看看' }, { id: 2, p: '../assets/illustrations/bridge-willow.svg' }] },
     { k: 'hosp', n: '社区医院', i: av('persimmon'), t: '昨天', org: 1, l: [{ id: 1, x: '明天上午体检，请空腹来' }] }
   ];
-  const mem = () => Page.mem.get('elder', {});
+  const E = Page.sample.of(Page.mem), mem = () => E.get('elder', {});
   const Elder = {
     get(k) { const b = L.find(x => x.k === k) || L[0], s = mem()[b.k] || {}; return { ...b, ...s, l: b.l.concat(s.add || []) }; },
-    set(k, o) { const a = mem(); Page.mem.set('elder', { ...a, [k]: { ...a[k], ...o } }); },
+    set(k, o) { const a = mem(); E.set('elder', { ...a, [k]: { ...a[k], ...o } }); },
     add(k, m) { const s = mem()[k] || {}; Elder.set(k, { add: (s.add || []).concat({ id: Date.now(), me: 1, ...m }), t: '刚刚' }); },
     list: () => L.map(x => Elder.get(x.k)),
     text: m => m.x || (m.p ? '[照片]' : m.tr ? (m.me ? '转给对方 ' : '转给你 ') + K.yuan(m.tr) + ' 元' : ''),
