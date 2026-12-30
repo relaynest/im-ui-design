@@ -45,6 +45,7 @@
 | `K.cells([{ t, s, v, img, icon, sw, sel, tag, go }], 标题, 说明)` | 设置行 | `sw` 开关、`sel` 勾选、`off` 不能点、`red` 危险、`pro` 设计提案 |
 | `K.form(K.field({ label, value, on, err, hint, opts, area }))` | 表单 | 错误写在对应的框下面 |
 | `K.moneyField({ label, value, on, err })` | 金额框 | 所有金额共用：读不懂的原样留着并报错；用 `K.fen(v)` 取分，用 `K.moneyErr(v)` 取原因。整数用 `K.whole`、`K.int` |
+| `K.draft()` | 设置页的草稿 | 只记自己改过的项，其他现读；保存时只写 `keys(现在的值)`。`clash` 为真是两边都改过，要先核对。用法见 `kit.js` 里的说明，例子是「签到」和「功能开关和品牌」 |
 | `role="dialog"` | 弹窗 | 焦点、Tab 转圈、背后不可操作、Esc 和还原焦点由 `page.js` 统一处理；正在提交时给 `K.sheet` 传 `lock`，Esc 就不关 |
 | `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`），App、网页版、后台都从这里读；甲、乙两个示例品牌各有一份；不能付时返回原因 |
 | `PayPin.now()`、`PayPin.wrong()`、`PayPin.put('ok')` | 支付密码 | 还能试几次、锁没锁、还要等几分钟，只有这一份（`acct.js`）；每次重新读取，旧页面提交时也会停下 |
