@@ -1,16 +1,14 @@
-// 搜索：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const R = [[0, '../assets/avatars/sail.svg', '老周', '', '', 'FriendCard.html'], [0, '../assets/avatars/cat.svg', '林晓雨', '', '', 'FriendCard.html'], [0, '../assets/avatars/lotus.svg', '妈妈', '', '', 'FriendCard.html'], [0, '../assets/avatars/orchid.svg', '苏念', '', '', 'FriendCard.html'], [0, '../assets/avatars/tea.svg', '何师傅', '空调维修', '', 'FriendCard.html'], [1, '../assets/avatars/sail.svg', '周末徒步群', '包含：老周、陈立', '', 'Group.html'], [1, '../assets/avatars/mountain.svg', '相亲相爱一家人', '包含：爸爸、妈妈、姑姑', '', 'Group.html'], [2, '../assets/avatars/cat.svg', '林晓雨', '周六一起去徒步吗？', '09:48', 'Chat.html'], [2, '../assets/avatars/mountain.svg', '爸爸', '下周三去接你姑姑', '12月24日', 'Chat.html'], [2, '../assets/avatars/lotus.svg', '妈妈', '清蒸还是红烧？', '09:40', 'Chat.html'], [2, '../assets/avatars/tea.svg', '何师傅', '我周日上门，您在家吗', '12月20日', 'Chat.html'], [3, '../assets/avatars/moon.svg', '周报模板.docx', '', '12月20日', 'FileView.html'], [3, '../assets/avatars/moon.svg', '元旦排班表.xlsx', '', '08:35', 'FileView.html']];
-const ACTS = {};
+// 全局搜索：找所有聊天、联系人、群和文件。只找一个聊天里的内容，用聊天设置里的「查找聊天记录」。点结果会定位到原文
 class Component extends Page {
-  constructor(p) { super(p); this.state = { t: 0, q: '周' }; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const n = ['全部', '联系人', '群聊', '聊天记录', '文件'], q = S.q.trim();
-    const cut = (s, p) => { const i = q ? s.indexOf(q) : -1; return { [p + 0]: i < 0 ? s : s.slice(0, i), [p + 1]: i < 0 ? '' : q, [p + 2]: i < 0 ? '' : s.slice(i + q.length) }; };
-    const secs = n.slice(1).map((t, k) => ({ t, k, l: q ? R.filter(r => r[0] === k && (r[2] + (r[3] || '')).includes(q)).map(r => ({ i: r[1], ...cut(r[2], 'n'), ...cut(r[3] || '', 'x'), has: !!r[3], d: r[4] || '', h: r[5] })) : [] })).filter(s => s.l.length && (!S.t || S.t === s.k + 1));
-    return { brand, q: S.q, onQ: e => this.setState({ q: e.target.value }), secs, none: !secs.length, tip: q ? '没有找到「' + q + '」' : '输入名字、群名或聊过的内容', tabs: n.map((t, i) => ({ t, c: S.t === i ? 'var(--brand-text)' : 'var(--ink-label)', b: S.t === i ? brand : 'transparent', go: () => this.setState({ t: i }) })) };
+  constructor(p) { super(p); this.state = { t: Page.mem.get('st', '全部'), q: p.q || Page.mem.get('sq', '周'), st: '' }; }
+  demo() { return [['搜索结果', [['', '正常'], ['load', '加载中'], ['err', '加载失败']], this.state.st, st => this.setState({ st })]]; }
+  set(o) { this.setState(o); if ('q' in o) Page.mem.set('sq', o.q); if (o.t) Page.mem.set('st', o.t); }
+  view() {
+    const S = this.state, q = S.q.trim(), all = S.t === '全部', C = Chats.list(), hot = s => K.mark(s, q), sec = (t, l) => (all || S.t === t) && l.length ? K.cells(all && l.length > 4 ? l.slice(0, 4).concat({ t: h('span', { style: 'color:var(--brand-text)' }, '看全部 ' + l.length + ' 条'), go: () => this.set({ t }) }) : l, t) : null;
+    const hit = f => C.flatMap(c => c.l.filter(m => !m.note && f(m) && (Chats.brief(m) + (m.words || '')).includes(q)).map(m => ({ t: c.n, s: hot(Chats.brief(m)), v: m.t, img: c.i, noArrow: 1, go: Chats.url(c) + '&m=' + m.id })));
+    const L = q ? [sec('联系人', Chats.P.filter(p => (p.n + p.note + p.acc).includes(q)).map(p => ({ t: hot(p.n), s: p.note, img: p.i, noArrow: 1, go: 'FriendCard.html?c=' + p.k }))), sec('群聊', C.filter(c => c.g && (c.n + Chats.members(c.k).map(m => m.n)).includes(q)).map(c => { const w = Chats.members(c.k).filter(m => m.n.includes(q)).map(m => m.n); return { t: hot(c.n), s: w.length ? ['包含：', hot(w.join('、'))] : c.g + ' 人', img: c.i, noArrow: 1, go: Chats.url(c) }; })), sec('聊天记录', hit(m => !m.file)), sec('文件', hit(m => m.file))].filter(Boolean) : [];
+    return [h('header.sr-top', {}, K.search(S.q, q => this.set({ q }), '搜索'), h('a.k-link', { href: 'Main.html' }, '取消')), h('div.sr-tabs', {}, K.chips(['全部', '联系人', '群聊', '聊天记录', '文件'], S.t, t => this.set({ t }))),
+      h('div.k-body.sr', {}, S.st === 'load' ? K.busy('正在搜索') : S.st === 'err' ? K.state({ kind: 'bad', icon: 'wifi-off', t: '没加载出来', s: '请检查网络后重试', btns: K.btn('重试', () => { this.setState({ st: 'load' }); setTimeout(() => this.setState({ st: '' }), 600); }, 'tint') }) : !q ? K.state({ icon: 'search', t: '搜索', s: '输入名字、群名或聊过的内容' }) : L.length ? L : K.state({ icon: 'search', t: '没有找到「' + q + '」', s: '换个词试试' }))];
   }
 }
-
 Page.mount(Component);

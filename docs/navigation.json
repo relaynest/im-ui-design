@@ -226,11 +226,8 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
-   "Main",
    "FriendCard",
-   "Group",
-   "Chat",
-   "FileView"
+   "Main"
   ]
  },
  "ChatInfo": {
@@ -347,7 +344,6 @@
   "status": "现有能力",
   "links": [
    "AddFriend",
-   "Chat",
    "FriendCard",
    "NewFriends",
    "Group",
@@ -408,6 +404,11 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
+   "Viewer",
+   "FriendCard",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
    "Contacts"
   ]
  },
@@ -564,7 +565,37 @@
    "Search",
    "Moments",
    "Scan",
-   "Services"
+   "Services",
+   "CheckIn",
+   "Workbench"
+  ]
+ },
+ "CheckIn": {
+  "title": "签到",
+  "file": "app/CheckIn.html",
+  "group": "发现和动态",
+  "status": "按品牌启用",
+  "links": [
+   "RealName",
+   "Discover"
+  ]
+ },
+ "Workbench": {
+  "title": "工作台",
+  "file": "app/Workbench.html",
+  "group": "发现和动态",
+  "status": "按品牌启用",
+  "links": [
+   "Discover"
+  ]
+ },
+ "LifeServices": {
+  "title": "生活服务",
+  "file": "app/LifeServices.html",
+  "group": "发现和动态",
+  "status": "仅设计提案",
+  "links": [
+   "Discover"
   ]
  },
  "Moments": {
@@ -958,11 +989,19 @@
   "group": "我与设置",
   "status": "现有能力",
   "links": [
+   "Viewer",
+   "FriendCard",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
    "Me",
    "Security",
    "Privacy",
    "PaySettings",
    "Notify",
+   "NetLines",
+   "FontSize",
+   "ChatBg",
    "Elder",
    "Storage",
    "Help",
@@ -980,6 +1019,29 @@
    "Settings"
   ]
  },
+ "FontSize": {
+  "title": "字体大小",
+  "file": "app/FontSize.html",
+  "group": "我与设置",
+  "status": "现有能力",
+  "links": [
+   "Settings"
+  ]
+ },
+ "ChatBg": {
+  "title": "聊天背景",
+  "file": "app/ChatBg.html",
+  "group": "我与设置",
+  "status": "现有能力",
+  "links": [
+   "Viewer",
+   "FriendCard",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
+   "Settings"
+  ]
+ },
  "Notify": {
   "title": "消息通知",
   "file": "app/Notify.html",
@@ -987,7 +1049,7 @@
   "status": "现有能力",
   "links": [
    "Settings",
-   "Members"
+   "Tags"
   ]
  },
  "Privacy": {
@@ -1231,14 +1293,25 @@
   ]
  },
  "WebContacts": {
-  "title": "通讯录",
+  "title": "通讯录、发起群聊、好友分组",
   "file": "web/WebContacts.html",
   "group": "聊天和通话",
   "status": "现有能力",
   "links": [
    "WebChat",
+   "WebBills",
+   "WebBroadcast",
    "WebVoice",
    "WebCall"
+  ]
+ },
+ "WebBroadcast": {
+  "title": "群发助手",
+  "file": "web/WebBroadcast.html",
+  "group": "聊天和通话",
+  "status": "按品牌启用",
+  "links": [
+   "WebContacts"
   ]
  },
  "WebVoice": {
@@ -1314,7 +1387,7 @@
   "links": []
  },
  "AdmLogin": {
-  "title": "登录",
+  "title": "登录 · 验证码和二次验证",
   "file": "admin/AdmLogin.html",
   "group": "概览",
   "status": "现有能力",
@@ -1357,6 +1430,22 @@
    "AdmTrades"
   ]
  },
+ "AdmImport": {
+  "title": "新增和导入用户",
+  "file": "admin/AdmImport.html",
+  "group": "用户",
+  "status": "现有能力",
+  "links": [
+   "AdmUsers"
+  ]
+ },
+ "AdmBans": {
+  "title": "封禁列表",
+  "file": "admin/AdmBans.html",
+  "group": "用户",
+  "status": "现有能力",
+  "links": []
+ },
  "AdmKyc": {
   "title": "实名审核",
   "file": "admin/AdmKyc.html",
@@ -1382,7 +1471,8 @@
   "status": "现有能力",
   "links": [
    "AdmLogs",
-   "AdmGroups"
+   "AdmGroups",
+   "AdmAudit"
   ]
  },
  "AdmInvite": {
@@ -1410,7 +1500,8 @@
   "group": "内容",
   "status": "现有能力",
   "links": [
-   "AdmLogs"
+   "AdmLogs",
+   "AdmAudit"
   ]
  },
  "AdmMoments": {
@@ -1566,6 +1657,22 @@
    "AdmLogs"
   ]
  },
+ "AdmCheckin": {
+  "title": "签到规则和记录",
+  "file": "admin/AdmCheckin.html",
+  "group": "运营",
+  "status": "按品牌启用",
+  "links": []
+ },
+ "AdmApps": {
+  "title": "工作台应用",
+  "file": "admin/AdmApps.html",
+  "group": "运营",
+  "status": "按品牌启用",
+  "links": [
+   "AdmFeatures"
+  ]
+ },
  "AdmServices": {
   "title": "服务号",
   "file": "admin/AdmServices.html",
@@ -1602,6 +1709,37 @@
    "AdmLogs"
   ]
  },
+ "AdmAdmins": {
+  "title": "管理员和登录安全",
+  "file": "admin/AdmAdmins.html",
+  "group": "系统",
+  "status": "现有能力",
+  "links": [
+   "AdmRoles",
+   "AdmAudit"
+  ]
+ },
+ "AdmAudit": {
+  "title": "查询审计 · 密码重置记录",
+  "file": "admin/AdmAudit.html",
+  "group": "系统",
+  "status": "现有能力",
+  "links": []
+ },
+ "AdmLines": {
+  "title": "网络线路",
+  "file": "admin/AdmLines.html",
+  "group": "系统",
+  "status": "现有能力",
+  "links": []
+ },
+ "AdmHealth": {
+  "title": "第三方服务、诊断、网页版性能",
+  "file": "admin/AdmHealth.html",
+  "group": "系统",
+  "status": "现有能力",
+  "links": []
+ },
  "AdmLogs": {
   "title": "操作日志",
   "file": "admin/AdmLogs.html",
@@ -1610,7 +1748,7 @@
   "links": []
  },
  "AdmSettings": {
-  "title": "参数设置（含注册方式）",
+  "title": "参数设置（含注册方式、实名配置）",
   "file": "admin/AdmSettings.html",
   "group": "系统",
   "status": "现有能力",

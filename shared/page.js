@@ -55,6 +55,7 @@
       root.style.setProperty('--brand', brand);
       root.style.setProperty('--brand-text', dark ? `color-mix(in srgb, ${brand} 55%, #fff)` : brand);
     } else brand ? root.setAttribute('data-brand', brand) : root.removeAttribute('data-brand');
+    root.style.zoom = /\/web\//.test(location.pathname) && store.get('zoom', 1) !== 1 ? store.get('zoom', 1) : ''; // 网页版字号：整体放大，版面会按窄窗口重新排
     const fs = +(q0.get('fs') || store.get('fs', 1));
     if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
   }
@@ -308,6 +309,7 @@
         const t = String(v ?? '').trim();
         if (d.input && !d.opt && !t) return put({ err: d.need || '请先填写' });
         if (d.num && !(parseFloat(t) > 0)) return put({ err: '请输入大于 0 的数字' });
+        const bad = d.bad && d.bad(t); if (bad) return put({ err: bad }); // 自定义检查：返回提示文字就不关弹窗
         put({ d: null, err: '', v: { ...V, [u.k]: v } });
         if (d.fn) d.fn(v, u.sel);
         if (d.toast) this.say(d.toast.replace('%s', v));

@@ -675,8 +675,8 @@ button.w-row { cursor: pointer }
 .k-btns.end > .k-btn { flex: none }
 .shell .k-pop .k-field { gap: 6px }
 .shell .k-pop .k-field label { display: flex; flex-direction: column; gap: 6px }
-.shell .k-pop .k-field-c { box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--surface-card) }
-.shell .k-pop .k-field.bad .k-field-c { border-color: var(--danger-text) }
+.shell .k-pop .k-field-c, .adm-set .k-field-c, .bc .k-field-c { box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--surface-card) }
+.shell .k-pop .k-field.bad .k-field-c, .adm-set .k-field.bad .k-field-c { border-color: var(--danger-text) }
 @media (max-width: 1080px) { .adm-split { grid-template-columns: minmax(0, 1fr) } }
 .adm-d .k-kv > div { justify-content: flex-start }
 .adm-d .k-kv > div > span:first-child { width: 96px }
@@ -847,3 +847,72 @@ button.w-row { cursor: pointer }
 .nl .off { color: var(--ink-muted) }
 .nl .dot { width: 18px; display: grid; place-items: center }
 .nl .dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--switch-off) }
+
+/* ---------- 搜索、字号、签到、工作台 ---------- */
+.sr-top { display: flex; align-items: center; gap: 8px; padding: 50px 16px 8px; background: var(--surface-bar); flex-shrink: 0 }
+.sr-top .k-search { flex: 1 }
+.sr-tabs { background: var(--surface-bar); border-bottom: 1px solid var(--divider); padding: 0 8px; flex-shrink: 0 }
+.sr-tabs .k-chips { gap: 4px; flex-wrap: nowrap; padding: 0 }
+.sr-tabs .k-chips button { min-height: 48px; height: 48px; padding: 0 12px; border-radius: 0; background: none; color: var(--ink-label); font-size: var(--txt-16) }
+.sr-tabs .k-chips [aria-selected=true] { color: var(--brand-text); font-weight: 400; box-shadow: inset 0 -3px var(--brand) }
+.sr.k-body { padding: 12px 0; gap: 10px }
+.sr .k-group { background: var(--surface-bar) }
+.sr .k-group-t { padding: 12px 16px 4px }
+.sr .k-cells { background: none; border-radius: 0 }
+.sr mark { font-weight: 500 }
+.dc .k-cell-ic { width: 24px; background: none }
+.fs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+.fs-row button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; min-height: 72px; padding: 10px 4px; border: 2px solid transparent; border-radius: 12px; background: var(--surface-page); color: var(--ink); font: inherit; font-size: var(--txt-14); cursor: pointer }
+.fs-row [aria-checked=true] { border-color: var(--brand); background: var(--brand-wash) }
+.ck-top { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 }
+.ck-top strong { font-size: var(--txt-28); font-weight: 600 }
+.ck-top small, .ck-top span { font-size: var(--txt-14); color: var(--ink-label) }
+.ck-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px }
+.ck-days div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 10px; background: var(--surface-page); font-size: var(--txt-11); color: var(--ink-label) }
+.ck-days i { width: 26px; height: 26px; border-radius: 50%; background: var(--surface-pressed); display: grid; place-items: center; font-style: normal; font-size: var(--txt-13) }
+.ck-days b { font-weight: 500; font-size: var(--txt-13); color: var(--ink) }
+.ck-days .on { background: var(--brand-wash) }
+.ck-days .on i { background: var(--brand); color: var(--ink-on-brand) }
+.wb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px }
+.wb button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--txt-14); cursor: pointer }
+.wb i { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; color: #FFFFFF }
+.wb.plain i { width: 40px; height: 40px; color: var(--brand-text) }
+
+/* ---------- 网页通讯录、群发 ---------- */
+.wc-t, .wc-p { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; box-sizing: border-box; padding: 0 16px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 21px; text-align: left; text-decoration: none; cursor: pointer }
+.wc-t span { flex: 1 }
+.wc-t b { min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: var(--surface-pressed); color: var(--ink-label); font-size: 12px; font-weight: 400; line-height: 20px; text-align: center }
+.wc-t .hot { background: var(--danger); color: #FFFFFF }
+.wc-p { min-height: 62px }
+.wc-p span { flex: 1; display: flex; flex-direction: column }
+.wc-p small { font-size: 13px; color: var(--ink-muted) }
+.wc-p i { width: 8px; height: 8px; border-radius: 50%; background: var(--success) }
+.wc-t.on, .wc-p.on { background: var(--brand-tint) }
+.wc-t:hover:not(.on), .wc-p:hover:not(.on) { background: var(--surface-pressed) }
+.wc-k { padding: 10px 16px 4px; font-size: 13px; color: var(--ink-muted) }
+.wc-main { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; padding: 60px 24px }
+.wc-main > div { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px }
+.wc-main h1 { margin: 0; font-size: 24px; font-weight: 600 }
+.wc-h { display: flex; align-items: center; gap: 20px; margin-bottom: 10px; color: var(--ink-muted) }
+.wc-h h1 { font-size: 26px; color: var(--ink) }
+.wc-r { display: flex; gap: 20px; margin-top: -14px; padding: 14px 0; border-bottom: 1px solid var(--divider-card); font-size: 16px }
+.wc-r > span:first-child { width: 90px; flex-shrink: 0; color: var(--ink-muted) }
+.wc-b { display: flex; gap: 10px; margin-top: 14px }
+.wc-b .primary { flex: 1 }
+.bc { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start }
+.bc-l { max-height: 420px; overflow-y: auto; scrollbar-width: thin }
+.bc .k-toolbar .k-search { flex: 1 }
+@media (max-width: 900px) { .bc { grid-template-columns: minmax(0, 1fr) } .bc-l { max-height: 260px } }
+.wc-r .k-link { min-height: 0; height: 22px; padding: 0 6px }
+.wb-i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #FFFFFF; flex-shrink: 0 }
+.rc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.rc code { padding: 10px; border-radius: 10px; background: var(--surface-page); font: 500 16px var(--font); letter-spacing: 1px; text-align: center }
+.adm-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px }
+.adm-gate { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: var(--surface-page); color: var(--ink) }
+.adm-gate > div { width: min(440px, 100%) }
+.adm-set .k-field label, .bc .k-field label { display: flex; flex-direction: column; gap: 6px }
+.adm-set > .k-btns .k-btn { flex: 0 0 auto }
+.al { flex: 1; min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 40px 24px; background: var(--rail) }
+.al main { width: 100%; max-width: 400px; box-sizing: border-box; border-radius: 22px; background: var(--surface-bar); padding: 38px 34px; display: flex; flex-direction: column; gap: 16px }
+.al h1 { margin: 0; font-size: 25px; font-weight: 600 }
+.al .k-note { padding: 0 }

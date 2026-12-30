@@ -114,11 +114,11 @@
   /* ---------- 后台菜单和页面框架 ---------- */
   const MENU = [
     ['', [['AdmHome', '数据概览']]],
-    ['用户', [['AdmUsers', '用户管理'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
+    ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
     ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6], ['AdmWords', '敏感词']]],
     ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 8], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则'], ['AdmLimits', '红包和转账额度']]],
-    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmVersion', '版本更新']]],
-    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmRoles', '角色权限'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
+    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
+    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
   ];
   const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
   K.MENU = MENU;
@@ -126,15 +126,18 @@
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
   const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image'], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
-  const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebTools: 'WebSettings' };
+  const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebBroadcast: 'WebContacts' };
   let menuOpen = false;
+  /* 后台整页状态：登录过期、没有权限。任何一页都能在演示面板里切换 */
+  const GATE = { out: ['登录已过期', '太久没有操作，请重新登录。没保存的修改不会生效。'], no: ['没有权限看这一页', '请联系系统管理员开通。'] };
   K.nav = p => {
     const file = location.pathname.split('/').pop().replace('.html', ''), cur = SUB[file] || file;
     const n = window.Chats ? Chats.unread() : 0;
     if (Page.inApp) return TABS.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, K.icon(k === cur ? i + '-active' : i, 24), t, k === 'Main' && n > 0 && h('span', {}, n > 99 ? '99+' : n)));
     if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
     if (!/\/admin\//.test(location.pathname)) return null;
-    return [h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
+    const gate = Page.mem.get('gate', '');
+    return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
       h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.map(([k, t, n]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
@@ -151,6 +154,7 @@
     const S = Page.store, look = (k, v) => { S.set(k, v); Page.look(); p.forceUpdate(); }, own = p.demo ? p.demo() : [];
     return [h('button.k-demo-b', { type: 'button', 'aria-expanded': open, onclick: () => { open = !open; p.forceUpdate(); } }, open ? '收起' : '演示'),
       open && h('div.k-demo-p', { role: 'region', 'aria-label': '演示状态' }, h('strong', {}, '演示状态'), h('small', {}, '只用来看不同情况，不是界面的一部分'), own.filter(Boolean).map(r => pick(...r)),
+        /\/admin\/(?!AdmLogin)/.test(location.pathname) && pick('登录状态', [['', '正常'], ['out', '登录过期'], ['no', '不能看这一页']], Page.mem.get('gate', ''), v => { Page.mem.set('gate', v); p.forceUpdate(); }),
         pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
@@ -161,6 +165,9 @@
   const FEAT = { videoResume: false, videoMax: 500, voiceSave: false, checkin: true, workbench: true, broadcast: true };
   window.Feat = { get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }) };
 
+  /* 把搜索词标出来 */
+  K.mark = (s, q) => { const i = q ? s.indexOf(q) : -1; return i < 0 ? s : h('span', {}, s.slice(0, i), h('mark', {}, q), s.slice(i + q.length)); };
+
   /* 金额：分 → 1,234.56 */
   K.yuan = fen => (fen / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   K.bytes = s => new TextEncoder().encode(s).length;
@@ -169,4 +176,6 @@
   K.badPassword = p => { const n = K.bytes(p); return !p ? '请输入密码' : n < 8 ? '密码太短，至少 8 个字符' : n > 64 ? '密码太长，最多 64 个英文字符，一个汉字算 3 个' : ''; };
   K.badPhone = t => (/^\d{7,11}$/.test(t) ? '' : '请输入正确的手机号');
   window.K = K;
+  // 后台菜单很长，打开页面时把当前这一项滚到能看见
+  addEventListener('load', () => { const e = document.querySelector('.adm-rail [aria-current]'), b = e && e.closest('.adm-rail'); if (b && e.offsetTop + e.offsetHeight > b.clientHeight - 60) b.scrollTop = e.offsetTop - b.clientHeight / 2; });
 })();

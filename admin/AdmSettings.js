@@ -5,7 +5,7 @@ const BASE = { wallet: '开启', topup: '50000', hours: '工作日 9:00 到 18:0
 class Component extends Page {
   get centerDialog() { return true; }
   constructor(p) { super(p); this.now_ = { ...BASE, ...Page.store.get('params', {}), ...Reg.get() }; this.state = { v: { ...this.now_ } }; }
-  demo() { return [['保存结果', [['', '成功'], ['fail', '保存失败'], ['old', '别人刚改过']], this.state.out || '', out => this.setState({ out })]]; }
+  demo() { return [['保存结果', [['', '成功'], ['fail', '保存失败'], ['old', '别人刚改过']], this.state.out || '', out => this.setState({ out })], ['实名配置', [['live', '已生效'], ['none', '没有配置'], ['bad', '校验失败']], (this.state.k || {}).store || 'live', store => this.setState({ k: { key: store === 'none' ? 'none' : 'live', days: '180', who: '客服', store } })]]; }
   diff() {
     const N = { wallet: '零钱功能', topup: '单笔充值最多', hours: '财务工作时间', noKyc: '没实名能用零钱吗', idle: '自动退出后台', invite: '每人最多邀请', area: '可以注册的地区', mode: '注册开关', app: 'App 注册方式', web: '网页版注册方式', sms: '短信服务' };
     const show = (k, x) => ({ mode: MODE, app: WAY, web: WAY.concat([['follow', '跟随 App']]) }[k] || []).find(a => a[0] === x)?.[1] || (typeof x === 'boolean' ? (x ? '已开通' : '未开通') : x);
@@ -26,7 +26,14 @@ class Component extends Page {
       h('div.adm-col', {}, box('零钱、充值和提现', K.set('零钱功能', '关闭后，App 和网页版都看不到零钱', K.select('零钱功能', v.wallet, ['开启', '关闭'], set('wallet'))), K.set('钱包币种', '所有零钱、红包、转账都用它', '人民币（¥）'), num('topup', '单笔充值最多', '', '元'), K.set('提现手续费', '', '不收'), K.set('财务工作时间', '用户在充值页能看到', K.input('财务工作时间', v.hours, set('hours'))), K.set('没实名能用零钱吗', '', K.select('没实名能用零钱吗', v.noKyc, ['不能', '只能收款'], set('noKyc')))),
         box('红包和转账', K.cells([{ t: '单笔、每天额度和笔数', go: 'AdmLimits.html' }, { t: '风控规则', go: 'AdmRisk.html' }])),
         box('后台安全', num('idle', '多久没操作自动退出后台', '', '分钟')),
-        this.brand && this.brand()))] });
+        this.kyc(box)))] });
+  }
+  /* 实名配置：没配好之前，用户不能提交实名 */
+  kyc(box) {
+    const k = this.state.k || Page.store.get('kyc', { key: 'live', store: 'live', days: '180', who: '客服' }), T = { none: ['没有配置', 'none'], bad: ['校验失败', 'bad'], saved: ['已保存，没生效', 'wait'], live: ['已生效', 'ok'] }, put = o => { const n = { ...k, ...o }; this.setState({ k: n }); return n; }, st = [k.key, k.store].includes('none') ? 'none' : [k.key, k.store].includes('bad') ? 'bad' : k.dirty ? 'saved' : 'live';
+    return box(['实名配置 ', K.tag(...T[st])], K.set('资料加密', '姓名和身份证号加密保存', K.tag(...T[k.key])), K.set('证件照片存放', '单独存放，只有审核员能看', K.tag(...T[k.store])), K.set('谁来审核', '', K.select('谁来审核', k.who, ['客服', '客服和财务', '系统管理员'], who => put({ who, dirty: 1 }))), K.set('照片保留多久', '审核结束后开始算', K.select('照片保留多久', k.days, [['30', '30 天'], ['180', '180 天'], ['365', '1 年']], days => put({ days, dirty: 1 }))),
+      st === 'none' || st === 'bad' ? K.tip(st === 'none' ? '还没配置好，用户现在不能提交实名。' : '检查没有通过，用户现在不能提交实名。', st === 'bad' ? 'bad' : 'wait') : null,
+      K.btns(K.btn('检查配置', () => this.say({ none: '还没有配置', bad: '证件存放位置连不上，请在「第三方服务」里检查', saved: '检查通过，点「让修改生效」', live: '检查通过' }[st]), 'plain'), K.btn('让修改生效', () => { Page.store.set('kyc', put({ dirty: 0 })); this.say('已生效'); }, 'tint', { disabled: st !== 'saved' })));
   }
   layers = {
     diff({ d }) {

@@ -53,6 +53,9 @@ GroupQR=群二维码
 GroupAdmin=群管理
 ## 发现和动态
 Discover=发现
+CheckIn=签到@b
+Workbench=工作台@b
+LifeServices=生活服务@p
 Moments=朋友动态@p
 PostMoment=发动态@p
 MomentDetail=动态详情@p
@@ -92,6 +95,8 @@ MyInfo=个人信息
 MyQR=我的二维码
 Settings=设置
 NetLines=线路与网络
+FontSize=字体大小
+ChatBg=聊天背景
 Notify=消息通知
 Privacy=隐私
 Security=账号与安全
@@ -121,7 +126,8 @@ WebRegister=注册（跟随后台设置）
 WebRegisterSms=注册 · 短信验证码
 ## 聊天和通话
 WebChat=聊天
-WebContacts=通讯录
+WebContacts=通讯录、发起群聊、好友分组
+WebBroadcast=群发助手@b
 WebVoice=语音通话
 WebCall=多人视频通话
 WebStates=异常状态（5 种）
@@ -133,11 +139,13 @@ WebSettings=设置
 WebMoments=动态@p
 [admin]
 ## 概览
-AdmLogin=登录
+AdmLogin=登录 · 验证码和二次验证
 AdmHome=数据概览
 ## 用户
 AdmUsers=用户管理
 AdmUser=用户详情
+AdmImport=新增和导入用户
+AdmBans=封禁列表
 AdmKyc=实名审核@b
 AdmGroups=群组管理
 AdmGroup=群详情
@@ -163,10 +171,16 @@ AdmLimits=红包和转账额度@b
 AdmRisk=风控规则@p
 ## 运营
 AdmNotice=系统通知
+AdmCheckin=签到规则和记录@b
+AdmApps=工作台应用@b
 AdmServices=服务号@p
 AdmVersion=版本更新
 ## 系统
 AdmFeatures=功能开关和品牌
 AdmRoles=角色权限
+AdmAdmins=管理员和登录安全
+AdmAudit=查询审计 · 密码重置记录
+AdmLines=网络线路
+AdmHealth=第三方服务、诊断、网页版性能
 AdmLogs=操作日志
-AdmSettings=参数设置（含注册方式）
+AdmSettings=参数设置（含注册方式、实名配置）

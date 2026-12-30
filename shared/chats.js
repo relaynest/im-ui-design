@@ -62,7 +62,7 @@
     get(k) {
       const b = base(k), s = mem()[b.k] || {}, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
       const last = s.add && s.add.length ? l[l.length - 1] : null;
-      return { ...b, n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
+      return { bg: Page.store.get('bg', ''), ...b, n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
     },
     set(k, o) { const a = mem(); Page.mem.set('conv', { ...a, [k]: { ...a[k], ...(typeof o === 'function' ? o(Chats.get(k)) : o) } }); },
     add(k, m) { const s = mem()[k] || {}, id = 1000 + Date.now() % 1e9 + (s.add || []).length; Chats.set(k, { add: (s.add || []).concat({ id, t: '刚刚', me: 1, ...m }), hide: 0, at: s.at, last: Date.now() }); return id; },

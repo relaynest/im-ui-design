@@ -7,8 +7,7 @@
   const APP = Page.inApp;
   const FACES = [...'😀😄😂🤣😊😍😘🥰😎🤔😴😭😅😳😡🥳👍👌👏🙏💪🤝🌹❤🎉🎂🍺🍵🧧🏮🥟🍊'];
   const BAN = ['1 分钟', '10 分钟', '1 小时', '1 天', '1 周', '1 个月', '永久'];
-  const mark = (s, q) => { const i = q ? s.indexOf(q) : -1; return i < 0 ? s : [s.slice(0, i), h('mark', {}, q), s.slice(i + q.length)]; };
-  K.mark = mark;
+  const mark = K.mark;
 
   /* ---------- 群成员、禁言、审批：成员页和聊天页共用 ---------- */
   const can = (role, m) => m.p !== 'me' && (role === 'owner' || (role === 'admin' && !m.role));
