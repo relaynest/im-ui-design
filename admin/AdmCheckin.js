@@ -1,17 +1,57 @@
 // 签到规则和记录，数据在 ../shared/checkin.js。改规则只有系统管理员能做，补发只有财务能做，互不包含
-// 规则只影响之后的签到。补发认原记录：人、日期、金额都不变；没有返回结果的先查账。发错了走人工调账
-const ST = { ok: ['已到账', 'ok'], wait: ['待确认', 'wait'], fail: ['发放失败', 'bad'] }, yuan = x => (x / 100).toFixed(2), str = JSON.stringify, pickRule = r => ({ on: r.on, base: r.base, bonus: r.bonus });
-const say = r => '每天 ' + yuan(r.base) + ' 元' + r.bonus.map(([d, m]) => '，连续 ' + d + ' 天 ' + yuan(m) + ' 元').join('') + (r.on ? '' : '，已关闭');
+// 改规则时只记自己改过的项，按档位编号对应；保存时读最新的规则合并。规则只影响之后的签到。补发认原记录：人、日期、金额都不变；没有返回结果的先查账。发错了走人工调账
+const ST = { ok: ['已到账', 'ok'], wait: ['待确认', 'wait'], fail: ['发放失败', 'bad'] }, yuan = x => (x / 100).toFixed(2), str = JSON.stringify;
+const say = r => '每天 ' + yuan(r.base) + ' 元' + r.bonus.map(b => '，' + tier(b)).join('') + (r.on ? '' : '，已关闭'), tier = ([d, m]) => '连续 ' + d + ' 天 ' + yuan(m) + ' 元', onOff = v => (v ? '开启' : '关闭');
+/* 规则摊平成一项一项：on、base，每一档三项：编号（在不在）、编号.d（天数）、编号.m（金额，分）。草稿、比较、合并都按项来 */
+const live = () => { const R = Sign.rule(), L = { on: R.on, base: R.base }; R.ids.forEach((id, i) => { L[id] = 1; L[id + '.d'] = R.bonus[i][0]; L[id + '.m'] = R.bonus[i][1]; }); return L; };
+const tiers = L => Object.keys(L).filter(k => L[k + '.d'] !== undefined), pair = (L, id) => (L && L[id] ? [L[id + '.d'], L[id + '.m']] : null);
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.old = pickRule(Sign.rule()); this.state = { t: +p.t || 0, v: this.old, q: '', f: '', re: 'ok', chk: 'ok' }; }
+  constructor(p) { super(p); this.d = K.draft(); this.seen = live(); this.adds = []; this.from = this.seen; this.state = { t: +p.t || 0, q: '', f: '', re: 'ok', chk: 'ok', ack: '' }; }
   demo() { const S = this.state; return [['补发结果（演示提案）', [['ok', '已到账'], ['wait', '没有返回结果'], ['fail', '还是失败']], S.re, re => this.setState({ re })], ['查账结果', [['ok', '查到已到账'], ['', '还没有结果'], ['no', '确认没有到账']], S.chk, chk => this.setState({ chk })]]; }
-  /* 规则在别处改过：我改的几项留着，其他换成最新的，先核对再保存 */
-  fresh() { const n = pickRule(Sign.rule()); if (str(n) === str(this.old)) return ''; const S = this.state, mine = Object.keys(n).filter(k => str(S.v[k]) !== str(this.old[k])); this.old = n; this.setState({ v: { ...n, ...Object.fromEntries(mine.map(k => [k, S.v[k]])) }, b: mine.includes('base') ? S.b : undefined }); return '签到规则刚刚在别处改过，现在是：' + say(n) + '。这次没有保存，你的修改还在，请核对后再保存。'; }
-  save(v) {
-    const was = this.old; Page.store.set('checkin', { base: v.base, bonus: v.bonus }); Feat.set('checkin', v.on); this.old = pickRule(v); this.forceUpdate();
-    Adm.log('修改签到规则', '签到', say(was) + ' → ' + say(v));
+  /* 改一项。这一页还没有别的改动时，从现在看到的规则重新算起 */
+  put(k, x, v) { if (!this.changes(this.seen).length) { this.from = this.seen; this.adds = this.adds.filter(id => this.d.on(id, this.seen)); } this.d.put(k, x, v, this.seen); this.setState({ e: '', ack: this.from === this.seen ? '' : this.state.ack }); }
+  add() { const L = this.seen, l = this.list(L), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n = ((l[l.length - 1] || { v: [1] }).v[0] || 1) + 7; this.put(id, '', 1); this.adds = this.adds.concat(id); this.put(id + '.d', String(n), n); this.put(id + '.m', '1.00', 100); }
+  del(id) { ['.d', '.m'].forEach(x => this.d.drop(id + x)); if (this.adds.includes(id)) { this.adds = this.adds.filter(x => x !== id); this.d.drop(id); this.setState({ e: '' }); } else if (this.seen[id]) this.put(id, '', 0); else this.setState({ e: '' }); }
+  /* 画面上的每一档：最新的规则，加上我改的。text 是输入框里的字，v 是读出来的数；gone 表示别处去掉了、我这边还在改 */
+  list(L) {
+    const d = this.d, lost = d.keys(L).filter(k => /\.[dm]$/.test(k)).map(k => k.slice(0, -2)).filter((id, i, a) => a.indexOf(id) === i && !L[id] && !this.adds.includes(id)), row = id => { const o = L[id] ? L : lost.includes(id) ? d.was(id + '.m') || d.was(id + '.d') : {}, one = (x, show) => { const k = id + x, t = d.text(k, L); return [t ?? show(o[k]), d.on(k, L) || o[k] === undefined ? d.val(k, L) : o[k]]; }, [dt, dv] = one('.d', String), [mt, mv] = one('.m', yuan); return { id, text: [dt, mt], v: [dv, mv], gone: lost.includes(id) }; };
+    return tiers(L).filter(id => d.val(id, L)).concat(lost, this.adds).map(row);
   }
+  /* 我要改的几处：[名称, 改了什么, 开始改时、现在、保存后（两边都改了才有）] */
+  changes(L) {
+    const d = this.d, l = this.list(L), out = [], both = (k, f) => d.clash(k, L) && [f(d.was(k)[k]), f(L[k]), f(d.val(k, L))], f = p => (p ? tier(p) : '已去掉');
+    if (d.on('on', L)) out.push(['签到功能', onOff(L.on) + ' → ' + onOff(d.val('on', L)), both('on', onOff)]);
+    if (d.on('base', L)) out.push(['每天奖励', yuan(L.base) + ' → ' + yuan(d.val('base', L)) + ' 元', both('base', x => yuan(x) + ' 元')]);
+    tiers(L).filter(id => d.on(id, L)).forEach(id => { const o = pair(d.was(id), id), n = pair(L, id); out.push(['连续 ' + n[0] + ' 天', '去掉（' + yuan(n[1]) + ' 元）', str(o) !== str(n) && [f(o), f(n), '去掉这一档']]); });
+    l.forEach(({ id, v, gone }) => {
+      const n = pair(L, id); if (this.adds.includes(id)) return out.push(['加一档', tier(v)]); if (!gone && str(n) === str(v)) return;
+      const o = pair(d.was(d.on(id + '.d', L) ? id + '.d' : id + '.m'), id); out.push([gone ? '重新加上' : '连续 ' + n[0] + ' 天', gone ? tier(v) : [n[0] !== v[0] && '天数改为 ' + v[0] + ' 天', n[1] !== v[1] && yuan(n[1]) + ' → ' + yuan(v[1]) + ' 元'].filter(Boolean).join('，'), str(o) !== str(n) && [f(o), f(n), tier(v)]]);
+    });
+    return out;
+  }
+  /* 合并后的整份规则，检查和保存都用它 */
+  next(L) { const l = this.list(L); return { on: this.d.val('on', L), base: this.d.val('base', L), bonus: l.map(r => r.v), ids: l.map(r => r.id) }; }
+  wrong(v) { const D = v.bonus.map(b => b[0]); return v.bonus.some(b => !(b[0] > 1)) ? '连续天数要大于 1' : new Set(D).size < D.length ? '连续天数不能重复' : [v.base, ...v.bonus.map(b => b[1])].some(x => !(x > 0 && x <= 10000)) ? '奖励要在 0.01 到 100 元之间' : ''; }
+  reset(o) { this.d.clear(); this.adds = []; this.from = this.seen = live(); this.setState({ e: '', ack: '', step: 0, ...o }); }
+  layers = {
+    /* 确认框：数字现读。别处改过规则就先停下来，列清楚再点一次才保存 */
+    rule() {
+      const S = this.state, L = live(), C = this.changes(L), v = this.next(L), e = this.wrong(v), both = C.filter(c => c[2]), end = o => { this.setState({ step: 0, ...o }); this.close(); }, now = pr => ({ on: pr.on, base: pr.base, bonus: tiers(pr).map(id => pair(pr, id)) });
+      const ok = () => {
+        if (!Adm.can('sign')) { end(); return this.ask('no', this.no_(Adm.deny)); }
+        const n = str(live()); if (n !== str(this.from) && n !== S.ack) return this.setState({ ack: n, step: 1 }); if (n !== str(L)) return this.forceUpdate();
+        const { on, ...r } = v; Page.store.set('checkin', r); if (on !== L.on) Feat.set('checkin', on);
+        Adm.log('修改签到规则', '签到', C.map(c => c[0] + '：' + c[1]).join('；')); this.reset(); this.close(); this.say('已保存，已生效');
+      };
+      if (!C.length) return K.sheet(this, { title: '没有要保存的修改', w: 480, body: K.note('你填的内容，和现在生效的规则一样。'), foot: [K.btn('知道了', () => { this.reset(); this.close(); })] });
+      return K.sheet(this, { title: S.step ? '请再核对一遍' : '保存签到规则？', w: 480, body: [
+        S.step > 0 && [K.tip('签到规则刚刚在别处改过，这次还没有保存。你的修改还在，别处改的也会保留。', 'wait'), K.kv([['现在生效的', say(now(L))]])],
+        K.note('你要改的'), K.kv(C.map(c => [c[0], c[1]])), both.map(c => [K.tip('「' + c[0] + '」两边都改了，保存后以你的为准。', 'wait'), K.kv([['你开始改时', c[2][0]], ['现在', c[2][1]], ['保存后', c[2][2]]])]),
+        e ? K.tip('和最新的规则合在一起不对：' + e + '。请回去改好再保存。', 'bad') : [K.note('保存后的规则'), K.kv([[onOff(v.on), say({ ...v, on: true })]]), K.note('只影响之后的签到，已经发的奖励不变。没到账的奖励，仍按签到当时的金额补发。')]],
+      foot: [K.btn(e ? '回去修改' : '再看看', () => end(e ? { e } : {}), 'plain'), !e && K.btn(S.step ? '核对过了，保存' : '保存', ok)] });
+    }
+  };
   rows() {
     const S = this.state, fin = Adm.can('bonus'), ops = Adm.can('apply'), moved = (id, st) => () => { const c = Sign.get(id); return c.st === st ? '' : '这一笔刚刚已经处理过，现在是「' + ST[c.st][0] + '」。这次没有改动。'; }, who = r => r.n + '，' + r.day + ' 签到，' + yuan(r.fen) + ' 元', bad = t => this.ask('no', this.no_(t));
     const pay = r => this.ask('re' + r.id, { power: 'bonus', old: moved(r.id, 'fail'), title: '重新发放 ' + yuan(r.fen) + ' 元？', text: '补给' + r.n + '，' + r.day + ' 连续第 ' + r.run + ' 天的奖励，单号 ' + r.id + '。金额按签到当时的规则，同一单号只会入账一次。', ok: '发放', fn: () => { const n = Sign.pay(r.id, S.re); if (!n) return bad(moved(r.id, 'fail')()); Adm.log('补发签到奖励', r.id, who(r) + '，' + ST[n.st][0]); this.forceUpdate(); this.say({ ok: '已到账', wait: '没有返回结果，请先查账，不要再发', fail: '还是没有发出，可以稍后再试' }[n.st]); } });
@@ -24,13 +64,14 @@ class Component extends Page {
         r.st === 'fail' && fin ? K.ops([{ t: '重新发放', go: () => pay(r) }, r.req && { t: '看申请', go: () => this.ask('rq', { title: r.req.by + '的申请', text: r.req.memo, info: true }) }]) : r.st === 'wait' && fin ? K.ops([{ t: '查账', go: () => check(r) }]) : r.st === 'fail' && ops && !r.req ? K.ops([{ t: '申请处理', go: () => apply(r) }]) : r.st === 'fail' && r.req ? '已申请，等财务处理' : ''] })), { label: '签到记录', min: 900 }), K.note('奖励发错了，请用「人工调账」处理，不能直接改记录。')];
   }
   view() {
-    const S = this.state, v = S.v, set = o => this.setState(s => ({ v: { ...s.v, ...o }, e: '' })), may = Adm.can('sign'), dirty = str(v) !== str(this.old), num = (val, on, l) => h('input.k-input', { 'aria-label': l, inputmode: 'decimal', disabled: !may, value: val, oninput: e => on(e.target.value), style: 'width:110px' });
-    const fen = K.fen, all = Sign.all(), count = st => all.filter(r => r.st === st).length; // 填得不对算 0，保存时会拦住
-    const save = () => { const D = v.bonus.map(b => b[0]), e = v.bonus.some(b => !(b[0] > 1)) ? '连续天数要大于 1' : new Set(D).size < D.length ? '连续天数不能重复' : [v.base, ...v.bonus.map(b => b[1])].some(x => !(x > 0 && x <= 10000)) ? '奖励要在 0.01 到 100 元之间' : ''; e ? this.setState({ e }) : !dirty ? this.say('没有修改') : this.ask('sv', { power: 'sign', old: () => this.fresh(), title: '保存签到规则？', text: '只影响之后的签到，已经发的奖励不变。没到账的奖励，仍按签到当时的金额补发。', ok: '保存', toast: '已保存，已生效', fn: () => this.save(v) }); };
-    return K.admin({ title: '签到', right: !S.t && may && K.btn('保存修改', save, 'primary', { 'aria-disabled': !dirty }), body: [K.toolbar(K.chips([[0, '规则'], [1, '记录']], S.t, t => this.setState({ t }))), K.err(S.e),
+    const S = this.state, L = this.seen = live(), d = this.d, may = Adm.can('sign'), l = this.list(L), C = this.changes(L), num = (val, on, l) => h('input.k-input', { 'aria-label': l, inputmode: 'decimal', disabled: !may, value: val, oninput: e => on(e.target.value), style: 'width:110px' });
+    const all = Sign.all(), count = st => all.filter(r => r.st === st).length; // 金额填得不对读成 0，保存时会拦住
+    const save = () => { const L = live(), e = this.wrong(this.next(L)); e ? this.setState({ e }) : !this.changes(L).length ? this.say('没有修改') : (this.setState({ step: 0 }), this.open('rule')); };
+    return K.admin({ title: '签到', right: !S.t && may && K.btn('保存修改', save, 'primary', { 'aria-disabled': !C.length }), body: [K.toolbar(K.chips([[0, '规则'], [1, '记录']], S.t, t => this.setState({ t }))), K.err(S.e),
       S.t ? this.rows() : [!may && K.tip('你现在是' + Adm.name + '，规则只能看。能改规则的是系统管理员。', 'info'),
-        h('div.k-grid', {}, h('section.k-card.adm-set', {}, h('h2', {}, '规则'), K.set('签到功能', '关闭后，App「发现」里不显示签到', K.switch(v.on, () => set({ on: !v.on }), '签到功能', !may)), K.set('每天奖励', '', [num(S.b ?? yuan(v.base), x => { this.setState({ b: x }); set({ base: fen(x) }); }, '每天奖励'), '元']),
-          v.bonus.map(([d, m], i) => K.set(h('span', {}, '连续 ', num(d, x => set({ bonus: v.bonus.map((b, j) => j === i ? [K.int(x) || 0, b[1]] : b) }), '连续天数'), ' 天'), '', [num(S['m' + i] ?? yuan(m), x => { this.setState({ ['m' + i]: x }); set({ bonus: v.bonus.map((b, j) => j === i ? [b[0], fen(x)] : b) }); }, '连续奖励'), '元', may && K.ops([{ t: '去掉', red: 1, go: () => { set({ bonus: v.bonus.filter((_, j) => j !== i) }); this.setState({ ['m' + i]: undefined }); } }])])), may && K.btns(K.btn('加一档连续奖励', () => set({ bonus: v.bonus.concat([[(v.bonus[v.bonus.length - 1] || [1])[0] + 7, 100]]) }), 'plain'))),
+        may && C.length > 0 && str(L) !== str(this.from) && K.tip('你开始改之后，有人保存过规则。页面上已经是最新的，你改的 ' + C.length + ' 处还没有保存。', 'wait', h('button', { type: 'button', onclick: () => this.reset() }, '放弃我的修改')),
+        h('div.k-grid', {}, h('section.k-card.adm-set', {}, h('h2', {}, '规则'), K.set('签到功能', '关闭后，App「发现」里不显示签到', K.switch(d.val('on', L), () => this.put('on', '', !d.val('on', L)), '签到功能', !may)), K.set('每天奖励', '', [num(d.text('base', L) ?? yuan(L.base), x => this.put('base', x, K.fen(x)), '每天奖励'), '元']),
+          l.map(({ id, text, gone }) => K.set(h('span', {}, '连续 ', num(text[0], x => this.put(id + '.d', x, K.int(x) || 0), '连续天数'), ' 天'), gone ? '别处已经去掉这一档，保存后会重新加上' : '', [num(text[1], x => this.put(id + '.m', x, K.fen(x)), '连续奖励'), '元', may && K.ops([{ t: '去掉', red: 1, go: () => this.del(id) }])])), may && K.btns(K.btn('加一档连续奖励', () => this.add(), 'plain'))),
         h('section.k-card.adm-set', {}, h('h2', {}, '最近 7 天'), K.kv([['签到人数', '12,408 人'], ['发出奖励', '1,962.40 元'], ['发放失败', count('fail') + ' 笔'], ['待确认', count('wait') + ' 笔'], ['日期按', '北京时间 0 点']]), K.note('示例数字。')))]] });
   }
 }

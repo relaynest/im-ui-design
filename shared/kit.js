@@ -214,6 +214,25 @@
   K.closedView = t => { const web = !Page.inApp, big = /Elder/.test(location.pathname), home = web ? 'WebChat.html' : big ? 'Elder.html' : 'Main.html'; return h('div.k-closed', { key: 'closed' }, !web && K.navbar(t, home), h('div.k-body', {}, h('span.k-grow'), K.state({ icon: 'lock', t: t + '暂未开放', s: '平台现在没有开启这个功能。', btns: K.btn('回到消息', home, 'tint') }), h('span.k-grow', { style: 'flex:2' }))); };
   window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => { Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }); Page.look(); } };
 
+  /* 草稿：只记自己改过的项，其他一律现读，保存时才不会把别人刚改的写回去。L 是现在的值 { 项: 值 }，seen 是改的那一刻屏幕上的值
+   *   put(项, 屏幕上的文字, 读出来的值, seen)   改了一项。改回当时看到的值就等于没改
+   *   text(项, L)    输入框里显示什么；没有草稿返回 undefined，显示 L 的
+   *   on(项, L)      这一项真的要改吗；keys(L) 全部要改的项
+   *   was(项)        我开始改这一项时，整份内容是什么样
+   *   clash(项, L)   这一项别处也改过 */
+  K.draft = () => {
+    let f = {};
+    const own = {
+      put(k, x, v, seen) { const o = f[k]; f[k] = { was: o && o.v !== o.saw ? o.was : seen, x, v, saw: seen[k] }; },
+      on: (k, L) => !!f[k] && f[k].v !== f[k].saw && f[k].v !== L[k],
+      text: (k, L) => (f[k] && (f[k].v !== f[k].saw || f[k].saw === L[k]) ? f[k].x : undefined),
+      val: (k, L) => (own.on(k, L) ? f[k].v : L[k]),
+      was: k => (f[k] ? f[k].was : null), keys: L => Object.keys(f).filter(k => own.on(k, L)), clash: (k, L) => own.on(k, L) && f[k].was[k] !== L[k],
+      drop: k => { delete f[k]; }, clear: () => { f = {}; }
+    };
+    return own;
+  };
+
   /* 把搜索词标出来 */
   K.mark = (s, q) => { const i = q ? s.indexOf(q) : -1; return i < 0 ? s : h('span', {}, s.slice(0, i), h('mark', {}, q), s.slice(i + q.length)); };
 

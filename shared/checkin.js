@@ -2,7 +2,7 @@
  * 签到：规则、签到记录、奖励有没有到账，App 和后台都从这里读写。
  * 规则甲、乙共用；记录和奖励按示例品牌分开。一个人一天只有一条记录，记录的单号就是奖励入账的单号，所以重复点、几个标签页一起点、补发，都只会入账一次。
  *
- *   Sign.rule()              现在的规则；amt(n) 连续第 n 天能得多少（分）
+ *   Sign.rule()              现在的规则；amt(n) 连续第 n 天能得多少（分）。ids 和 bonus 一一对应，是每一档固定的编号，改天数也不变
  *   Sign.all() / get(单号)   全部记录 / 其中一条：{ id, u, n, i, day, at, run, fen, st, req, by }
  *                            st：ok 已到账 / wait 待确认（没有返回结果，先查账）/ fail 发放失败
  *   Sign.today() / streak()  我今天的记录 / 到现在连续签了几天
@@ -20,7 +20,7 @@
   /* 入账：余额和账单一起变，单号相同只入一次。别人的钱包不在这个示例里，只记状态 */
   const paid = r => { if (r.u === ME[2]) Acct.got({ id: r.id, k: '签到奖励', n: '连续签到第 ' + r.run + ' 天', i: '', fen: r.fen, st: '已存入', at: '今天 10:32', memo: r.day + ' 签到' }); };
   const Sign = window.Sign = {
-    rule: () => { Page.store.load(); return { ...BASE, ...Page.store.get('checkin', {}), on: Feat.get('checkin') }; },
+    rule: () => { Page.store.load(); const R = { ...BASE, ...Page.store.get('checkin', {}), on: Feat.get('checkin') }; return { ...R, ids: R.ids && R.ids.length === R.bonus.length ? R.ids : R.bonus.map(b => 'd' + b[0]) }; },
     amt(n) { const R = Sign.rule(), b = R.bonus.find(x => x[0] === n); return b ? b[1] : R.base; },
     all: () => { S.load(); const m = mine(), l = RAW.map(make), has = l.map(r => r.id); return l.map(r => m[r.id] || r).concat(Object.values(m).filter(r => !has.includes(r.id))).sort((a, b) => b.at.localeCompare(a.at)); },
     get: id => Sign.all().find(r => r.id === id) || null,
