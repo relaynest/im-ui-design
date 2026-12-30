@@ -953,3 +953,15 @@ button.w-row { cursor: pointer }
   .e-ask.money ~ .e-foot { padding: 10px 16px 16px }
 }
 .k-closed .k-state-b { width: 100%; max-width: 280px; margin: 0 auto }
+
+/* App 触控范围：看起来不变，能点到的地方不小于 48 */
+.phone :is(.m-voice, .m-ic, .m-send, .m-txt, .k-x, .c-search, .k-chips button) { position: relative }
+.phone :is(.m-voice, .m-ic, .m-send, .m-txt, .k-x, .c-search, .k-chips button)::after { content: ''; position: absolute; top: 50%; left: 50%; width: 100%; min-width: 48px; height: 48px; transform: translate(-50%, -50%) }
+.phone .k-search { height: 44px }
+.phone .k-search input { height: 44px }
+.phone .k-search button { width: 48px; height: 48px; margin: 0 -10px; flex-shrink: 0 }
+.phone .au-get { min-width: 48px; min-height: 48px; margin: -1px 0; padding: 0 1px }
+.k-agree { min-height: 44px; box-sizing: border-box; padding: 11px 4px }
+.k-agree a { display: inline-block; padding: 13px 4px; margin: -13px -4px }
+.phone .k-agree { line-height: 1.75 }
+.phone .k-agree input { margin-top: calc((var(--txt-14) * 1.75 - 20px) / 2) }

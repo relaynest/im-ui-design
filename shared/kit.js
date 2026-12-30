@@ -47,14 +47,14 @@
   K.card = (...c) => h('section.k-card', {}, c);
 
   /* ---------- 表单 ----------
-   * { label, value, on(v), ph, type, err, hint, right, opts 下拉, area 多行, off 不能改 } */
+   * { label, value, on(v), ph, type, err, hint, right, opts 下拉, area 多行, off 不能改, keep 出错时说明也留着 } */
   K.field = f => {
     const a = { 'aria-label': f.label, value: f.value ?? '', placeholder: f.ph || '', disabled: !!f.off, 'aria-invalid': f.err ? 'true' : null };
     const set = e => f.on && f.on(e.target.value);
     const ctl = f.opts ? h('select', { ...a, placeholder: null, onchange: set }, f.opts.map(o => h('option', { value: arr(o)[0] }, arr(o)[1] ?? o)))
       : f.area ? h('textarea', { ...a, rows: f.area === true ? 3 : f.area, oninput: set })
       : h('input', { ...a, type: f.type || 'text', inputmode: f.mode, maxlength: f.max, autocomplete: 'off', oninput: set, onkeydown: f.enter ? e => { if (e.key === 'Enter' && !e.isComposing) f.enter(); } : null });
-    return h('div.k-field', { class: f.err ? 'bad' : null }, h('label', {}, h('span.k-field-l', {}, f.label), h('span.k-field-c', {}, f.pre, ctl, f.right)), f.err ? K.err(f.err) : f.hint ? h('span.k-hint', {}, f.hint) : null);
+    return h('div.k-field', { class: f.err ? 'bad' : null }, h('label', {}, h('span.k-field-l', {}, f.label), h('span.k-field-c', {}, f.pre, ctl, f.right)), K.err(f.err), f.hint && (!f.err || f.keep) && h('span.k-hint', {}, f.hint));
   };
   K.form = (...f) => h('section.k-form', {}, f);
   K.seg = (list, cur, go) => h('div.k-seg', { role: 'tablist' }, list.map((t, i) => h('button', { type: 'button', role: 'tab', 'aria-selected': cur === i, onclick: () => go(i) }, t)));
@@ -78,7 +78,7 @@
 
   /* ---------- 弹层 ---------- */
   const X = p => h('button.k-x', { type: 'button', 'aria-label': '关闭', onclick: () => p.close() }, K.icon('close', 22));
-  const wrap = (p, o, cls, inner) => h('div.k-mask.' + cls, { onclick: e => { if (e.target === e.currentTarget && !o.lock) p.close(); } }, h('div.k-pop', { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title, tabindex: '-1', style: o.w ? `width:${o.w}px` : null }, inner));
+  const wrap = (p, o, cls, inner) => h('div.k-mask.' + cls, { onclick: e => { if (e.target === e.currentTarget && !o.lock) p.close(); } }, h('div.k-pop', { role: 'dialog', 'aria-modal': 'true', 'data-lock': o.lock ? '' : null, 'aria-label': o.title, tabindex: '-1', style: o.w ? `width:${o.w}px` : null }, inner));
   // 弹窗：App 从底部弹出，电脑在中间。lock = 点外面不关
   K.sheet = (p, o) => wrap(p, o, Page.inApp && !o.center ? 'bottom' : 'center', [h('header', {}, h('h2', {}, o.title), o.lock && !o.x ? null : X(p)), h('div.k-pop-b', {}, o.body), o.foot && h('footer', {}, o.foot)]);
   // 抽屉：电脑从右侧滑出；App 是整页

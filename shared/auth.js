@@ -37,7 +37,7 @@
 
     phone(label = '手机号') {
       const S = this.state;
-      return K.field({ label, value: S.f.tel, on: this.set('tel'), ph: '输入手机号', type: 'tel', err: S.e.tel, pre: h('select', { 'aria-label': '国家和地区', value: S.f.zone, onchange: e => this.set('zone')(e.target.value) }, ['+86', '+60', '+65', '+852'].map(o => h('option', { value: o }, o))) });
+      return K.field({ label, value: S.f.tel, on: this.set('tel'), ph: '输入号码', type: 'tel', err: S.e.tel, pre: h('select', { 'aria-label': '国家和地区', value: S.f.zone, onchange: e => this.set('zone')(e.target.value) }, ['+86', '+60', '+65', '+852'].map(o => h('option', { value: o }, o))) });
     }
     smsCode() {
       const S = this.state, get = () => {
@@ -97,7 +97,7 @@
       if (c.mode === 'closed') return K.state({ icon: 'lock', t: '暂不开放注册', s: '已有账号可以照常登录。', btns: K.btn('去登录', login) });
       return [
         this.wrap(
-          sms ? [this.phone(), this.smsCode()] : K.field({ label: '账号', value: f.acc, on: this.set('acc'), ph: '4 到 40 位，可以只用数字', max: 60, err: S.e.acc, hint: this.desk ? '字母、数字、下划线、短横线和点，以后用它登录' : '' }),
+          sms ? [this.phone(), this.smsCode()] : K.field({ label: '账号', value: f.acc, on: this.set('acc'), ph: '输入账号', max: 60, err: S.e.acc, keep: 1, hint: '4 到 40 位，可以只用数字' + (this.desk ? '，也可以用字母、下划线、短横线和点。' : '，') + '以后用它登录' }),
           this.desk && K.field({ label: '昵称', value: f.nick, on: this.set('nick'), ph: '朋友看到的名字', max: 20, err: S.e.nick }),
           this.pwd('pw', '密码', '至少 8 位'), (!sms || this.desk) && this.pwd('pw2', '确认密码', '再输入一次'),
           K.field({ label: '邀请码', value: f.inv, on: this.set('inv'), ph: c.mode === 'open' ? '选填' : '必填，6 位', max: 6, err: S.e.inv }),

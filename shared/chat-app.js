@@ -25,7 +25,7 @@
         c.quote && h('div.m-quoting', {}, h('span', {}, '引用 ' + c.quote), ic('close-small', '取消引用', { onclick: () => this.upd({ quote: '' }) }, 18)),
         h('div.m-input', {}, ic(S.voice ? 'keyboard' : 'mic', S.voice ? '切换到键盘' : '切换到语音', { onclick: () => set({ voice: !S.voice, panel: '' }) }),
           S.voice ? h('button.m-hold', { type: 'button', onpointerdown: () => set({ rec: true }), onpointerup: () => this.recEnd() }, '按住 说话')
-            : h('input', { 'aria-label': '输入消息', value: draft, placeholder: c.g ? '输入消息，@提醒家人' : '输入消息', enterkeyhint: 'send', oninput: e => this.upd({ draft: e.target.value }), onfocus: () => { set({ panel: '' }); setTimeout(() => this.bottom(), 250); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) this.send(); } }),
+            : h('input', { 'aria-label': '输入消息', value: draft, placeholder: c.g && !(document.documentElement.style.getPropertyValue('--fs') > 1.1) ? '输入消息，@提醒家人' : '输入消息', enterkeyhint: 'send', oninput: e => this.upd({ draft: e.target.value }), onfocus: () => { set({ panel: '' }); setTimeout(() => this.bottom(), 250); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) this.send(); } }),
           ic('emoji', '表情', { onclick: () => set({ panel: S.panel === 'emoji' ? '' : 'emoji', voice: false }) }), draft.trim() ? h('button.m-send', { type: 'button', onclick: () => this.send() }, '发送') : ic('plus-circle', '更多功能', { onclick: () => set({ panel: S.panel === 'more' ? '' : 'more', voice: false }) })),
         S.panel === 'more' && h('div.m-tools', {}, tools.map(tile)), S.panel === 'emoji' && h('div.m-faces', {}, ChatPage.FACES.map(f => h('button', { type: 'button', 'aria-label': f, onclick: () => this.upd({ draft: draft + f }) }, f))));
     }

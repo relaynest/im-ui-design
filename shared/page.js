@@ -259,6 +259,47 @@
     };
   }
 
+  /* ---------- 弹窗和键盘 ----------
+   * 只要页面上有 role="dialog"（或 alertdialog），最上面那一个就管住键盘：
+   *   打开时焦点进弹窗，步骤换了焦点也不会掉出去；Tab、Shift+Tab 在里面转圈；背后的内容设成 inert，点不到也读不到；
+   *   Esc 等于点「关闭」，正在提交或查询时（K.sheet 的 lock）不关；全部关掉后，焦点回到原来点的那个按钮。
+   * 演示面板和浮出的提示不受影响。 */
+  const DLG = '[role=dialog], [role=alertdialog]', CAN = 'a[href], button, input, select, textarea, [tabindex="0"]';
+  const shown = e => e.getClientRects().length > 0, topDialog = () => [...document.querySelectorAll(DLG)].filter(shown).pop();
+  const stops = d => [...d.querySelectorAll(CAN)].filter(e => !e.disabled && e.tabIndex >= 0 && shown(e));
+  const nameOf = e => e.tagName + '|' + (e.getAttribute('aria-label') || e.textContent).trim();
+  let last = null, trail = [], quietened = [];
+  const note = e => { const t = e.target.closest && e.target.closest(CAN); if (t && !t.closest('.k-demo')) last = { e: t, n: nameOf(t) }; };
+  function keepFocus() {
+    const top = topDialog(), n = [...document.querySelectorAll(DLG)].filter(shown).length;
+    quietened.forEach(e => e.removeAttribute('inert')); quietened = [];
+    for (let e = top; e && e !== document.body; e = e.parentElement) for (const x of e.parentElement.children) if (x !== e && !x.matches('.k-demo, .k-toast, [role=status], script, style, template') && !x.hasAttribute('inert')) { x.setAttribute('inert', ''); quietened.push(x); }
+    while (trail.length < n) trail.push(last);
+    const back = trail.length > n ? trail[n] : null; trail.length = n;
+    const at = document.activeElement, lost = !at || at === document.body || !shown(at);
+    if (back && (!top || lost || !top.contains(at))) {
+      // 原来的按钮可能重新画过，找同名的那个
+      const e = back.e.isConnected && shown(back.e) ? back.e : [...document.querySelectorAll(CAN)].find(x => shown(x) && nameOf(x) === back.n);
+      if (e && (!top || top.contains(e)) && (lost || at.closest('[inert]') || top)) e.focus({ preventScroll: true });
+    }
+    const now = document.activeElement;
+    if (top && !top.contains(now) && !(now && now.closest('.k-demo'))) { if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1'); top.style.outline = 'none'; top.focus({ preventScroll: true }); }
+  }
+  function onKey(e) {
+    if (e.isComposing) return;
+    const top = topDialog(); if (!top) return;
+    if (e.key === 'Tab') {
+      if (document.activeElement && document.activeElement.closest('.k-demo')) return;
+      const l = stops(top), at = document.activeElement, i = l.indexOf(at), to = !l.length ? top : e.shiftKey ? (i <= 0 ? l[l.length - 1] : null) : i === l.length - 1 || (i < 0 && at !== top) ? l[0] : null;
+      if (to) { e.preventDefault(); to.focus(); }
+    } else if (e.key === 'Escape' && page) {
+      if (top.hasAttribute('data-lock') || top.getAttribute('role') === 'alertdialog') return;
+      e.preventDefault();
+      const u = page.state.u; if (u && u.d) return page.setState(s => ({ u: { ...s.u, d: null, err: '' } }));
+      const x = top.querySelector('[aria-label="关闭"], [aria-label="关闭红包"], .k-nav-b'); x ? x.click() : page.stack.length && page.close();
+    }
+  }
+
   /* ---------- 页面基类 ---------- */
 
   class Page {
@@ -271,10 +312,8 @@
     drawLayers() {
       if (!this.layerBox) return;
       const off = window.K && K.closed ? K.closed(this) : ''; root.toggleAttribute('data-closed', !!off);
-      if (off) { patch(this.layerBox, [K.closedView(off)]); this.depth = 0; return patch(this.demoBox, list(K.demo(this))); }
+      if (off) { patch(this.layerBox, [K.closedView(off)]); return patch(this.demoBox, list(K.demo(this))); }
       patch(this.layerBox, this.stack.map((l, i) => this.layers[l.name].call(this, l.data, i)).concat(this.view ? K.dialog(this.vals_.u) : []).filter(Boolean));
-      if (this.stack.length > (this.depth || 0)) { const d = this.layerBox.querySelectorAll('[role=dialog]'); const el = d[d.length - 1]; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); }
-      this.depth = this.stack.length;
       if (window.K && K.demo) patch(this.demoBox, list(K.demo(this)));
     }
 
@@ -293,7 +332,7 @@
       jobs.forEach(([c]) => { const d = typeof c === 'function' ? c(next, this.props) : c; if (d) next = { ...next, ...d }; });
       this.state = next;
       this.tree.update(this.renderVals());
-      this.drawLayers();
+      this.drawLayers(); keepFocus();
       if (this.componentDidUpdate) this.componentDidUpdate(this.props, before);
       jobs.forEach(([, done]) => done && done());
     }
@@ -360,8 +399,10 @@
     host.appendChild(page.layerBox);
     page.demoBox = document.createElement('div'); page.demoBox.className = 'k-demo';
     document.body.appendChild(page.demoBox);
-    page.drawLayers();
-    addEventListener('keydown', e => { if (e.key === 'Escape' && page.stack.length) page.close(); });
+    page.drawLayers(); keepFocus();
+    document.addEventListener('focusin', note); document.addEventListener('pointerdown', note, true); document.addEventListener('keydown', onKey);
+    // 手机键盘弹出后屏幕变矮，正在填的那一格和它下面的说明要看得见
+    addEventListener('resize', () => { const a = document.activeElement; if (inApp && a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) (a.closest('.k-field') || a).scrollIntoView({ block: 'nearest' }); });
     addEventListener('storage', () => { store.load(); applyLook(); page.forceUpdate(); });
     if (page.componentDidMount) page.componentDidMount();
     page.flush();
