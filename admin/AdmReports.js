@@ -15,7 +15,7 @@ class Component extends Page {
   vals() {
     const S = this.state, brand = 'var(--brand)';
     const L = S.l, cur = L.find(r => r.k === S.k) || L[0] || {};
-    const done = () => { const i = L.findIndex(r => r.k === cur.k), l = L.filter(r => r.k !== cur.k); this.setState({ l, k: (l[Math.min(i, l.length - 1)] || {}).k, d: false, msg: '已处理：' + cur.n }); };
+    const done = e => { const b = e.target.closest('[role=dialog]'), why = b ? [b.querySelector('select').value, b.querySelector('textarea').value.trim()].filter(Boolean).join('，') : ''; Adm.log('处理举报', cur.n, e.target.textContent.trim().replace('确认', '') + (why ? '，' + why : '')); const i = L.findIndex(r => r.k === cur.k), l = L.filter(r => r.k !== cur.k); this.setState({ l, k: (l[Math.min(i, l.length - 1)] || {}).k, d: false, msg: '已处理：' + cur.n }); };
     const q = L.map(r => ({ ...r, sel: r.k === cur.k ? 'var(--brand-tint)' : 'transparent', fc: r.risk ? 'var(--danger-strong)' : 'var(--ink-muted)', go: () => this.setState({ k: r.k, msg: '' }) }));
     return { brand, x: () => {}, q, cur, done, empty: !L.length, has: L.length > 0, more: S.more || 0, msg: S.msg, dlg: S.d, open: () => this.setState({ d: true }), shut: () => this.setState({ d: false }) };
   }

@@ -111,7 +111,7 @@ test('14 线路要检查、保存、发布才生效', WEB, async k => {
 });
 test('14 线路发布失败时，说明用户用的还是旧版', WEB, async k => { await k.open('admin/AdmLines.html'); await k.fill('备用线路 1接口地址', 'https://z.example'); await k.css('.k-card:has-text("备用线路 1") button:has-text("检查")', 900); await k.tap('保存'); await k.tap('演示'); await k.tap('失败'); await k.tap('收起'); await k.tap('发布'); await k.tap('发布', { in: '[role=dialog]' }); ok(await k.has('仍是第 12 版'), '没说明'); });
 test('14 后台改签到规则和应用，App 跟着变', WEB, async k => {
-  await k.open('admin/AdmCheckin.html?clean=1'); await k.fill('每天奖励', '0.50'); await k.tap('保存修改'); await k.tap('保存'); await k.open('app/CheckIn.html?clean=1'); ok(await k.has('今天签到可得 0.50 元'), '金额没变');
+  await k.as('sup'); await k.open('admin/AdmCheckin.html?clean=1'); await k.fill('每天奖励', '0.50'); await k.tap('保存修改'); await k.tap('保存'); await k.open('app/CheckIn.html?clean=1'); ok(await k.has('今天签到可得 0.50 元'), '金额没变');
   await k.open('admin/AdmApps.html?clean=1'); await k.p.getByLabel('日报').click(); await k.tap('发布 1 项修改'); await k.tap('发布', { in: '[role=dialog]' }); await k.open('app/Workbench.html?clean=1'); ok(!(await k.has('日报')), '应用还在');
 });
 test('14 第三方服务和实名配置区分四种状态', WEB, async k => { await k.open('admin/AdmHealth.html?clean=1'); for (const t of ['已生效', '校验失败', '已保存，等待生效', '没有配置']) ok(await k.has(t), '缺少 ' + t); await k.open('admin/AdmSettings.html?clean=1'); await k.p.getByLabel('照片保留多久').selectOption('30'); ok(await k.has('已保存，没生效'), '没区分'); await k.tap('让修改生效'); ok(!(await k.has('已保存，没生效')), '没生效'); });

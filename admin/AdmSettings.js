@@ -37,7 +37,7 @@ class Component extends Page {
   }
   layers = {
     diff({ d }) {
-      const S = this.state, done = () => { const v = S.v, { mode, app, web, sms, ...rest } = v; Reg.set({ mode, app, web, sms }); Page.store.set('params', rest); this.now_ = { ...v }; this.close(); this.say('已保存，注册页会跟着变'); };
+      const S = this.state, done = () => { const v = S.v, { mode, app, web, sms, ...rest } = v; Reg.set({ mode, app, web, sms }); Page.store.set('params', rest); this.now_ = { ...v }; Adm.log('修改参数', '注册和安全', d.map(([k, x]) => k + '：' + x).join('；')); this.close(); this.say('已保存，注册页会跟着变'); };
       return K.sheet(this, { title: '保存这些修改？', w: 460, body: [K.kv(d), S.bad ? K.tip(S.bad, 'bad') : K.note('保存后马上生效，并记入操作日志。')], foot: [K.btn('再看看', () => { this.close(); this.setState({ bad: '' }); }, 'plain'), K.btn(S.bad ? '重试' : '保存', () => {
         if (S.out && !S.bad) return this.setState({ bad: S.out === 'fail' ? '没有保存成功，你的修改还在，可以重试。' : '刚刚有人改过这里。重试会用你的修改覆盖。' });
         this.setState({ bad: '' }); done(); })] });

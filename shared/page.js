@@ -398,6 +398,7 @@
         const bad = d.bad && d.bad(t); if (bad) return put({ err: bad }); // 自定义检查：返回提示文字就不关弹窗
         put({ d: null, err: '', v: { ...V, [u.k]: v } });
         if (d.fn) d.fn(v, u.sel);
+        if (d.log) Adm.log(...(typeof d.log === 'function' ? d.log(v, u.sel) : d.log)); // 后台：记一条操作日志
         if (d.toast) this.say(d.toast.replace('%s', v));
       };
       if (window.K && K.nav) r.nav = K.nav(this);

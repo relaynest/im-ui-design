@@ -18,7 +18,7 @@
   K.note = (...t) => h('p.k-note', {}, t);
   K.err = t => t && h('span.k-err', { role: 'alert' }, t);
   K.title = (t, right) => h('div.k-title', {}, h('span', {}, t), right);
-  K.switch = (on, go, label) => h('button.k-switch', { type: 'button', role: 'switch', 'aria-checked': !!on, 'aria-label': label, onclick: go });
+  K.switch = (on, go, label, off) => h('button.k-switch', { type: 'button', role: 'switch', 'aria-checked': !!on, 'aria-label': label, disabled: !!off, onclick: go });
   K.badge = (n, muted) => n ? h('span.k-badge' + (muted ? '.muted' : ''), {}, String(n)) : null;
   K.bar = p => h('span.k-bar', { role: 'progressbar', 'aria-valuenow': Math.round(p), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${p}%` }));
   // 提醒条：kind = info / wait / bad / ok
@@ -125,7 +125,7 @@
   const LOGS = 'AdmLogs.html';
   /* 后台演示身份：只存这一处（Page.store 的 adm），页头、菜单、权限判断、操作记录都从这里取。
    * 默认是客服，换页面不会变，只能在演示面板里换。系统管理员就是超级管理员 */
-  const STAFF = { cs: ['小何（客服）', 'lotus'], fin: ['陈立（财务主管）', 'moon'], acc: ['许静（财务）', 'cat'], ops: ['阿明（运营）', 'tea'], sup: ['系统管理员', 'koi'] };
+  const STAFF = { cs: ['小何（客服）', 'lotus', 31], fin: ['陈立（财务主管）', 'moon', 18], acc: ['许静（财务）', 'cat', 19], ops: ['阿明（运营）', 'tea', 22], sup: ['系统管理员', 'koi', 5] };
   const DUTY = { 用户: ['cs', 'sup'], 内容: ['cs', 'sup'], 资金: ['fin', 'acc'], 运营: ['ops', 'sup'], 系统: ['sup'] }, OWN = { AdmFriend: ['sup'], AdmInvite: ['ops', 'sup'], AdmAudit: ['cs', 'sup'] };
   window.Adm = {
     id: () => { Page.store.load(); const v = Page.store.get('adm', 'cs'); return STAFF[v] ? v : 'cs'; }, // 每次重新读，别的标签页换了身份马上算数
@@ -140,9 +140,10 @@
   /* 资金权限，和「角色权限」页的表一致：系统管理员也不能动钱。红包和转账额度跟风控规则一样，只有财务主管能改
    *   Adm.can('payout')           现在能不能做，每次重新读身份和登录状态
    *   Adm.deny                    不能做时弹窗里写的话
-   *   this.ask(k, { power, old }) 确认前再查一次：没有权限、或 old() 说已经变了，就不执行 fn */
-  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'] };
-  const FUND = { AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'adjust', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'rule' };
+   *   this.ask(k, { power, old }) 确认前再查一次：没有权限、或 old() 说已经变了，就不执行 fn
+   * 演示用的划分，业务定了再改：limit 红包和转账额度，recon 确认对账，bonus 补发签到奖励，apply 运营提交处理申请，sign 签到规则。改规则和补发互不包含 */
+  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'], limit: ['fin'], recon: ['fin', 'acc'], bonus: ['fin', 'acc'], apply: ['ops'], sign: ['sup'] };
+  const FUND = { AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'recon', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'limit' };
   const names = l => l.map(k => STAFF[k][0]).join('、'), here = () => FUND[location.pathname.split('/').pop().replace('.html', '')];
   Object.defineProperties(Adm, Object.getOwnPropertyDescriptors({
     can: k => !Page.mem.get('gate', '') && POWER[k].includes(Adm.id()),
@@ -151,6 +152,12 @@
     get here() { const k = here(); return !k || Adm.can(k); },
     /* 资金页顶上的一句说明，有权限时不出现 */
     tip: () => { const k = here(); return k && !Adm.can(k) && K.tip('你现在是' + Adm.name + '，' + (k === 'trade' ? '没有查看交易流水的权限，这里只展示示例，不能导出。' : '这一页只能看。') + '有权限的是' + names(POWER[k]) + '。', 'info'); },
+    /* 操作日志：写一条，「操作日志」页马上能按日期、操作人查到。甲、乙各记各的，只增不改。示例里今天固定是 12-28，时间依次往后排。返回这一条的时间 */
+    log(what, obj = '', text = '') {
+      const S = Page.sample.of(Page.store); S.load(); const l = S.get('adm-log', []), s = 1920 + l.length * 7, p = n => String(n).padStart(2, '0'), at = '12-28 ' + p(10 + Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+      S.set('adm-log', [{ k: 'x' + l.length, c: [at, Adm.who, what, obj, text, '10.2.0.' + STAFF[Adm.id()][2]] }, ...l]); return at.slice(0, 11);
+    },
+    logs: () => Page.sample.of(Page.store).get('adm-log', []),
     /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
     book(key, rows) {
       const S = Page.sample.of(Page.store), all = () => S.get('adm-' + key, rows), save = l => S.set('adm-' + key, l), one = k => all().find(r => r.k === k);

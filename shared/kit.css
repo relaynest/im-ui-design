@@ -14,7 +14,7 @@
 .k-btn.white, .k-btn.white:hover { background: var(--surface-card); color: var(--ink) }
 .k-btn.danger, .k-btn.danger:hover { background: var(--danger); color: var(--ink-on-brand) }
 .k-btn.text, .k-btn.text:hover { background: none; color: var(--brand-text); min-height: 44px; padding: 0 6px }
-.k-btn[disabled], .k-btn[aria-disabled=true] { background: var(--surface-pressed); color: var(--ink-muted); cursor: not-allowed }
+.k-btn[disabled], .k-btn[aria-disabled=true], .k-btn[disabled]:hover, .k-btn[aria-disabled=true]:hover { background: var(--surface-pressed); color: var(--ink-muted); cursor: not-allowed }
 .k-btns { display: flex; gap: 10px }
 .k-btns > .k-btn { flex: 1 }
 
@@ -48,6 +48,7 @@
 .k-switch { width: 52px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; flex-shrink: 0 }
 .k-switch::before { content: ""; width: 52px; height: 32px; border-radius: 16px; background: radial-gradient(circle at 16px 16px, #FFFFFF 0 13px, transparent 13.5px) var(--switch-off) }
 .k-switch[aria-checked=true]::before { background: radial-gradient(circle at 36px 16px, #FFFFFF 0 13px, transparent 13.5px) var(--brand) }
+.k-switch:disabled { opacity: .5; cursor: default }
 
 /* 列表行 */
 .k-group { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 }
@@ -222,6 +223,7 @@
 .adm-head h1 { margin: 0; font-size: 21px; font-weight: 600 }
 .adm-me { display: flex; align-items: center; gap: 8px; height: 40px; color: var(--ink); text-decoration: none }
 .adm-me:hover { color: var(--ink) }
+.adm-rec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--txt-14); color: var(--ink-label) }
 .adm-body { flex: 1; padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 18px }
 @media (max-width: 860px) {
   .adm-rail { width: auto !important; height: auto; position: static; padding: 10px 14px }

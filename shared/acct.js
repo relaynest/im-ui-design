@@ -29,14 +29,16 @@
     ['TF20261122193044018', '转账', 'sail', '转账给老周', '2026-11-22 19:30', -5800, '对方已收', ''],
     ['HB20261111081520773', '红包', 'orchid', '姑姑的红包', '2026-11-11 08:15', 2000, '已存入', '']
   ].map(([id, k, i, n, at, fen, st, memo]) => ({ id, k, i: i && av(i), n, at, fen, st, memo }));
+  /* 以前签到领到的奖励：[哪天, 时间, 连续第几天, 奖励（分）]。签到记录（checkin.js）和账单都从这里取，单号一样 */
+  const SIGN = [['12-27', '08:06', 4, 10], ['12-26', '08:15', 3, 20], ['12-25', '07:58', 2, 10], ['12-24', '08:21', 1, 10], ['12-22', '09:02', 1, 10]], signId = (d, u = '10001') => 'QD2026' + d.replace('-', '') + (Page.sample.id() ? '2' : '1') + u;
   const full = at => at.startsWith('今天') ? DAY + at.slice(2) : /^\d\d-\d\d/.test(at) ? '2026-' + at : at;
   const paid = kind => S.get('orders', []).filter(o => o.st === 'ok' && (!kind || o.kind === kind));
   const yuan = v => (v / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
   const Acct = {
-    S, LIM, get WD0() { return WD0(); },
+    S, LIM, SIGN, signId, get WD0() { return WD0(); },
     bal: () => S.get('pay', {}).balance ?? 128650,
     move: fen => S.set('pay', { ...S.get('pay', {}), balance: Acct.bal() + fen }),
-    /* 领到的红包、收到的转账。同一单号只进一次账 */
+    /* 领到的红包、收到的转账、签到奖励。同一单号只进一次账 */
     has: id => S.get('got', []).some(g => g.id === id),
     got(o) { S.load(); if (Acct.has(o.id)) return; S.set('got', S.get('got', []).concat({ at: '今天 10:32', ...o })); Acct.move(o.fen); },
     bills() {
@@ -44,14 +46,15 @@
       const w = [S.get('wd', WD0())].concat(S.get('wds', [])).map(r => ({ id: r.id, k: '提现', i: '', n: '提现到' + r.to.replace(/ 储蓄卡|（.*）/g, ''), at: full(r.at), fen: -r.fen, st: WD[r.st], memo: r.why || '' }));
       const o = paid().map(o => ({ id: o.id, k: o.kind === 'rp' ? '红包' : '转账', i: o.i, n: (o.kind !== 'rp' ? '转账给' + o.n : o.grp ? '发到「' + o.n + '」' : '发给' + o.n + '的红包'), at: full(o.at), fen: -o.fen, st: o.kind === 'rp' ? '等待领取' : '等对方收款', memo: o.memo || '' })).reverse();
       const g = S.get('got', []).map(g => ({ k: '红包', st: '已存入', memo: '', ...g, at: full(g.at) })).reverse();
-      return o.concat(g, w, BASE).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+      const q = SIGN.map(([d, t, n, fen]) => ({ id: signId(d), k: '签到奖励', i: '', n: '连续签到第 ' + n + ' 天', at: '2026-' + d + ' ' + t, fen, st: '已存入', memo: '2026-' + d + ' 签到' }));
+      return o.concat(g, w, BASE, q).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
     },
     bill: id => Acct.bills().find(b => b.id === id),
     /* −260.00、+88.00 */
     sign: fen => (fen < 0 ? '−' : '+') + K.yuan(Math.abs(fen)),
     day: at => { const [, m, d, t] = at.match(/-(\d+)-(\d+) (.+)/); return +m + '月' + +d + '日 ' + t; },
-    /* 收入和支出：只算红包和转账，充值、提现不算 */
-    sum: (l, out) => l.filter(b => b.k === '红包' || b.k === '转账').reduce((a, b) => a + (out ? Math.max(0, -b.fen) : Math.max(0, b.fen)), 0),
+    /* 收入和支出：红包、转账和签到奖励。充值、提现是自己的钱进出，不算 */
+    sum: (l, out) => l.filter(b => ['红包', '转账', '签到奖励'].includes(b.k)).reduce((a, b) => a + (out ? Math.max(0, -b.fen) : Math.max(0, b.fen)), 0),
     lim() {
       const e = { ...LIM, ...S.get('limits', {}).eff }, n = k => +e[k];
       return { max: { rp: n('rpMax') * 100, tr: n('trMax') * 100, total: n('rpTotal') * 100 }, count: n('rpCount'), day: { rp: n('rpDay') * 100, tr: n('trDay') * 100 }, dayN: { rp: n('rpDayN'), tr: n('trDayN') }, win: { min: n('winMin'), n: n('winN') }, hours: n('hours') };

@@ -25,6 +25,7 @@ class Component extends Page {
   }
   /* 打开收款码。每次打开一个新编号：图片回来时编号或单号对不上，说明已经换单或重试过，结果作废 */
   look(c, sim = this.state.img) {
+    if (sim !== 'deny') Adm.log('查看收款码', c.id);
     const see = { id: c.id, n: ++turn, st: 'load' }; clearTimeout(this.tl); this.setState({ see, ck: {}, e: '' });
     if (sim === 'exp' || sim === 'fail') Page.sample.later(() => this.seen(see, sim), 500);
     else if (sim !== 'load') this.tl = Page.sample.later(() => this.seen(see, 'fail'), 10000);
