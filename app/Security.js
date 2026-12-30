@@ -5,7 +5,7 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S = this.state, brand = 'var(--brand)';
-    return { brand };
+    return { tel: Page.store.get('tel', '138＊＊＊＊6021'), brand };
   }
 }
 

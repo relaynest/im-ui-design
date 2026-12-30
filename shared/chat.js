@@ -18,13 +18,14 @@
       return K.drawer(this, { title: '群成员 ' + c.g + ' 人', right: APP && K.navLink('邀请', () => this.open('invite', { k: d.k })), body: this.memberList(d.k, all.filter(m => m.n.includes(q)), q) });
     },
     member(d) {
-      const m = d.m, role = Chats.role(d.k), left = Chats.ban(d.k)[m.n], ok = can(role, m);
+      const m = Chats.members(d.k).find(x => x.n === d.m.n) || d.m, role = Chats.role(d.k), left = Chats.ban(d.k)[m.n], ok = can(role, m);
       const act = fn => this.guard(d.k, fn);
       return K.menu(this, m.n + (m.role ? '（' + m.role + '）' : ''), [
         m.p && m.p !== 'me' && { t: '发消息', go: () => { location.href = this.chatUrl(m.p); } },
         ok && !left && { t: '禁言', s: '选时长', go: () => this.open('ban', d) },
         ok && left && { t: '解除禁言', s: left === '永久' ? '永久' : '还剩 ' + left, go: () => act(() => { Chats.setBan(d.k, m.n, null); this.say('已解除，' + m.n + ' 可以发言了'); }) },
-        ok && role === 'owner' && { t: m.role ? '取消管理员' : '设为管理员', go: () => act(() => this.say(m.role ? '已取消' : '已设为管理员')) },
+        ok && role === 'owner' && { t: m.role ? '取消管理员' : '设为管理员', go: () => act(() => { Chats.setRank(d.k, m.n, m.role ? '' : '管理员'); this.say(m.role ? '已取消，' + m.n + ' 现在是普通成员' : m.n + ' 已设为管理员'); }) },
+        ok && role === 'owner' && { t: '转让群主', go: () => this.ask('hand', { title: '把群主转让给 ' + m.n + '？', text: '转让后你是普通成员，不能再管理这个群', ok: '转让', danger: true, fn: () => act(() => { Chats.handOver(d.k, m.n); this.say(m.n + ' 现在是群主'); }) }) },
         ok && { t: '移出群聊', red: 1, go: () => this.ask('kick', { title: '把 ' + m.n + ' 移出群聊？', text: '对方会收到通知，之后要重新申请才能进群', ok: '移出', danger: true, fn: () => act(() => { Page.mem.set('kick', (Page.mem.get('kick', [])).concat(d.k + m.n)); this.say('已移出'); }) }) },
         !ok && { t: m.p === 'me' ? '这是我' : role === 'member' ? '普通成员不能管理别人' : '没有权限管理 ' + (m.role || 'TA'), off: 1, go() {} }
       ]);
@@ -36,14 +37,14 @@
     },
     /* 入群申请 */
     apply(d) {
-      const done = Page.mem.get('apply', {}), L = [['小孟', 'dog', '老周邀请', '一起徒步的朋友'], ['阿芳', 'orchid', '扫群二维码', '我是林晓雨的同事'], ['大海', 'bamboo', '陈立邀请', '']];
-      const go = (n, v) => () => this.guard(d.k, () => { Page.mem.set('apply', { ...Page.mem.get('apply', {}), [n]: v }); this.forceUpdate(); });
+      const done = Page.mem.get('apply', {})[d.k] || {}, L = [['小夏', 'dog', '老周邀请', '一起徒步的朋友'], ['阿芳', 'orchid', '扫群二维码', '我是林晓雨的同事'], ['大海', 'bamboo', '陈立邀请', '']];
+      const go = (n, v) => () => this.guard(d.k, () => { const a = Page.mem.get('apply', {}); Page.mem.set('apply', { ...a, [d.k]: { ...a[d.k], [n]: v } }); this.forceUpdate(); });
       return K.drawer(this, { title: '入群申请', body: [K.cells(L.map(([n, i, from, why]) => ({ t: n, s: from + (why ? '：' + why : ''), img: i, right: done[n] ? K.tag(done[n] === 'ok' ? '已同意' : '已拒绝', done[n] === 'ok' ? 'ok' : 'none') : h('span.k-ops', {}, h('button', { type: 'button', class: 'red', onclick: go(n, 'no') }, '拒绝'), h('button', { type: 'button', onclick: go(n, 'ok') }, '同意')) }))), K.note('同意后，对方能看到进群以后的消息。')] });
     },
     notice(d) {
       const c = Chats.get(d.k), adm = Chats.role(d.k) !== 'member', S = this.state;
       return K.drawer(this, { title: '群公告', body: S.ned != null ? [K.form(K.field({ label: '公告', area: 5, value: S.ned, on: ned => this.setState({ ned }), ph: '最多 500 字' })), K.btns(K.btn('取消', () => this.setState({ ned: null }), 'plain'), K.btn('发布', () => this.guard(d.k, () => { Chats.set(d.k, { notice: S.ned.trim() }); this.setState({ ned: null }); this.say('已发布，会提醒所有人'); }), 'primary', { disabled: !S.ned.trim() }))]
-        : [h('div.m-by', {}, K.img(c.i, 42), h('span', {}, h('strong', {}, Chats.members(d.k)[0].n), h('small', {}, '12月26日 20:15 发布'))), h('p', { style: 'margin:0;font-size:var(--txt-17);line-height:1.7;white-space:pre-wrap' }, c.notice || '还没有群公告'), adm ? K.btn('修改公告', () => this.setState({ ned: c.notice || '' }), 'tint') : K.note('只有群主和管理员能修改。')] });
+        : [h('div.m-by', {}, K.img(c.i, 42), h('span', {}, h('strong', {}, Chats.owner(d.k).n), h('small', {}, '12月26日 20:15 发布'))), h('p', { style: 'margin:0;font-size:var(--txt-17);line-height:1.7;white-space:pre-wrap' }, c.notice || '还没有群公告'), adm ? K.btn('修改公告', () => this.setState({ ned: c.notice || '' }), 'tint') : K.note('只有群主和管理员能修改。')] });
     },
     /* 邀请入群：最近新增的好友在前，已在群里的不能选 */
     invite(d) {
@@ -291,8 +292,7 @@
     }
     call(video) { const c = this.c; if (c.g) { this.setState({ csel: [] }); return this.open('callPick', { video }); } location.href = (APP ? (video ? 'Call' : 'VoiceCall') : video ? 'WebCall' : 'WebVoice') + '.html?c=' + c.k; }
     memberList(k, L, q) {
-      const ban = Chats.ban(k), kick = Page.mem.get('kick', []), role = Chats.role(k), n = Object.keys(Page.mem.get('apply', {})).length;
-      L = L.filter(m => !kick.includes(k + m.n));
+      const ban = Chats.ban(k), role = Chats.role(k), n = Chats.applied(k);
       return [K.search(this.state.mq || '', mq => this.setState({ mq }), '搜群成员'), role !== 'member' && !q && K.cells([{ t: '入群申请', v: 3 - n ? (3 - n) + ' 人待处理' : '已处理完', go: () => this.open('apply', { k }) }, { t: '全员禁言', s: '只有群主和管理员能说话', sw: Chats.get(k).quiet === 'all', go: () => this.guard(k, () => Chats.set(k, { quiet: Chats.get(k).quiet === 'all' ? '' : 'all' })) }]),
         L.length ? K.cells(L.map(m => ({ key: m.n, t: m.n, img: m.i, v: ban[m.n] ? '' : m.role, tag: ban[m.n] && K.tag('禁言中', 'bad'), s: ban[m.n] ? (ban[m.n] === '永久' ? '永久' : '还剩 ' + ban[m.n]) : '', go: () => this.open('member', { k, m }), menu: () => this.open('member', { k, m }) }))) : K.state({ icon: 'search', t: '没有这个成员' }), !q && L.length < Chats.get(k).g && K.note('示例只列出部分成员。'), !APP && role !== 'member' && K.note('在成员上点右键，也能打开管理菜单。')];
     }

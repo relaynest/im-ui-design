@@ -11,8 +11,9 @@ const look = () => {
   if (box) { const r = box.getBoundingClientRect(); for (const e of box.querySelectorAll('*')) { if (e.closest('svg,.k-demo-p')) continue; const b = e.getBoundingClientRect(); if (b.width && b.height && (b.right > r.right + 1 || b.left < r.left - 1) && !scr(e)) { o.push('超出屏幕：' + (e.innerText || e.className || e.tagName).slice(0, 16)); break; } } }
   for (const e of document.querySelectorAll('button, a, h1, h2, label, td, th')) { const s = getComputedStyle(e); if (e.clientWidth && s.textOverflow !== 'ellipsis' && /hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 2) o.push('文字截断：' + e.innerText.slice(0, 16)); }
   for (const e of document.querySelectorAll('button, .k-btn, .k-tag')) { if (e.closest('svg,.m-rd') || !e.clientHeight || !e.innerText || getComputedStyle(e).display === 'inline') continue; if (e.scrollHeight > e.clientHeight + 6 || (e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).overflowX === 'visible')) o.push('按钮装不下：' + e.innerText.replace(/\s+/g, ' ').slice(0, 16)); }
+  // 各系统的字体宽窄不同，留 8% 的余量
   const cv = document.createElement('canvas').getContext('2d');
-  for (const e of document.querySelectorAll('input[placeholder]')) { if (!e.clientWidth || e.value) continue; const s = getComputedStyle(e); cv.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; if (cv.measureText(e.placeholder).width > e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1) o.push('提示文字装不下：' + e.placeholder.slice(0, 20)); }
+  for (const e of document.querySelectorAll('input[placeholder]')) { if (!e.clientWidth || e.value) continue; const s = getComputedStyle(e); cv.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; if (cv.measureText(e.placeholder).width * 1.08 > e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1) o.push('提示文字装不下：' + e.placeholder.slice(0, 20)); }
   return [...new Set(o)];
 };
 (async () => {

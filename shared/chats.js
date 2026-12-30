@@ -65,7 +65,7 @@
     get(k) {
       const b = base(k), s = mem()[b.k] || {}, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
       const last = s.add && s.add.length ? l[l.length - 1] : null;
-      return { bg: Page.store.get('bg', ''), ...b, n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
+      return { bg: Page.store.get('bg', ''), ...b, ...(b.g && { g: b.g - Page.mem.get('kick', []).filter(x => x.startsWith(b.k)).length }), n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
     },
     set(k, o) { const a = mem(); Page.mem.set('conv', { ...a, [k]: { ...a[k], ...(typeof o === 'function' ? o(Chats.get(k)) : o) } }); },
     add(k, m) { const s = mem()[k] || {}, id = 1000 + Date.now() % 1e9 + (s.add || []).length; Chats.set(k, { add: (s.add || []).concat({ id, t: '刚刚', me: 1, ...m }), hide: 0, at: s.at, last: Date.now() }); return id; },
@@ -81,10 +81,24 @@
     /* 最近新增的好友排前面 */
     recent: () => P.slice().sort((a, b) => a.added - b.added),
     online: () => P.filter(p => p.on).length,
-    members: k => M[k] || [],
+    /* 群成员：身份、人数、菜单都从这里取。改过的身份存在 mem 的 rank，我自己的身份看 role；一个群只有一位群主 */
+    members(k) {
+      const me = Chats.role(k), rank = Page.mem.get('rank', {})[k] || {}, moved = Object.values(rank).includes('群主'), kick = Page.mem.get('kick', []), at = { 群主: 0, 管理员: 1 };
+      return (M[k] || []).filter(m => !kick.includes(k + m.n)).map(m => {
+        let r = m.p === 'me' ? { owner: '群主', admin: '管理员', member: '' }[me] : m.n in rank ? rank[m.n] : m.role;
+        if (m.p !== 'me' && r === '群主' && (me === 'owner' || (moved && rank[m.n] !== '群主'))) r = '';
+        return { ...m, role: r };
+      }).sort((a, b) => (at[a.role] ?? 2) - (at[b.role] ?? 2));
+    },
+    owner: k => Chats.members(k).find(m => m.role === '群主') || Chats.members(k)[0],
+    admins: k => Chats.members(k).filter(m => m.role === '管理员').length,
+    setRank(k, n, r) { const a = Page.mem.get('rank', {}); Page.mem.set('rank', { ...a, [k]: { ...a[k], [n]: r } }); },
+    /* 转让群主：对方当群主，我变成普通成员 */
+    handOver(k, n) { Chats.setRank(k, n, '群主'); Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: 'member' }); },
     /* 我在群里的身份：owner 群主 / admin 管理员 / member 普通成员 */
     role: k => Page.mem.get('role', {})[k] || 'member',
-    setRole(k, r) { Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: r }); },
+    setRole(k, r) { const a = Page.mem.get('rank', {}); if (r === 'owner' && a[k]) Page.mem.set('rank', { ...a, [k]: Object.fromEntries(Object.entries(a[k]).map(([n, v]) => [n, v === '群主' ? '' : v])) }); Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: r }); },
+    applied: k => Object.keys(Page.mem.get('apply', {})[k] || {}).length, // 已处理的入群申请
     ban: k => Page.mem.get('ban', {})[k] || {},
     setBan(k, n, v) { const a = Page.mem.get('ban', {}), b = { ...a[k] }; if (v) b[n] = v; else delete b[n]; Page.mem.set('ban', { ...a, [k]: b }); }
   };

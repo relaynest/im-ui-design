@@ -31,10 +31,12 @@
     submit(pin) {
       const c = Pay.cfg(), w = Pay.pending();
       if (w) { this.closeAll(); return this.setState({ step: 'wait', old: 1, id: w.id, fen: w.fen, tx: w, pin: '' }); }
-      if (pin === '000000') { const left = c.left - 1; Pay.put(left > 0 ? { left } : { left: 0, pin: 'locked' }); if (left > 0) return this.setState({ pin: '', e: '支付密码不对，还能再试 ' + left + ' 次' }); this.close(); return this.open('locked'); }
+      const lock = () => { this.setState({ pin: '', e: '' }); this.close(); this.open('locked'); };
+      if (c.pin === 'locked') return lock(); // 别的页面刚锁定，这边停下，不生成单号
+      if (pin === '000000') { const p = PayPin.wrong(); return p.pin === 'locked' ? lock() : this.setState({ pin: '', e: '支付密码不对，还能再试 ' + p.left + ' 次' }); }
       const S = this.state, no = Acct.check(this.kind, S.fen, (S.x || {}).count || 1); if (no) { this.closeAll(); return this.ask('p', { title: no.t, text: no.s, info: true }); } // 填完以后额度、开关可能变了
       const tx = Pay.save({ id: Pay.no(), k: this.key, kind: this.kind, fen: S.fen, at: '今天 10:32', ...S.x });
-      Pay.put({ left: 4 }); this.closeAll(); this.setState({ step: 'busy', tx, id: tx.id, old: 0, pin: '' });
+      PayPin.good(); this.closeAll(); this.setState({ step: 'busy', tx, id: tx.id, old: 0, pin: '' });
       setTimeout(() => {
         if (c.out === 'ok') return this.done(tx);
         if (c.out === 'fail') { Pay.finish(tx, 'fail'); return this.setState({ step: 'fail', why: '付款没有成功，零钱没有扣款' }); }
@@ -74,8 +76,8 @@
     who() { const c = Chats.get(this.key); return h('div.pay-to', {}, K.img(c.i, 46), h('span', {}, h('strong', {}, c.n), h('small', {}, c.g ? '群聊，' + c.g + ' 人' : '账号 ' + c.person.acc))); }
     layers = {
       check() { const S = this.state, x = S.x; return K.sheet(this, { title: '核对付款', body: [this.who(), h('div.pay-amt', {}, '¥ ', K.yuan(S.fen)), K.kv([this.kind === 'rp' && this.c.g && ['红包', Pay.rpText(x)], x.only && ['指定的人', x.only], x.memo && ['说明', x.memo], ['付款方式', '零钱']]), K.note('请确认是这个人、这个金额，再输入支付密码。')], foot: [K.btn('返回修改', () => this.close(), 'plain'), K.btn('确认，去付款', () => { this.close(); this.open('pin'); })] }); },
-      pin() { const S = this.state; return K.sheet(this, { title: '输入支付密码', body: [h('div.pa-pin', {}, h('span', {}, this.kind !== 'rp' ? '转给 ' + this.c.n : (S.x || {}).only ? '给 ' + S.x.only + ' 发专属红包，发到 ' + this.c.n : '发红包到 ' + this.c.n), h('strong', {}, '¥ ' + K.yuan(S.fen)), h('small', {}, '用零钱支付')), h('a.k-link', { href: 'ForgotPin.html', style: 'align-self:center' }, '忘记密码'), K.pin(S.pin, pin => { this.setState({ pin, e: '' }); if (pin.length === 6) this.submit(pin); }, S.e)] }); },
-      locked() { return K.sheet(this, { title: '支付密码已锁定', body: K.state({ kind: 'wait', icon: 'lock', t: '暂时不能付款', s: '输错次数太多。大约 ' + Math.ceil(Pay.cfg().lockSec / 60) + ' 分钟后可以再试，也可以现在找回。这笔还没有付款。' }), foot: [K.btn('忘记密码', 'ForgotPin.html', 'plain'), K.btn('知道了', () => this.closeAll())] }); }
+      pin() { const S = this.state; if (Pay.cfg().pin === 'locked') return this.layers.locked.call(this); return K.sheet(this, { title: '输入支付密码', body: [h('div.pa-pin', {}, h('span', {}, this.kind !== 'rp' ? '转给 ' + this.c.n : (S.x || {}).only ? '给 ' + S.x.only + ' 发专属红包，发到 ' + this.c.n : '发红包到 ' + this.c.n), h('strong', {}, '¥ ' + K.yuan(S.fen)), h('small', {}, '用零钱支付')), h('a.k-link', { href: 'ForgotPin.html', style: 'align-self:center' }, '忘记密码'), K.pin(S.pin, pin => { this.setState({ pin, e: '' }); if (pin.length === 6) this.submit(pin); }, S.e)] }); },
+      locked() { return K.sheet(this, { title: '支付密码已锁定', body: K.state({ kind: 'wait', icon: 'lock', t: '暂时不能付款', s: Pay.cfg().pin === 'locked' ? PayPin.text('这笔还没有付款。') : '现在可以再试了。这笔还没有付款。' }), foot: [K.btn('忘记密码', 'ForgotPin.html', 'plain'), K.btn('知道了', () => this.closeAll())] }); }
     };
   }
   window.AppPay = AppPay;

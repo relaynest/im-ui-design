@@ -6,11 +6,11 @@ class Component extends Auth {
     const S = this.state;
     return [S.t === 0 && ['二维码', [['new', '等扫码'], ['seen', '已扫码'], ['ok', '手机已确认'], ['no', '手机拒绝'], ['old', '过期'], ['err', '加载失败']], S.q, q => this.setState({ q })],
       ['这台电脑', [[false, '以前登录过'], [true, '新设备']], !!S.newDev, newDev => this.setState({ newDev, wait: '' })], ['图形验证码', [[0, '不需要'], [3, '需要']], S.bad >= 3 ? 3 : 0, bad => this.setState({ bad })],
-      ['短信服务', [[true, '已启用'], [false, '未启用']], Reg.get().sms, sms => { Reg.set({ sms }); this.setState({ t: Math.min(S.t, 1) }); }]];
+      ['短信服务', [[true, '已启用'], [false, '未启用']], Reg.get().sms, sms => { Reg.set({ sms }); this.setState({ t: Math.min(S.t, 1) }); }], S.t === 2 && this.smsDemo()];
   }
   go() {
     const S = this.state, f = S.f, sms = S.t === 2, e = {};
-    if (sms) { e.tel = K.badPhone(f.tel || ''); e.code = /^\d{6}$/.test(f.code || '') ? '' : '请输入 6 位短信验证码'; }
+    if (sms) { e.tel = K.badPhone(f.tel || ''); e.code = this.badCode(); }
     else { e.acc = (f.acc || '').trim() ? '' : '请输入手机号或账号'; e.pw = f.pw ? '' : '请输入密码'; if (S.bad >= 3) e.cap = this.badCap(); }
     if (Object.values(e).some(Boolean)) return this.setState({ e });
     if (!sms && K.bytes(f.pw) < 8) return this.setState({ bad: S.bad + 1, cap: S.cap + 1, f: { ...f, cap: '' }, e: { pw: '账号或密码不对' } });

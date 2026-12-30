@@ -10,7 +10,7 @@ for (const f of require('fs').readdirSync(path.join(__dirname, 'cases')).sort())
 
 /* 页面小工具 */
 const kit = (p, ctx) => ({
-  p, ctx,
+  p, ctx, on: q => kit(q, ctx), // on：换到另一个标签页
   open: q => p.goto(url(q)).then(() => p.waitForTimeout(120)),
   tap: async (t, o = {}) => { const s = o.in ? p.locator(o.in) : p, exact = !o.has; for (const role of ['button', 'link', 'tab', 'radio', 'switch', 'checkbox']) { const l = s.getByRole(role, { name: t, exact }).locator('visible=true'); if (await l.count()) { await (o.first ? l.first() : l.last()).click({ force: (await l.last().getAttribute('aria-disabled')) === 'true' }); return p.waitForTimeout(o.wait || 60); } } throw Error('找不到按钮「' + t + '」'); },
   css: (s, w = 60) => p.locator(s).locator('visible=true').first().click().then(() => p.waitForTimeout(w)),

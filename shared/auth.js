@@ -25,7 +25,13 @@
     get centerDialog() { return this.desk; }
     constructor(p) { super(p); this.state = { f: { zone: '+86' }, e: {}, sec: 0, cap: 0, ok: false }; }
     componentWillUnmount() { clearInterval(this.iv); }
-    set(k) { return v => this.setState(s => ({ f: { ...s.f, [k]: v }, e: { ...s.e, [k]: '', top: '' } })); }
+    set(k) {
+      return v => {
+        // 换了手机号，发到旧号码的验证码作废
+        if ((k === 'tel' || k === 'zone') && this.state.sent && v !== this.state.f[k]) { clearInterval(this.iv); return this.setState(s => ({ sent: 0, sec: 0, f: { ...s.f, [k]: v, code: '' }, e: { ...s.e, [k]: '', code: '手机号改了，请重新获取验证码' } })); }
+        this.setState(s => ({ f: { ...s.f, [k]: v }, e: { ...s.e, [k]: '', top: '' } }));
+      };
+    }
 
     /* 图形验证码：连续输错或后台要求时才出现 */
     captcha() {
@@ -44,12 +50,18 @@
         const tel = K.badPhone(S.f.tel || '');
         if (S.sec > 0) return;
         if (tel) return this.setState({ e: { ...S.e, tel } });
-        this.setState({ sec: 60, e: { ...S.e, tel: '' } }); this.say('验证码已发送（示例，填任意 6 位数字）');
+        this.setState({ sec: 60, sent: Date.now(), codeOld: false, f: { ...S.f, code: '' }, e: { ...S.e, tel: '', code: '' } }); this.say('验证码已发送（示例：000000 当作输错，其他 6 位数字都能通过）');
         clearInterval(this.iv);
         this.iv = setInterval(() => this.setState(s => { if (s.sec <= 1) clearInterval(this.iv); return { sec: s.sec - 1 }; }), 1000);
       };
-      return K.field({ label: this.desk ? '短信验证码' : '验证码', value: S.f.code, on: this.set('code'), ph: '6 位数字', type: 'tel', max: 6, err: S.e.code, right: h('button.au-get', { type: 'button', onclick: get }, S.sec > 0 ? S.sec + ' 秒' : this.iv ? '重新获取' : '获取验证码') });
+      return K.field({ label: this.desk ? '短信验证码' : '验证码', value: S.f.code, on: v => { v = K.whole(v); this.set('code')(v); if (/\D/.test(v)) this.setState(s => ({ e: { ...s.e, code: '验证码只能填数字' } })); }, ph: this.desk ? '6 位数字' : '6 位', type: 'tel', mode: 'numeric', max: 6, err: S.e.code, hint: '短信里的 6 位数字，5 分钟内有效', right: h('button.au-get', { type: 'button', onclick: get }, S.sec > 0 ? S.sec + ' 秒' : S.sent ? '重新获取' : '获取验证码') });
     }
+    /* 短信验证码能不能用。注册、登录、找回、换手机号都用这一条 */
+    badCode() {
+      const S = this.state, v = S.f.code || '';
+      return !S.sent ? '请先获取验证码' : !v ? '请输入 6 位短信验证码' : /\D/.test(v) ? '验证码只能填数字' : v.length !== 6 ? '验证码是 6 位数字' : S.codeOld || Date.now() - S.sent > 300e3 ? '验证码过期了，请重新获取' : v === '000000' ? '验证码不对，请重新输入' : '';
+    }
+    smsDemo() { return ['短信验证码', [[false, '有效'], [true, '已过期']], !!this.state.codeOld, codeOld => this.setState({ codeOld })]; }
     pwd(k, label, ph) {
       const S = this.state;
       return K.field({ label, value: S.f[k], on: this.set(k), ph, type: S['see_' + k] ? 'text' : 'password', err: S.e[k], right: h('button.au-get', { type: 'button', onclick: () => this.setState({ ['see_' + k]: !S['see_' + k] }) }, S['see_' + k] ? '隐藏' : '显示') });
@@ -70,7 +82,7 @@
     get way() { return this.props.start || Reg.way(this.end); }
     submit() {
       const S = this.state, f = S.f, c = Reg.get(), sms = this.way === 'sms', e = {}, v = k => (f[k] || '').trim();
-      if (sms) { e.tel = K.badPhone(v('tel')) || (v('tel') === USED_PHONE ? '这个手机号已经注册过，请直接登录' : ''); e.code = /^\d{6}$/.test(v('code')) ? '' : '请输入 6 位短信验证码'; }
+      if (sms) { e.tel = K.badPhone(v('tel')) || (v('tel') === USED_PHONE ? '这个手机号已经注册过，请直接登录' : ''); e.code = this.badCode(); }
       else e.acc = K.badAccount(v('acc')) || (TAKEN.includes(v('acc').toLowerCase()) ? '这个账号已经有人用了，换一个' : '');
       if (this.desk) e.nick = v('nick') ? '' : '请填写昵称';
       e.pw = K.badPassword(f.pw || '');
@@ -87,6 +99,7 @@
       const c = Reg.get(), S = this.state, put = o => { Reg.set(o); this.setState({ e: {}, done: '' }); };
       return [['注册开关', [['open', '开放'], ['invite', '要邀请码'], ['closed', '关闭']], c.mode, mode => put({ mode })],
         !this.props.start && [this.desk ? '网页版注册方式' : 'App 注册方式', this.desk ? [['follow', '跟随 App'], ['account', '账号'], ['sms', '短信']] : [['account', '账号'], ['sms', '短信']], c[this.end], v => put({ [this.end]: v })],
+        this.way === 'sms' && this.smsDemo(),
         ['图形验证码', [[false, '不需要'], [true, '需要']], !!S.needCap, needCap => this.setState({ needCap })],
         ['注册后自动登录', [[false, '成功'], [true, '失败']], !!S.failLogin, failLogin => this.setState({ failLogin })]];
     }

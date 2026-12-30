@@ -1,5 +1,5 @@
 // 付款异常：逐个看不同结果。次数、时长、上限都来自配置（../shared/pay.js 的示例值）
-const C = Pay.cfg(), LOCK = Math.ceil(C.lockSec / 60) + ' 分钟';
+const C = Pay.cfg(), LOCK = (C.min || 30) + ' 分钟';
 const D = [
   ['余额不足', 'wait', 'exclamation', '零钱不够了', '还差 113.50 元。充值到账后，请重新付款。', '去充值', 'TopUp.html', '改少一点', 'Transfer.html'],
   ['密码错误', 'bad', 'close', '支付密码不对', '还可以试 2 次。次数用完，会暂时锁定。', '再试一次', 'TransferPin.html', '忘记密码', 'ForgotPin.html'],

@@ -1,8 +1,8 @@
 // 找回账号。短信没启用时只显示客服核对
 class Component extends Auth {
-  demo() { return [['短信服务', [[true, '已启用'], [false, '未启用']], Reg.get().sms, sms => { Reg.set({ sms }); this.forceUpdate(); }]]; }
+  demo() { return [['短信服务', [[true, '已启用'], [false, '未启用']], Reg.get().sms, sms => { Reg.set({ sms }); this.forceUpdate(); }], this.smsDemo()]; }
   go() {
-    const f = this.state.f, e = { tel: K.badPhone(f.tel || ''), code: /^\d{6}$/.test(f.code || '') ? '' : '请输入 6 位短信验证码', pw: K.badPassword(f.pw || '') };
+    const f = this.state.f, e = { tel: K.badPhone(f.tel || ''), code: this.badCode(), pw: K.badPassword(f.pw || '') };
     this.setState(Object.values(e).some(Boolean) ? { e } : { done: true });
   }
   view() {

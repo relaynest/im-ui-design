@@ -4,15 +4,15 @@
  * 只有收到明确的「没有付款」才能重新付。结果不明时先查原来那笔，查清之前不能再付第二笔。
  * 一按「付款」就先存下这笔单（Page.store 的 pending：单号、对象、类型、金额，不存密码），再去提交。
  * 刷新、换页面、换到 App 或网页版，看到的都是同一笔；结果按单号记在 orders，同一单号只记一次。
- * 余额、账单、额度在 acct.js；剩余次数、锁定时间取自 Page.store 的 pay（示例值），界面不写死。
+ * 余额、账单、额度，以及支付密码的剩余次数和锁定时间（PayPin）都在 acct.js，界面不写死。
  *
  * 用法：页面类里 layers 合并 Pay.layers，再调用 Pay.open(this, { k: 'mom', kind: 'tr' })
  *   kind：tr 转账 / rp 红包
  */
 (function () {
-  const CFG = { pin: 'ok', out: 'ok', left: 4, lockSec: 1800, balance: 128650, groupPacket: true };
+  const CFG = { out: 'ok', balance: 128650, groupPacket: true };
   const Pay = {
-    cfg: () => ({ ...CFG, ...Page.store.get('pay', {}), ...Acct.lim() }),
+    cfg: () => { const p = PayPin.now(); return { ...CFG, ...Page.store.get('pay', {}), ...p, ...Acct.lim() }; },
     put: o => Page.store.set('pay', { ...Page.store.get('pay', {}), ...o }),
     pending: () => { Page.store.load(); return Page.store.get('pending', null); },
     /* 存单：只留这几项 */
@@ -30,7 +30,7 @@
     each: x => (x.kind === 'rp' && x.count > 1 && !x.luck ? x.fen / x.count : x.fen) / 100,
     OUT: [['ok', '直接成功'], ['slowok', '超时，再查成功'], ['slowfail', '超时，再查没付'], ['fail', '明确失败'], ['off', '断网']],
     PIN: [['ok', '已设置'], ['none', '没设置'], ['locked', '已锁定']],
-    demo: p => { const c = Pay.cfg(), put = o => { Pay.put(o); p.forceUpdate(); }; return [['支付密码', Pay.PIN, c.pin, pin => put({ pin, left: 4 })], ['付款结果', Pay.OUT, c.out, out => put({ out })]]; },
+    demo: p => { const c = Pay.cfg(), put = o => { Pay.put(o); p.forceUpdate(); }; return [['支付密码', Pay.PIN, c.pin, pin => { PayPin.put(pin); p.forceUpdate(); }], ['付款结果', Pay.OUT, c.out, out => put({ out })]]; },
     fen: s => K.fen(s), // 金额规则在 kit.js，所有金额框共用
     no: () => 'SAMPLE' + String(Date.now()).slice(-8),
     open(page, o) {
@@ -40,17 +40,18 @@
       page.closeAll(); page.open('pay');
     },
     submit(page) {
-      const S = page.state.pay, c = Pay.cfg(), set = o => page.setState(s => ({ pay: { ...s.pay, ...o } }));
+      const S = page.state.pay, c = Pay.cfg(), set = o => page.setState(s => ({ pay: { ...s.pay, ...o } })); // cfg 每次都重新读存储
       if (S.step !== 'pin') return; // 连点两下，只算一次
       const w = Pay.pending(); if (w) return set({ ...w, step: 'check', pin: '' }); // 别的页面刚付了一笔还没查清
+      if (c.pin !== 'ok') return set({ pin: '', step: c.pin, err: {} }); // 别的页面刚锁定，这边停下，不生成单号
       if (S.pin.length < 6) return set({ err: { pin: '请输入 6 位支付密码' } });
       if (S.pin === '000000') { // 示例里 000000 当作输错
-        const left = c.left - 1; Pay.put(left > 0 ? { left } : { left: 0, pin: 'locked' });
-        return set({ pin: '', step: left > 0 ? 'pin' : 'locked', err: { pin: '支付密码不对，还能再试 ' + left + ' 次' } });
+        const p = PayPin.wrong();
+        return set({ pin: '', step: p.pin === 'locked' ? 'locked' : 'pin', err: { pin: '支付密码不对，还能再试 ' + p.left + ' 次' } });
       }
       const grp = S.kind === 'rp' && Chats.get(S.k).g, no = Acct.check(S.kind, S.fen, grp ? +S.count : 1); if (no) return set({ step: 'form', pin: '', amt: Pay.each(S).toFixed(2), err: { amt: no.s } }); // 填完以后额度、开关可能变了
       const tx = Pay.save({ id: Pay.no(), k: S.k, kind: S.kind, fen: S.fen, memo: S.memo, luck: grp ? S.luck : null, count: grp ? +S.count : null, at: '今天 10:32' });
-      Pay.put({ left: 4 }); set({ step: 'busy', pin: '', id: tx.id });
+      PayPin.good(); set({ step: 'busy', pin: '', id: tx.id });
       setTimeout(() => {
         if (c.out === 'ok') return Pay.done(page, tx);
         if (c.out === 'fail') { Pay.finish(tx, 'fail'); return set({ step: 'fail', why: '付款没有成功，零钱没有扣款' }); }
@@ -74,8 +75,9 @@
     },
     layers: {
       pay() {
-        const S = this.state.pay, c = Pay.cfg(), chat = Chats.get(S.k), rp = S.kind === 'rp', grp = !!chat.g, name = rp ? '红包' : '转账';
+        const c = Pay.cfg(), S = { ...this.state.pay }, chat = Chats.get(S.k), rp = S.kind === 'rp', grp = !!chat.g, name = rp ? '红包' : '转账';
         const set = o => this.setState(s => ({ pay: { ...s.pay, ...o } })), quit = () => this.close(), again = () => set({ step: 'form', err: {}, id: '', amt: Pay.each(S).toFixed(2), count: String(S.count || 5) }); // 重新付款沿用原来的人和金额
+        if (S.step === 'pin' && c.pin === 'locked') S.step = 'locked'; else if (S.step === 'locked' && c.pin === 'ok') S.step = 'confirm'; // 别的页面锁定、或等到了时间，这边跟着变
         const target = h('div.pay-to', {}, K.img(chat.i, 46), h('span', {}, h('strong', {}, chat.n), h('small', {}, grp ? '群聊，' + chat.g + ' 人' : chat.person ? '账号 ' + chat.person.acc : '')));
         const kv = [['收款对象', chat.n], ['金额', '¥ ' + K.yuan(S.fen || 0)], rp && grp ? ['红包', Pay.rpText(S)] : null, S.memo ? ['留言', S.memo] : null, ['付款方式', '零钱']];
         const sheet = (title, body, foot) => K.sheet(this, { title, body, foot, w: 400, lock: S.step === 'busy' || S.step === 'query' });
@@ -99,7 +101,7 @@
           [K.btn('返回', () => set({ step: 'confirm', err: {} }), 'plain'), K.btn('付款', () => Pay.submit(this), 'primary', { disabled: S.pin.length < 6 })]);
         if (S.step === 'none' || S.step === 'forgot') return sheet(S.step === 'none' ? '设置支付密码' : '找回支付密码', [K.state({ kind: 'info', icon: 'phone-device', t: S.step === 'none' ? '请在手机 App 里设置' : '请在手机 App 里找回', s: S.step === 'none' ? '打开 App，进入「我 → 钱包 → 支付设置」，设好 6 位支付密码，再回到这里继续。' : '打开 App，进入「我 → 钱包 → 支付设置 → 忘记支付密码」。这笔还没有付款。' })],
           [K.btn('先不付', quit, 'plain'), K.btn('重新检查', () => { if (Pay.cfg().pin === 'none') return this.say('还没查到支付密码，设好后再试'); set({ step: 'confirm' }); })]);
-        if (S.step === 'locked') return sheet('支付密码已锁定', [K.state({ kind: 'wait', icon: 'lock', t: '暂时不能付款', s: ['输错次数太多。大约 ', h('strong', { style: 'font-size:inherit' }, Math.ceil(c.lockSec / 60) + ' 分钟'), ' 后可以再试，也可以现在找回。这笔还没有付款。'] })],
+        if (S.step === 'locked') return sheet('支付密码已锁定', [K.state({ kind: 'wait', icon: 'lock', t: '暂时不能付款', s: PayPin.text('这笔还没有付款。') })],
           [K.btn('忘记密码', () => set({ step: 'forgot' }), 'plain'), K.btn('知道了', quit)]);
         if (S.step === 'busy' || S.step === 'query') return sheet(S.step === 'busy' ? '正在提交' : '正在查询', [K.state({ kind: 'gray', busy: true, t: S.step === 'busy' ? '正在提交付款' : '正在查询原来那笔', s: '请不要关闭页面' })]);
         if (S.step === 'wait' || S.step === 'check') return sheet('结果暂未确认', [K.state({ kind: 'wait', icon: 'clock', t: '结果暂未确认', s: S.step === 'check' ? '上一笔付款还没有查清。先查清楚，再付新的。' : S.again ? '还是没查到结果，请稍后再查。查清之前不能再付，避免付两次。' : '请求已经提交，但还没收到结果。不要重新付款，先查这一笔。' }), K.kv([['类型', name], ...kv.slice(0, 3), ['单号', S.id]])],

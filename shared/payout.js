@@ -22,6 +22,15 @@
     /* 驳回、没转成功：钱退回零钱，只退一次 */
     set(o) { S.load(); const r = Payout.req(), n = { ...r, ...o }; S.set('wd', n); if (held(r.st) !== held(n.st)) Acct.move(held(r.st) ? r.fen : -r.fen); },
     create(fen, k) { S.set('wds', [Payout.req()].concat(S.get('wds', []))); Acct.move(-fen); S.set('wd', { id: 'TX' + String(Date.now()).padStart(17, '0'), fen, k, to: Payout.label(k), name: '宁*', st: 'a', at: '今天 10:32', again: Payout.req().st === 'rej' }); },
+    /* 最后提交。余额、锁定、有没有在处理的单，都按这一刻的重新看。返回 { ok } / { lock } / { e 密码不对 } / { stop 没有提交的原因 } */
+    submit(pin, fen, k) {
+      const c = PayPin.now(), stop = c.pin === 'none' ? '还没有设置支付密码' : !Feat.get('wallet') ? '零钱暂未开放' : Payout.live() ? '还有一笔提现在处理' : Payout.acc(k).st !== 'ok' ? '收款方式现在不能用' : fen > Acct.bal() ? '零钱不够，最多可提 ' + K.yuan(Acct.bal()) + ' 元' : '';
+      if (c.pin === 'locked') return { lock: 1 };
+      if (stop) return { stop: stop + '，这次没有提交' };
+      if (pin === '000000') { const p = PayPin.wrong(); return p.pin === 'locked' ? { lock: 1 } : { e: '支付密码不对，还能再试 ' + p.left + ' 次' }; }
+      PayPin.good(); Payout.create(fen, k); return { ok: 1 };
+    },
+    lockView: () => K.state({ kind: 'wait', icon: 'lock', t: '暂时不能提现', s: PayPin.text('这次没有提交提现。') }),
     live: () => ['a', 'p'].includes(Payout.req().st)
   };
   /* 收款码图片（示意）。k 决定边框颜色和文字，img 可以带 onload、onerror、key */

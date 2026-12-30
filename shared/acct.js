@@ -79,4 +79,31 @@
     }
   };
   window.Acct = Acct;
+
+  /*
+   * 支付密码：还能试几次、锁没锁、还要等多久，只有这一份。转账、红包、提现、修改支付密码都看它。
+   * 每次都重新读存储，所以另一个标签页刚锁定，这边旧页面最后提交时也会停下。真实环境以服务端返回的结果为准。
+   *
+   *   PayPin.now()    { pin: ok 可用 / none 没设置 / locked 已锁定, left 还能试几次, min 还要等几分钟 }
+   *   PayPin.wrong()  输错一次，返回新的状态；次数用完就锁定 30 分钟
+   *   PayPin.good()   输对了，次数恢复
+   *   PayPin.put(pin) 直接改成某个状态：重新设好密码、演示面板用
+   */
+  const TRY = 4, WAIT = 1800e3; let tick = 0;
+  const put = o => S.set('pay', { ...S.get('pay', {}), ...o });
+  const PayPin = window.PayPin = {
+    now() {
+      S.load(); const c = S.get('pay', {}), pin = c.pin || 'ok';
+      if (pin !== 'locked') return { pin, left: c.left ?? TRY, min: 0 };
+      const ms = (c.till ?? Date.now() + WAIT) - Date.now();
+      if (ms <= 0) { PayPin.put('ok'); return PayPin.now(); }
+      if (!tick) tick = setTimeout(() => { tick = 0; if (Page.now) Page.now.forceUpdate(); }, Math.min(ms + 50, 20000)); // 开着页面等，时间到了自己恢复
+      return { pin, left: 0, min: Math.ceil(ms / 60000) };
+    },
+    wrong() { const n = PayPin.now(); if (n.pin === 'ok') n.left > 1 ? put({ left: n.left - 1 }) : PayPin.put('locked'); return PayPin.now(); },
+    good: () => put({ left: TRY }),
+    put: pin => put({ pin, left: pin === 'locked' ? 0 : TRY, till: pin === 'locked' ? Date.now() + WAIT : undefined }),
+    /* 锁定时说的话，各入口一样，只有最后一句不同 */
+    text: end => ['输错次数太多。大约 ', h('strong', { style: 'font-size:inherit' }, PayPin.now().min + ' 分钟'), ' 后可以再试，也可以现在找回。' + end]
+  };
 })();

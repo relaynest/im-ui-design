@@ -82,7 +82,11 @@
 .k-form .k-field { margin-left: 16px; border-top: 1px solid var(--divider-card) }
 .k-form .k-field:first-child { border-top: 0 }
 .k-form label { display: flex; align-items: center; gap: 10px; min-height: 58px; padding-right: 12px; font-size: var(--txt-16) }
-.k-form .k-field-l { width: 4.6em; flex-shrink: 0 }
+.k-form .k-field-l { width: 4.2em; flex-shrink: 0 }
+/* 手机号要完整显示 11 位：一行放不下（窄屏加特大字）时，名称在上、号码在下 */
+.phone .k-form label:has(select + input) { box-sizing: border-box; flex-wrap: wrap; row-gap: 0; padding-top: 5px; padding-bottom: 5px }
+.phone .k-form label:has(select + input) .k-field-c { flex: 1 0 11.2em }
+.phone .k-form select + input { width: 0 }
 .k-field-c { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px }
 .k-form .k-err, .k-form .k-hint { padding: 0 12px 10px 0; margin-top: -6px }
 .k-field ::placeholder, .k-search ::placeholder, .k-input::placeholder { color: var(--ink-muted); opacity: 1 }
