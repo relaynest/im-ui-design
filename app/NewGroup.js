@@ -1,14 +1,15 @@
-// 发起群聊：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const L = [['安然', '../assets/avatars/persimmon.svg'], ['陈立', '../assets/avatars/moon.svg'], ['老周', '../assets/avatars/sail.svg'], ['林晓雨', '../assets/avatars/cat.svg'], ['苏念', '../assets/avatars/orchid.svg'], ['小杰', '../assets/avatars/dog.svg'], ['何师傅', '../assets/avatars/tea.svg'], ['张叔叔', '../assets/avatars/bamboo.svg']];
-const ACTS = {};
+// 选人：发起群聊，或邀请进群（?to=family）。最近新增的好友排在前面，已在群里的不能选，刷新后勾选还在
 class Component extends Page {
-  constructor(p) { super(p); this.state = { s: [2, 3] }; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const all = L.map(([n, i], k) => { const on = S.s.includes(k); return { n, i, on, bg: on ? brand : 'var(--surface-card)', bd: on ? '0' : '2px solid var(--switch-off)', go: () => this.setState({ s: on ? S.s.filter(x => x !== k) : S.s.concat(k) }) }; });
-    return { brand, all, picked: S.s.slice(0, 5).map(k => all[k]), btn: S.s.length ? '建群（' + S.s.length + ' 人）' : '先选人' };
+  constructor(p) { super(p); this.key = 'pick' + (p.to || ''); this.state = { sel: Page.mem.get(this.key, p.with ? [p.with] : []), q: '' }; }
+  demo() { return [['好友列表', [['', '正常'], ['load', '加载中'], ['err', '加载失败']], this.state.st || '', st => this.setState({ st })]]; }
+  put(sel) { Page.mem.set(this.key, sel); this.setState({ sel }); }
+  view() {
+    const S = this.state, to = this.props.to && Chats.get(this.props.to), inG = to ? Chats.members(to.k).map(m => m.p) : [], q = S.q.trim(), L = Chats.recent().filter(p => (p.n + p.note + p.acc).includes(q)), n = S.sel.length;
+    const done = () => { Page.mem.set(this.key, undefined); if (to) { this.setState({ sel: [] }); this.say('已发出邀请，等群主同意'); } else if (n === 1) location.href = Chats.url(Chats.get(S.sel[0])); else location.href = 'Group.html?c=hike'; };
+    return K.app({ title: to ? '邀请进群' : '选择联系人', back: to ? 'GroupInfo.html?c=' + to.k : 'Main.html', right: K.navLink('刷新', () => { this.setState({ st: 'load' }); setTimeout(() => { this.setState({ st: '' }); this.say('已刷新，勾选还在'); }, 700); }),
+      head: h('div.ng-bar', {}, S.sel.slice(-5).map(k => { const p = Chats.who(k); return h('button', { type: 'button', key: k, 'aria-label': '去掉 ' + p.n, onclick: () => this.put(S.sel.filter(x => x !== k)) }, K.img(p.i, 40)); }), h('input', { 'aria-label': '搜索', placeholder: '搜索', value: S.q, oninput: e => this.setState({ q: e.target.value }) })),
+      body: S.st === 'load' ? K.busy('正在刷新') : S.st === 'err' ? K.state({ icon: 'wifi-off', kind: 'bad', t: '没加载出来', s: '请检查网络后重试', btns: K.btn('重试', () => this.setState({ st: '' }), 'tint') }) : [K.pickList(this, L, S.sel, sel => this.put(sel), k => inG.includes(k) ? '已在群里' : ''), to && K.note('已在群里的好友不能重复邀请。')],
+      foot: K.btn(!n ? '先选人' : to ? '邀请 ' + n + ' 人' : n === 1 ? '发消息' : '建群（' + n + ' 人）', done, 'primary', { disabled: !n }) });
   }
 }
-
 Page.mount(Component);

@@ -1,0 +1,172 @@
+# 页面清单，总览和跳转文档都由它生成：node tools/build.js
+# 一行一页：文件名=标题。标题后 @b 按品牌启用，@p 仅设计提案，@x 暂缓；不写就是现有能力。
+[app]
+## 登录和注册
+FirstLaunch=首次打开 · 隐私弹窗
+Login=短信登录
+Code=输入验证码
+LoginPwd=密码登录
+Register=注册（跟随后台设置）
+RegisterSms=注册 · 短信验证码
+SetProfile=设置资料
+Recover=找回账号
+Agreement=协议
+ConfirmLogin=确认登录 · 扫码和新设备
+## 聊天
+Main=消息
+Chat=单聊
+ChatVoice=单聊 · 按住说话
+ChatMore=单聊 · 更多功能
+ChatPacket=单聊 · 拆红包@b
+Group=群聊
+Search=搜索
+ChatInfo=聊天设置
+Forward=转发
+Media=照片视频和文件
+Viewer=看图片
+FileView=文件
+SendLocation=发送位置
+EmptyStates=空白、断网等（6 种）
+## 通话
+VoiceCall=语音通话
+Call=视频通话
+Incoming=来电
+## 联系人
+Contacts=通讯录
+NewFriends=新的朋友
+AddFriend=添加朋友
+FriendCard=好友资料
+Remark=备注
+Tags=好友分组
+PhoneContacts=手机联系人
+Scan=扫一扫
+Report=投诉
+Services=服务号@p
+ServiceChat=支付助手@b
+FaceGroup=面对面建群@p
+## 群
+NewGroup=发起群聊、邀请进群
+GroupInfo=群设置
+Members=群成员和禁言
+GroupNotice=群公告
+GroupQR=群二维码
+GroupAdmin=群管理
+## 发现和动态
+Discover=发现
+Moments=朋友动态@p
+PostMoment=发动态@p
+MomentDetail=动态详情@p
+MyMoments=我的动态@p
+## 钱包
+Wallet=钱包@b
+Balance=零钱@b
+TopUp=充值@b
+TopUpPay=充值 · 转账和上传凭证@b
+TopUpPin=充值 · 进度@b
+Withdraw=提现@b
+WithdrawDone=提现进度@b
+PayoutAccounts=提现收款资料@b
+Cards=银行卡@b
+AddCard=添加银行卡@b
+Transfer=转账@b
+TransferPin=转账 · 支付密码@b
+TransferDone=转账 · 完成@b
+ReceiveTransfer=收款@b
+SendPacket=发红包@b
+PacketDetail=红包详情@b
+ReceiveCode=我的收款码@b
+Bills=账单@b
+BillDetail=账单详情@b
+PayStates=付款异常（9 种）@b
+## 支付安全和实名
+PaySettings=支付安全@b
+SetPin=设置支付密码@b
+ForgotPin=忘记支付密码@b
+RealName=实名认证@b
+FreezeWallet=冻结零钱@p
+FaceCheck=刷脸确认@p
+PayCode=付款码@x
+## 我与设置
+Me=我
+MyInfo=个人信息
+MyQR=我的二维码
+Settings=设置
+NetLines=线路与网络
+Notify=消息通知
+Privacy=隐私
+Security=账号与安全
+Devices=登录过的设备
+ChangePhone=换手机号
+ChangePwd=登录密码
+Blacklist=黑名单
+Storage=存储空间
+Favorites=收藏
+Stickers=表情
+NoteEdit=新建笔记@p
+Invite=邀请朋友
+Help=帮助与反馈
+About=关于
+CloseAccount=注销账号
+## 大字版
+Elder=大字版 · 消息@p
+ElderChat=大字版 · 聊天@p
+ElderContacts=大字版 · 联系人@p
+ElderCall=大字版 · 通话@p
+ElderTransfer=大字版 · 转账核对@p
+ElderSettings=大字版 · 设置@p
+[web]
+## 登录和注册
+WebLogin=登录
+WebRegister=注册（跟随后台设置）
+WebRegisterSms=注册 · 短信验证码
+## 聊天和通话
+WebChat=聊天
+WebContacts=通讯录
+WebVoice=语音通话
+WebCall=多人视频通话
+WebStates=异常状态（5 种）
+## 钱包和设置
+WebPay=发红包 · 核对付款@b
+WebWallet=钱包@b
+WebBills=账单@b
+WebSettings=设置
+WebMoments=动态@p
+[admin]
+## 概览
+AdmLogin=登录
+AdmHome=数据概览
+## 用户
+AdmUsers=用户管理
+AdmUser=用户详情
+AdmKyc=实名审核@b
+AdmGroups=群组管理
+AdmGroup=群详情
+AdmInvite=邀请码
+AdmFeedback=反馈和申诉
+## 内容
+AdmReports=举报处理
+AdmMoments=动态审核@p
+AdmWords=敏感词
+## 资金
+AdmTopup=充值确认@b
+AdmWithdraw=提现 · 审核@b
+AdmPayout=提现 · 打款@b
+AdmAdjust=人工调账@b
+AdmFunds=资金对账@b
+AdmAccounts=收付款账户@b
+AdmTrades=交易流水@b
+AdmTrade=交易详情@b
+AdmPackets=红包管理@b
+AdmPacket=红包领取明细@b
+AdmFreeze=冻结记录@b
+AdmLimits=红包和转账额度@b
+AdmRisk=风控规则@p
+## 运营
+AdmNotice=系统通知
+AdmServices=服务号@p
+AdmVersion=版本更新
+## 系统
+AdmFeatures=功能开关和品牌
+AdmRoles=角色权限
+AdmLogs=操作日志
+AdmSettings=参数设置（含注册方式）

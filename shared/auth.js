@@ -1,0 +1,116 @@
+/*
+ * 登录和注册，App 与网页版共用规则和表单，只是外框不同。
+ *
+ * 注册配置来自后台「参数设置 → 注册方式」（Page.store 里的 reg）：
+ *   mode 注册开关：open 开放（邀请码可不填）/ invite 必须有邀请码 / closed 关闭
+ *   app  App 注册方式：account 账号 / sms 手机号加短信验证码
+ *   web  网页版：follow 跟随 App / account / sms
+ *   sms  短信服务是否可用
+ */
+(function () {
+  const REG = { mode: 'invite', app: 'account', web: 'follow', sms: true };
+  const Reg = {
+    get: () => ({ ...REG, ...Page.store.get('reg', {}) }),
+    set: o => Page.store.set('reg', { ...Reg.get(), ...o }),
+    /* 某一端实际生效的注册方式 */
+    way(end, c = Reg.get()) { return end === 'app' || c.web === 'follow' ? c.app : c.web; },
+    modeText: { open: '开放注册', invite: '邀请注册', closed: '关闭注册' },
+    wayText: { account: '账号注册', sms: '短信注册' }
+  };
+  const TAKEN = ['ningyuan_88', 'xiaoyu_lin'], USED_PHONE = '13800000000', LOGIN_FAIL = 'retry_login';
+  const CODES = ['8K3P', 'T5WM', '2HRX', 'J7QD'];
+
+  class Auth extends Page {
+    get desk() { return !Page.inApp; }
+    get centerDialog() { return this.desk; }
+    constructor(p) { super(p); this.state = { f: { zone: '+86' }, e: {}, sec: 0, cap: 0, ok: false }; }
+    componentWillUnmount() { clearInterval(this.iv); }
+    set(k) { return v => this.setState(s => ({ f: { ...s.f, [k]: v }, e: { ...s.e, [k]: '', top: '' } })); }
+
+    /* 图形验证码：连续输错或后台要求时才出现 */
+    captcha() {
+      const c = CODES[this.state.cap % 4], S = this.state;
+      const img = '<svg width="104" height="40" viewBox="0 0 104 40">' + [...c].map((x, i) => `<text x="${14 + i * 22}" y="${27 + (i % 2) * 4}" font-size="23" font-weight="600" fill="currentColor" transform="rotate(${[-9, 7, -5, 10][i]} ${14 + i * 22} 24)">${x}</text>`).join('') + '<path d="M0 25c22-14 40 12 62-3s30-2 42-8" fill="none" stroke="currentColor" opacity=".5"/></svg>';
+      return K.field({ label: '图形验证码', value: S.f.cap, on: this.set('cap'), ph: '不分大小写', max: 4, err: S.e.cap, right: h('button.au-cap', { type: 'button', 'aria-label': '换一张', title: '换一张', onclick: () => this.setState(s => ({ cap: s.cap + 1, f: { ...s.f, cap: '' } })), html: img }) });
+    }
+    badCap() { return (this.state.f.cap || '').toUpperCase() === CODES[this.state.cap % 4] ? '' : '图形验证码不对'; }
+
+    phone(label = '手机号') {
+      const S = this.state;
+      return K.field({ label, value: S.f.tel, on: this.set('tel'), ph: '输入手机号', type: 'tel', err: S.e.tel, pre: h('select', { 'aria-label': '国家和地区', value: S.f.zone, onchange: e => this.set('zone')(e.target.value) }, ['+86', '+60', '+65', '+852'].map(o => h('option', { value: o }, o))) });
+    }
+    smsCode() {
+      const S = this.state, get = () => {
+        const tel = K.badPhone(S.f.tel || '');
+        if (S.sec > 0) return;
+        if (tel) return this.setState({ e: { ...S.e, tel } });
+        this.setState({ sec: 60, e: { ...S.e, tel: '' } }); this.say('验证码已发送（示例，填任意 6 位数字）');
+        clearInterval(this.iv);
+        this.iv = setInterval(() => this.setState(s => { if (s.sec <= 1) clearInterval(this.iv); return { sec: s.sec - 1 }; }), 1000);
+      };
+      return K.field({ label: this.desk ? '短信验证码' : '验证码', value: S.f.code, on: this.set('code'), ph: '6 位数字', type: 'tel', max: 6, err: S.e.code, right: h('button.au-get', { type: 'button', onclick: get }, S.sec > 0 ? S.sec + ' 秒' : this.iv ? '重新获取' : '获取验证码') });
+    }
+    pwd(k, label, ph) {
+      const S = this.state;
+      return K.field({ label, value: S.f[k], on: this.set(k), ph, type: S['see_' + k] ? 'text' : 'password', err: S.e[k], right: h('button.au-get', { type: 'button', onclick: () => this.setState({ ['see_' + k]: !S['see_' + k] }) }, S['see_' + k] ? '隐藏' : '显示') });
+    }
+    wrap(...f) { f = f.flat().filter(Boolean); return this.desk ? f : K.form(f); }
+    agree() {
+      const go = t => e => { e.preventDefault(); this.open('doc', { t }); }, a = t => h('a', { href: '#', onclick: go(t) }, t);
+      return [K.agree(this.state.ok, ok => this.setState(s => ({ ok, e: { ...s.e, ok: '' } })), '我已阅读并同意 ', a('用户协议'), ' 和 ', a('隐私政策')), K.err(this.state.e.ok)];
+    }
+    get layers() {
+      return { doc(d) { const body = [h('p', { style: 'margin:0;line-height:1.7' }, '[' + d.t + '正文由法务提供，后台可更新]'), K.note('看完返回后，刚才填的内容都还在。')]; return this.desk ? K.sheet(this, { title: d.t, body, foot: K.btn('知道了', () => this.close()) }) : K.page(this, { title: d.t, body }); } };
+    }
+  }
+
+  /* ---------- 注册 ---------- */
+  class Register extends Auth {
+    get end() { return this.desk ? 'web' : 'app'; }
+    get way() { return this.props.start || Reg.way(this.end); }
+    submit() {
+      const S = this.state, f = S.f, c = Reg.get(), sms = this.way === 'sms', e = {}, v = k => (f[k] || '').trim();
+      if (sms) { e.tel = K.badPhone(v('tel')) || (v('tel') === USED_PHONE ? '这个手机号已经注册过，请直接登录' : ''); e.code = /^\d{6}$/.test(v('code')) ? '' : '请输入 6 位短信验证码'; }
+      else e.acc = K.badAccount(v('acc')) || (TAKEN.includes(v('acc').toLowerCase()) ? '这个账号已经有人用了，换一个' : '');
+      if (this.desk) e.nick = v('nick') ? '' : '请填写昵称';
+      e.pw = K.badPassword(f.pw || '');
+      if (!sms || this.desk) e.pw2 = f.pw2 === f.pw && f.pw2 ? '' : f.pw2 ? '两次输入的密码不一样' : '请再输入一次密码';
+      if (c.mode === 'invite' && !v('inv')) e.inv = '请填写邀请码';
+      else if (v('inv') && (!/^[A-Za-z0-9]{6}$/.test(v('inv')) || v('inv') === '000000')) e.inv = '邀请码无效，请向邀请你的人确认';
+      if (S.needCap) e.cap = this.badCap();
+      if (!S.ok) e.ok = '请先勾选同意用户协议和隐私政策';
+      if (Object.values(e).some(Boolean)) return this.setState({ e });
+      this.setState({ busy: true, e: {} });
+      setTimeout(() => this.setState({ busy: false, done: v('acc') === LOGIN_FAIL || S.failLogin ? 'nologin' : 'ok' }), 500);
+    }
+    demo() {
+      const c = Reg.get(), S = this.state, put = o => { Reg.set(o); this.setState({ e: {}, done: '' }); };
+      return [['注册开关', [['open', '开放'], ['invite', '要邀请码'], ['closed', '关闭']], c.mode, mode => put({ mode })],
+        !this.props.start && [this.desk ? '网页版注册方式' : 'App 注册方式', this.desk ? [['follow', '跟随 App'], ['account', '账号'], ['sms', '短信']] : [['account', '账号'], ['sms', '短信']], c[this.end], v => put({ [this.end]: v })],
+        ['图形验证码', [[false, '不需要'], [true, '需要']], !!S.needCap, needCap => this.setState({ needCap })],
+        ['注册后自动登录', [[false, '成功'], [true, '失败']], !!S.failLogin, failLogin => this.setState({ failLogin })]];
+    }
+    form() {
+      const S = this.state, f = S.f, c = Reg.get(), sms = this.way === 'sms', login = this.desk ? 'WebLogin.html' : 'LoginPwd.html', who = sms ? f.zone + ' ' + f.tel : f.acc;
+      if (S.done === 'ok') return K.state({ kind: 'ok', icon: 'check', t: '注册成功', s: '已登录：' + who, btns: K.btn(this.desk ? '进入聊天' : '设置头像和昵称', this.desk ? 'WebChat.html' : 'SetProfile.html') });
+      if (S.done) return K.state({ kind: 'wait', t: '账号已注册，请登录', s: ['账号 ', h('strong', {}, who), ' 已经建好，只是没能自动登录。不用重新注册，用刚才的密码登录就行。'], btns: K.btn('去登录', login + '?acc=' + encodeURIComponent(sms ? f.tel : f.acc)) });
+      if (c.mode === 'closed') return K.state({ icon: 'lock', t: '暂不开放注册', s: '已有账号可以照常登录。', btns: K.btn('去登录', login) });
+      return [
+        this.wrap(
+          sms ? [this.phone(), this.smsCode()] : K.field({ label: '账号', value: f.acc, on: this.set('acc'), ph: '4 到 40 位，可以只用数字', max: 60, err: S.e.acc, hint: this.desk ? '字母、数字、下划线、短横线和点，以后用它登录' : '' }),
+          this.desk && K.field({ label: '昵称', value: f.nick, on: this.set('nick'), ph: '朋友看到的名字', max: 20, err: S.e.nick }),
+          this.pwd('pw', '密码', '至少 8 位'), (!sms || this.desk) && this.pwd('pw2', '确认密码', '再输入一次'),
+          K.field({ label: '邀请码', value: f.inv, on: this.set('inv'), ph: c.mode === 'open' ? '选填' : '必填，6 位', max: 6, err: S.e.inv }),
+          S.needCap && this.captcha()),
+        this.agree(),
+        K.btn(S.busy ? '正在注册…' : '注册', () => this.submit(), 'primary', { disabled: !!S.busy }),
+        c.mode === 'invite' && K.note('没有邀请码？请向已经在用的朋友要，或联系客服。'),
+        this.desk && h('span', { style: 'color:var(--ink-label)' }, '已有账号？', h('a', { href: 'WebLogin.html' }, '去登录'))
+      ];
+    }
+  }
+
+  window.Reg = Reg; window.Auth = Auth; window.RegisterPage = Register;
+  /* 应用 Logo，跟着主色变 */
+  K.logo = (size = 64) => h('svg', { role: 'img', 'aria-label': '应用 Logo', width: size, height: size, viewBox: '0 0 96 96', style: 'flex-shrink:0', html: '<rect width="96" height="96" rx="22" fill="var(--brand)"/><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="#FBFAF6"/><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#A9C1E2"/><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#E0533F"/>' });
+})();

@@ -42,6 +42,8 @@
   };
   K.cells = (rows, title, note) => h('div.k-group', {}, title && h('div.k-group-t', {}, title), h('section.k-cells', {}, rows.filter(Boolean).map(r => (r.tag && r.a ? r : K.cell(r)))), note && K.note(note));
   K.kv = rows => h('section.k-cells.k-kv', {}, rows.filter(Boolean).map(([k, v, bad]) => h('div', {}, h('span', {}, k), h('span', { class: bad ? 'red' : null }, v))));
+  // 设置行：左边名称和说明，右边控件
+  K.set = (t, s, ctl) => h('div.k-set', {}, h('div', {}, h('span', {}, t), s && h('small', {}, s)), ctl);
   K.card = (...c) => h('section.k-card', {}, c);
 
   /* ---------- 表单 ----------
@@ -86,6 +88,13 @@
   // 长按、右键菜单
   K.menu = (p, title, items) => K.sheet(p, { title, w: 340, body: h('div.k-menu', {}, items.filter(Boolean).map(i => h('button', { type: 'button', class: i.red ? 'red' : null, disabled: !!i.off, onclick: () => { p.close(); i.go(); } }, h('span', {}, i.t), i.s && h('small', {}, i.s)))) });
 
+  /* say() 和 ask() 的提示、确认框：整页用 h() 写的页面由这里画 */
+  K.dialog = u => [u.open && h('div.k-mask.' + (u.al === 'flex-end' ? 'bottom' : 'center'), { key: 'u' }, h('div.k-pop.k-ask', { role: 'dialog', 'aria-modal': 'true', 'aria-label': u.title, tabindex: '-1' }, h('h2', {}, u.title), u.text && h('p', {}, u.text),
+    u.hasSel && h('select.k-input', { 'aria-label': '原因', value: u.sel, onchange: u.onSel }, u.sels.map(o => h('option', { value: o }, o))), u.input && h('input.k-input', { 'aria-label': u.title, value: u.val, placeholder: u.ph, oninput: u.onVal }), K.err(u.err),
+    u.hasOpts && h('div.k-menu', {}, u.opts.map(o => h('button', { type: 'button', style: 'color:' + o.c, onclick: o.go }, h('span', {}, o.t), h('span', {}, o.m)))),
+    h('div.k-btns', {}, K.btn(u.no, u.close, 'plain'), u.showOk && K.btn(u.ok, u.yes, u.okBg.includes('danger') ? 'danger' : 'primary'), u.showGo && K.btn(u.ok, u.goHref)))),
+    u.toast && h('div.k-toast', { key: 't', role: 'status' }, u.toast)].filter(Boolean);
+
   /* ---------- App 页面 ---------- */
   K.navbar = (title, back, right) => h('header.k-nav', {}, back ? (typeof back === 'string' ? h('a.k-nav-b', { href: back, 'aria-label': '返回' }, K.icon('back', 24)) : h('button.k-nav-b', { type: 'button', 'aria-label': '返回', onclick: back }, K.icon('back', 24))) : h('span.k-nav-b'), h('h1', {}, title), h('span.k-nav-r', {}, right));
   K.app = o => [K.navbar(o.title, o.back, o.right), o.head, h('div.k-body', { ref: o.ref }, o.body), o.foot && h('div.k-foot', {}, o.foot)];
@@ -105,23 +114,31 @@
   /* ---------- 后台菜单和页面框架 ---------- */
   const MENU = [
     ['', [['AdmHome', '数据概览']]],
-    ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
+    ['用户', [['AdmUsers', '用户管理'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
     ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6], ['AdmWords', '敏感词']]],
-    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 9], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则'], ['AdmLimits', '红包和转账额度']]],
-    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
-    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
+    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 8], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则'], ['AdmLimits', '红包和转账额度']]],
+    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmVersion', '版本更新']]],
+    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmRoles', '角色权限'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
   ];
   const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
   K.MENU = MENU;
+  const LOGS = 'AdmLogs.html';
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
+  const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
+  const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image'], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
+  const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebTools: 'WebSettings' };
   let menuOpen = false;
   K.nav = p => {
     const file = location.pathname.split('/').pop().replace('.html', ''), cur = SUB[file] || file;
+    const n = window.Chats ? Chats.unread() : 0;
+    if (Page.inApp) return TABS.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, K.icon(k === cur ? i + '-active' : i, 24), t, k === 'Main' && n > 0 && h('span', {}, n > 99 ? '99+' : n)));
+    if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
     if (!/\/admin\//.test(location.pathname)) return null;
     return [h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
       h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.map(([k, t, n]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
-  K.admin = o => h('main.adm-main', {}, h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, h('a.adm-me', { href: 'AdmLogs.html' }, K.img(o.img || 'koi', 32), o.role || '系统管理员')), h('div.adm-body', {}, o.body));
+  /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
+  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, h('a.adm-me', { href: LOGS }, K.img(o.img || 'koi', 32), o.role || '系统管理员')), h('div.adm-body', {}, o.body)];
 
   /* ---------- 演示面板 ----------
    * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
@@ -138,6 +155,11 @@
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
   };
+
+  /* ---------- 功能开关 ----------
+   * 后台「功能开关和品牌」里改，App 和网页版读同一份 */
+  const FEAT = { videoResume: false, videoMax: 500, voiceSave: false, checkin: true, workbench: true, broadcast: true };
+  window.Feat = { get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }) };
 
   /* 金额：分 → 1,234.56 */
   K.yuan = fen => (fen / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

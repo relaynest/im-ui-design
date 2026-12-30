@@ -17,9 +17,13 @@ for (const f of walk(root)) {
     if (r.startsWith('#') || r.endsWith('/')) continue;
     refs++;
     if (/^(https?:)?\/\//.test(r)) { bad.push([f, '外部网址', r]); continue; }
-    if (!fs.existsSync(path.resolve(path.dirname(f), decodeURIComponent(r.split(/[?#]/)[0])))) bad.push([f, '文件不存在', r]);
+    // shared 里的脚本由各端页面引用，链接按页面所在目录算，任意一端有就行
+    const dirs = path.basename(path.dirname(f)) === 'shared' && ext === '.js' ? ['app', 'web', 'admin'].map(d => path.join(root, d)) : [path.dirname(f)];
+    if (!dirs.some(d => fs.existsSync(path.resolve(d, decodeURIComponent(r.split(/[?#]/)[0]))))) bad.push([f, '文件不存在', r]);
   }
 }
+// 后台菜单里的每一页都要存在
+for (const m of fs.readFileSync(path.join(root, 'shared/kit.js'), 'utf8').matchAll(/\['(Adm\w+)', '/g)) { refs++; if (!fs.existsSync(path.join(root, 'admin', m[1] + '.html'))) bad.push([path.join(root, 'shared/kit.js'), '菜单里的页面不存在', m[1]]); }
 bad.forEach(([f, why, r]) => console.log(path.relative(root, f), why, r));
 console.log(`检查了 ${files} 个文件、${refs} 处引用，${bad.length ? bad.length + ' 处有问题' : '全部正常'}`);
 process.exit(bad.length ? 1 : 0);

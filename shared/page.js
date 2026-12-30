@@ -255,7 +255,7 @@
     closeAll() { this.stack = []; this.forceUpdate(); }
     drawLayers() {
       if (!this.layerBox) return;
-      patch(this.layerBox, this.stack.map((l, i) => this.layers[l.name].call(this, l.data, i)).filter(Boolean));
+      patch(this.layerBox, this.stack.map((l, i) => this.layers[l.name].call(this, l.data, i)).concat(this.view ? K.dialog(this.vals_.u) : []).filter(Boolean));
       if (this.stack.length > (this.depth || 0)) { const d = this.layerBox.querySelectorAll('[role=dialog]'); const el = d[d.length - 1]; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); }
       this.depth = this.stack.length;
       if (window.K && K.demo) patch(this.demoBox, list(K.demo(this)));
@@ -269,19 +269,20 @@
 
     flush() {
       this.waiting = false;
-      if (!this.view || !this.queue.length) return;
+      if (!this.tree || !this.queue.length) return;
       const before = this.state, jobs = this.queue;
       this.queue = [];
       let next = before;
       jobs.forEach(([c]) => { const d = typeof c === 'function' ? c(next, this.props) : c; if (d) next = { ...next, ...d }; });
       this.state = next;
-      this.view.update(this.renderVals());
+      this.tree.update(this.renderVals());
       this.drawLayers();
       if (this.componentDidUpdate) this.componentDidUpdate(this.props, before);
       jobs.forEach(([, done]) => done && done());
     }
 
-    renderVals() { return {}; }
+    /* 整页都用 h() 写的页面只要实现 view()，模板里放 data-slot="view" */
+    renderVals() { const r = this.ui(this.acts || {}); this.vals_ = r; if (this.view) r.view = this.view(); return r; }
 
     /* ----- 所有页面共用的提示、确认框、输入框、底部选单 -----
      * say('已保存')            底部浮出一条提示，2.2 秒后消失
@@ -335,7 +336,7 @@
     const tpl = document.getElementById('view');
     page = new Component(props);
     Page.now = page;
-    page.view = mountList(kids(tpl), page.renderVals(), document.body, tpl);
+    page.tree = mountList(kids(tpl), page.renderVals(), document.body, tpl);
     const host = document.querySelector('.phone, .shell') || document.body;
     page.layerBox = document.createElement('div'); page.layerBox.className = 'k-layers';
     host.appendChild(page.layerBox);

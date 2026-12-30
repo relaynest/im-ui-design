@@ -1,40 +1,73 @@
-// 聊天：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const A = { koi: '../assets/avatars/koi.svg', lotus: '../assets/avatars/lotus.svg', mountain: '../assets/avatars/mountain.svg', orchid: '../assets/avatars/orchid.svg', dog: '../assets/avatars/dog.svg', cat: '../assets/avatars/cat.svg', sail: '../assets/avatars/sail.svg', tea: '../assets/avatars/tea.svg', bamboo: '../assets/avatars/bamboo.svg', persimmon: '../assets/avatars/persimmon.svg', moon: '../assets/avatars/moon.svg' };
-const PIC = '../assets/illustrations/bridge-willow.svg';
-const MEM = [['爸爸', 'mountain'], ['妈妈', 'lotus'], ['姑姑', 'orchid'], ['小杰', 'dog'], ['大伯', 'bamboo'], ['姑父', 'tea'], ['堂姐', 'persimmon'], ['我', 'koi']].map(([n, i]) => ({ n, i: A[i] }));
-const D = [
-  { n: '妈妈', i: A.lotus, t: '10:24', s: '[语音] 6″', u: '2', l: [{ t: '09:40', x: '晚上回来吃饭吧？你爸买了条鲈鱼，清蒸还是红烧？' }, { me: 1, t: '09:41', x: '清蒸！我六点半到家' }, { t: '10:18', p: '../assets/illustrations/bridge-willow.svg' }, { t: '10:20', rp: '元旦快乐，平安喜乐' }] },
-  { n: '相亲相爱一家人', g: 12, i: A.mountain, t: '10:12', s: '爸爸：元旦几点到家？', u: '5', l: [{ w: '姑姑', i: A.orchid, t: '10:05', x: '元旦聚餐接龙：\n1. 爸爸　2 人\n2. 姑姑　3 人\n3. 小杰　1 人' }, { me: 1, t: '10:08', x: '4. 小宁　1 人' }, { w: '爸爸', i: A.mountain, t: '10:10', rp: '人齐就是福' }, { w: '爸爸', i: A.mountain, t: '10:12', x: '@小宁 元旦几点到家？' }, { me: 1, t: '10:13', x: '五点前到，我带蛋糕' }] },
-  { n: '林晓雨', i: A.cat, t: '09:50', s: '好，那就南门见', l: [{ t: '09:48', x: '周六一起去徒步吗？' }, { me: 1, t: '09:49', x: '去，几点？' }, { t: '09:50', x: '好，那就南门见' }] },
-  { n: '周末徒步群', g: 36, i: A.sail, t: '09:36', s: '老周：明早八点东门集合', u: '28', m: 1, l: [{ w: '老周', i: A.sail, t: '09:36', x: '明早八点东门集合' }] },
-  { n: '文件传输助手', i: A.moon, t: '08:35', s: '[文件] 元旦排班表.xlsx', l: [{ me: 1, t: '08:35', f: '元旦排班表.xlsx' }] },
-  { n: '何师傅', i: A.tea, t: '昨天', s: '收到了，谢谢', u: '1', l: [{ t: '昨天 18:52', x: '收到了，谢谢' }] },
-  { n: '苏念', i: A.orchid, t: '昨天', s: '兰花开了', l: [{ t: '昨天 08:30', x: '兰花开了' }] }
-];
-const ACTS = {"a0": {"toast": "正在下载 元旦排班表.xlsx"}, "a1": {"title": "图片和文件", "text": "图片 5 张，文件 2 个", "info": true}};
-class Component extends Page {
-  get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { cur: 1, draft: '', info: true, top: true, pay: p.start === 'pay' ? 2 : 0, kind: 'rp', amt: '88', memo: '元旦快乐', data: D }; }
-  componentDidMount() { this.down(); }
-  componentDidUpdate(p, s) { if (s && (s.data !== this.state.data || s.cur !== this.state.cur)) this.down(); }
-  down() { if (this.el) this.el.scrollTop = this.el.scrollHeight; }
-  push(m) { this.setState(s => ({ data: s.data.map((d, i) => i === s.cur ? { ...d, t: '刚刚', s: m.x || (m.p ? '[图片]' : m.f ? '[文件] ' + m.f : '[红包] ' + m.rp), l: d.l.concat({ t: '刚刚', ...m }) } : d) })); }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const c = S.data[S.cur], send = () => { const x = S.draft.trim(); if (!x) return; this.push({ me: 1, x }); this.setState({ draft: '' }); };
-    const q = (k, label) => ({ label, on: !!S[k], go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
-    const v = parseFloat(S.amt) || 0;
-    return { brand, box: el => { this.el = el; }, name: c.g ? c.n + '（' + c.g + '）' : c.n, grp: !!c.g,
-      q: S.q || '', onQ: e => this.setState({ q: e.target.value }), noc: !S.data.some(d => (d.n + d.s).includes(S.q || '')), convos: S.data.map((d, i) => ({ ...d, k: i })).filter(d => (d.n + d.s).includes(S.q || '')).map(d => { const i = d.k; return { ...d, bg: i === S.cur ? 'var(--brand-tint)' : 'transparent', u: i === S.cur ? '' : d.u, ub: d.m ? 'var(--divider)' : 'var(--danger)', uc: d.m ? 'var(--ink-label)' : 'var(--ink-on-brand)', go: () => this.setState(s => ({ cur: i, draft: '', em: false, data: s.data.map((x, j) => j === i ? { ...x, u: '' } : x) })) }; }),
-      em: !!S.em, face: () => this.setState({ em: !S.em }), faces: [...'😀😄😂😊😍😘🤔😴😭😅👍👏🙏💪🌹❤🎉🍺🍵🧧'].map(c => ({ c, go: () => this.setState({ draft: S.draft + c }) })), pic: () => this.push({ me: 1, p: PIC }), file: () => this.push({ me: 1, f: '元旦排班表.xlsx' }), hist: () => this.setState({ hq: S.hq == null ? '' : null }), hOpen: S.hq != null, hq: S.hq || '', onH: e => this.setState({ hq: e.target.value }), hits: S.hq ? c.l.filter(m => (m.x || '').includes(S.hq)).map(m => ({ x: m.x, w: m.me ? '我' : (m.w || c.n), t: m.t })) : [], hNone: !!S.hq && !c.l.some(m => (m.x || '').includes(S.hq)),
-      msgs: c.l.map(m => ({ ...m, w: m.me ? '我' : (m.w || c.n), i: m.me ? A.koi : (m.i || c.i), dir: m.me ? 'row-reverse' : 'row', al: m.me ? 'flex-end' : 'flex-start', bg: m.me ? 'var(--bubble-self)' : 'var(--bubble-other)', r: m.me ? '15px 4px 15px 15px' : '4px 15px 15px 15px', rs: m.me ? '等对方领取' : '在手机上领取' })),
-      draft: S.draft, onDraft: e => this.setState({ draft: e.target.value }), onKey: e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }, send,
-      info: S.info, toggle: () => this.setState({ info: !S.info }), memT: c.g ? '群成员 ' + c.g + ' 人' : '聊天成员', mem: c.g ? MEM : [{ n: c.n.slice(0, 4), i: c.i }, { n: '我', i: A.koi }], sws: [q('mute', '消息免打扰'), q('top', '置顶聊天')],
-      payOpen: S.pay > 0, step1: S.pay === 1, step2: S.pay === 2, payT: S.kind === 'rp' ? '发红包给' + c.n : '转账给' + c.n, amt: S.amt, amtF: v.toFixed(2), memo: S.memo, onAmt: e => this.setState({ amt: e.target.value.replace(/[^\d.]/g, '') }), onMemo: e => this.setState({ memo: e.target.value }),
-      pay: () => this.setState({ pay: 1, kind: 'rp', memo: '元旦快乐' }), pay2: () => this.setState({ pay: 1, kind: 'tr', memo: '' }), closePay: () => this.setState({ pay: 0 }), next: () => v && this.setState({ pay: 2 }), back: () => this.setState({ pay: 1 }),
-      paid: () => { this.push(S.kind === 'rp' ? { me: 1, rp: S.memo || '恭喜发财' } : { me: 1, x: '转账 ¥' + v.toFixed(2) + (S.memo ? '\n' + S.memo : '') }); this.setState({ pay: 0 }); } };
+// 网页版聊天：外框在这里，消息在 ../shared/chat.js，付款在 ../shared/pay.js，示例数据在 ../shared/chats.js
+const icb = (n, t, go, x = {}) => h(typeof go === 'string' ? 'a.w-ic' : 'button.w-ic', { ...(typeof go === 'string' ? { href: go } : { type: 'button', onclick: go }), 'aria-label': t, title: t, ...x }, K.icon(n, 22));
+class Component extends ChatPage {
+  constructor(p) {
+    super(p);
+    Object.assign(this.state, { cur: p.c || 'family', info: innerWidth >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: innerWidth });
+    addEventListener('resize', () => { if ((innerWidth >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: innerWidth >= 1180 }); if (innerWidth !== this.state.wide) this.setState({ wide: innerWidth }); });
+  }
+  get narrow() { return this.state.wide < 900; }
+  componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => ({ pay: { ...s.pay, fen: 8800, step: s.pay.step === 'form' ? 'confirm' : s.pay.step } })); } }
+  seen() { if (!this.narrow || this.state.view === 'chat') super.seen(); }
+  demo() { return super.demo().concat(Pay.demo(this)); }
+  go(k) { this.setState({ cur: k, view: 'chat', em: false, multi: null, open: 0, q: '' }); this.closeAll(); }
+  openPacket(m) { m.mine ? this.say('等对方领取') : this.say('请在手机 App 里领取'); }
+  pay(kind) { Pay.open(this, { k: this.key, kind }); }
+
+  /* ----- 左侧会话列表和全局搜索 ----- */
+  convo(c) {
+    const on = c.k === this.key && !(this.narrow && this.state.view === 'list'), d = c.draft && !on, menu = e => {
+      e.preventDefault(); const set = o => { Chats.set(c.k, o); this.forceUpdate(); };
+      this.open('ctx', { x: e.clientX, y: e.clientY, l: [{ t: c.u || c.mark ? '标为已读' : '标为未读', go: () => c.u || c.mark ? (Chats.read(c.k), this.forceUpdate()) : set({ mark: 1 }) }, { t: c.top ? '取消置顶' : '置顶', go: () => set({ top: c.top ? 0 : 1 }) }, { t: c.mute ? '取消免打扰' : '消息免打扰', go: () => set({ mute: c.mute ? 0 : 1 }) },
+        { t: '删除聊天', red: 1, go: () => this.ask('dc', { title: '删除和「' + c.n + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, fn: () => { set({ gone: 1 }); if (c.k === this.key) this.go(Chats.list()[0].k); } }) }] });
+    };
+    return h('button.w-cv', { type: 'button', key: c.k, 'data-c': c.k, class: on ? 'on' : null, 'aria-current': on ? 'true' : null, onclick: () => this.go(c.k), oncontextmenu: menu }, h('img', { alt: '', src: c.i }),
+      h('span', {}, h('span', {}, h('b', {}, c.n.split(' ')[0]), c.mute ? h('i', { title: '消息免打扰' }, K.icon('mute-bell', 15)) : null, h('small', {}, c.time)),
+        h('span', {}, d ? h('em', {}, '[草稿]') : c.at ? h('em', {}, '[有人@我]') : null, h('span', {}, d ? c.draft : c.text), c.u ? K.badge(c.u > 99 ? '99+' : c.u, c.mute) : c.mark ? h('span.w-dot', { 'aria-label': '标为未读' }) : null)));
+  }
+  search() {
+    const S = this.state, q = S.q.trim(), t = S.st, all = t === '全部', bad = Page.mem.get('hs', '') === 'err', sec = (n, l) => (all || t === n) && l.length ? K.cells(all ? l.slice(0, 4) : l, n) : null;
+    if (bad) return K.state({ kind: 'bad', icon: 'wifi-off', t: '没加载出来', s: '请检查网络后重试', btns: K.btn('重试', () => { Page.mem.set('hs', ''); this.forceUpdate(); }, 'tint') });
+    const chats = Chats.list(), sm = s => K.mark(s, q);
+    const people = Chats.P.filter(p => (p.n + p.note + p.acc).includes(q)).map(p => ({ t: sm(p.n), s: p.note, img: p.i, size: 36, noArrow: 1, go: () => this.go(p.k) }));
+    const groups = chats.filter(c => c.g && c.n.includes(q)).map(c => ({ t: sm(c.n), s: c.g + ' 人', img: c.i, size: 36, noArrow: 1, go: () => this.go(c.k) }));
+    const hit = f => chats.flatMap(c => c.l.filter(m => !m.note && f(m) && Chats.brief(m).includes(q)).map(m => ({ t: c.n, s: sm(Chats.brief(m)), img: c.i, size: 36, noArrow: 1, go: () => { this.go(c.k); setTimeout(() => this.jump(m.id), 60); } })));
+    const L = [sec('联系人', people), sec('群聊', groups), sec('聊天记录', hit(m => !m.file)), sec('文件', hit(m => m.file))].filter(Boolean);
+    return [K.chips(['全部', '联系人', '群聊', '聊天记录', '文件'], t, st => this.setState({ st })), L.length ? L : K.state({ icon: 'search', t: '没有找到「' + q + '」', s: '换个词试试' })];
+  }
+  left() {
+    const S = this.state;
+    return h('aside.w-side', { 'aria-label': '会话' }, h('div.w-top', {}, h('label.k-search', {}, K.icon('search', 18), h('input', { 'aria-label': '搜索联系人、群聊和聊天记录', value: S.q, placeholder: '搜索', oninput: e => this.setState({ q: e.target.value }) }), S.q && h('button', { type: 'button', 'aria-label': '清空', onclick: () => this.setState({ q: '' }) }, K.icon('close-small', 16))), icb('plus', '发起群聊', 'WebContacts.html?make=1')),
+      h('div.w-list', { class: S.q.trim() ? 'find' : null }, S.q.trim() ? this.search() : Chats.list().map(c => this.convo(c))));
+  }
+  /* ----- 右侧资料 ----- */
+  info() {
+    const c = this.c, L = c.g ? Chats.members(c.k).slice(0, 8) : [{ n: c.n.split(' ')[0].slice(0, 4), i: c.i }, !c.self && { n: '我', i: Chats.av('koi') }].filter(Boolean);
+    const sw = (k, t) => h('div.w-row', {}, h('span', {}, t), K.switch(c[k], () => this.upd({ [k]: c[k] ? 0 : 1 }), t)), row = (t, go) => h('button.w-row', { type: 'button', onclick: go }, h('span', {}, t), K.icon('chevron-right', 18));
+    return [c.g && h('div', {}, h('h2', {}, '群公告'), h('button.w-notice', { type: 'button', onclick: () => this.open('notice', { k: c.k }) }, c.notice || '还没有群公告')),
+      h('div', {}, h('h2', {}, c.g ? '群成员 ' + c.g + ' 人' : '聊天成员'), h('div.w-mem', {}, L.map(m => h(c.g ? 'button' : 'span', c.g ? { type: 'button', oncontextmenu: e => { e.preventDefault(); this.open('member', { k: c.k, m }); }, onclick: () => this.open('member', { k: c.k, m }) } : {}, h('img', { alt: '', src: m.i }), m.n)))),
+      h('div.w-rows', {}, c.g && row('查看和管理成员', () => this.open('members', { k: c.k })), c.g && row('邀请好友', () => this.open('invite', { k: c.k })), sw('mute', '消息免打扰'), sw('top', '置顶聊天'), row('查找聊天记录', () => this.open('history')), row('图片和文件', () => { Chats.set(c.k, { hs: { ...(c.hs || { q: '' }), cat: '图片' } }); this.open('history'); }))];
+  }
+  get layers() { return { ...super.layers, ...Pay.layers, info: () => K.drawer(this, { title: '聊天资料', body: h('div.w-info', {}, this.info()) }) }; }
+
+  /* ----- 中间聊天 ----- */
+  input() {
+    const S = this.state, c = this.c, no = this.blocked(), draft = c.draft || '', cfg = Pay.cfg();
+    if (S.multi) return h('div.w-foot', {}, this.multiBar());
+    if (no) return h('div.w-foot', {}, h('div.m-no', {}, K.icon('lock', 18), no));
+    return h('div.w-foot', {}, h('div.w-tools', {}, icb('emoji', '表情', () => this.setState({ em: !S.em })), icb('image', '图片', () => this.media('photo')), icb('file', '文件', e => this.open('ctx', { x: e.clientX, y: e.clientY - 90, l: [{ t: '发送文件', go: () => this.media('file') }, { t: '发送大视频', go: () => this.media('video') }] })),
+      !c.self && (!c.g || cfg.groupPacket) && icb('red-packet', '发红包', () => this.pay('rp'), { style: 'color:var(--danger-text)' }), !c.self && !c.g && cfg.transfer && icb('transfer', '转账', () => this.pay('tr'))),
+      S.em && h('div.w-faces', {}, ChatPage.FACES.map(f => h('button', { type: 'button', 'aria-label': f, onclick: () => this.upd({ draft: draft + f }) }, f))),
+      c.quote && h('div.m-quoting', {}, h('span', {}, '引用 ' + c.quote), icb('close-small', '取消引用', () => this.upd({ quote: '' }))),
+      h('textarea', { 'aria-label': '输入消息', value: draft, placeholder: '输入消息，也可以把文件拖到这里', oninput: e => this.upd({ draft: e.target.value }), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); } } }),
+      h('div.w-send', {}, h('span', {}, '回车发送，Shift 加回车换行'), K.btn('发送', () => this.send())));
+  }
+  view() {
+    const S = this.state, c = this.c, one = this.narrow, drop = e => { e.preventDefault(); this.setState({ drag: 0 }); if (!this.blocked()) this.media('file'); };
+    const head = h('header.w-head', {}, one && icb('back', '返回会话列表', () => this.setState({ view: 'list' })), h('h1', {}, c.g ? c.n + '（' + c.g + '）' : c.n.split(' ')[0], c.g && Page.mem.get('seeOn', true) && h('small', {}, c.on + ' 人在线')), !c.self && icb('phone-call', '语音通话', () => this.call(false)), !c.self && icb('video', '视频通话', () => this.call(true)), icb('more-dots', '聊天资料', () => S.wide >= 1180 ? this.setState({ info: !S.info }) : this.open('info')));
+    return [(!one || S.view === 'list') && this.left(),
+      (!one || S.view === 'chat') && h('main.w-main', { key: 'main', class: S.drag ? 'drag' : null, ondragover: e => { e.preventDefault(); if (!S.drag) this.setState({ drag: 1 }); }, ondragleave: () => this.setState({ drag: 0 }), ondrop: drop }, head, this.heads(), h('div.m-list', { ref: el => { this.el = el; }, onscroll: () => this.seen() }, c.l.map(m => this.row(m)), !c.l.length && h('div.m-note', {}, '还没有聊过，打个招呼吧')), this.input()),
+      !one && S.wide >= 1180 && S.info && h('aside.w-info', { 'aria-label': '聊天资料' }, this.info())];
   }
 }
-
 Page.mount(Component);

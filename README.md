@@ -12,16 +12,18 @@ App、网页版、管理后台的完整界面设计，用 HTML、CSS 和 JavaScr
 node tools/serve.js        # 打开 http://127.0.0.1:8080
 ```
 
-App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。
+App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。小到 360 × 720 的手机、1024 × 680 的电脑窗口也能正常用。
+
+每页右下角的「演示」按钮用来切换断网、没权限、付款失败等情况，不属于界面。网址加 `?clean=1` 可隐藏。操作结果会存在浏览器里（例如 App 提现后，后台能看到这一笔），在总览页点「恢复示例数据」可以还原。
 
 ## 目录
 
 | 目录 | 内容 |
 |---|---|
 | `index.html` | 总览，能看到全部页面的缩略图 |
-| `app/` | App 95 页，另有 `Spec`（颜色与组件）和 `Logo` 两张规范图 |
-| `web/` | 网页版 13 页 |
-| `admin/` | 管理后台 30 页 |
+| `app/` | App 页面，另有 `Spec`（颜色与组件）和 `Logo` 两张规范图 |
+| `web/` | 网页版页面 |
+| `admin/` | 管理后台页面 |
 | `components/` | 公共组件样式和预览，可切换浅色、长辈模式、深色参考 |
 | `tokens/` | 设计变量：`tokens.json`、`tokens.css` |
 | `assets/avatars/` | 头像 11 个，SVG |
@@ -30,12 +32,13 @@ App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。
 | `assets/logo/` | Logo 8 种，SVG：标准、浅底、深底、单色、孔雀绿、藤紫、不带底、蓝底上用 |
 | `assets/samples/` | 示例二维码和条形码，只作占位 |
 | `assets/fonts/` | Noto Sans SC 字体 |
-| `shared/` | `page.js` 页面运行时，以及三个公共样式文件 |
+| `shared/` | `page.js` 页面运行时、`kit.js` 共用组件，以及聊天、付款、登录、提现等共用逻辑和示例数据 |
 | `docs/` | 文档，见下 |
-| `tools/` | 本地预览和检查脚本 |
+| `tools/` | 本地预览、检查、流程测试脚本，页面清单 `pages.txt` |
 
 ## 文档
 
+- [完成清单](docs/checklist.md)：每项怎么操作、应该看到什么、还有什么没覆盖
 - [设计规范](docs/design-spec.md)：颜色、字号、行高、间距、圆角、边框、图标尺寸、三种模式
 - [公共组件](docs/components.md)：气泡、语音条、红包、转账、消息列表、导航栏、输入框、弹窗等
 - [页面跳转和交互](docs/navigation.md)：主要流程、通用交互、每一页能去哪里（机器可读版 `docs/navigation.json`）
@@ -57,22 +60,39 @@ App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。
 
 `{{ }}` 和事件名都对应 `Chat.js` 里 `renderVals()`、`vals()` 返回的内容。数据用 `this.setState()` 改，页面自动更新。运行时只有一个文件 `shared/page.js`，没有第三方依赖。
 
-有 9 页是另一页的某个步骤，直接打开就停在那一步，共用同一个 `.js`：`ChatVoice`、`ChatMore`、`ChatPacket`、`RegisterSms`、`TransferPin`、`TransferDone`、`WebPay`、`WebRegisterSms`、`AdmPayout`。
+### 新一些的页面
+
+状态比较多的页面（聊天、付款、登录、提现、部分后台）没有 `<template>`，结构直接写在 `.js` 的 `view()` 里，用 `shared/kit.js` 的组件拼：
+
+```js
+class Component extends Page {
+  view() { return K.app({ title: '标题', back: 'Me.html', body: [K.cells([{ t: '一行', go: 'Settings.html' }])] }); }
+  layers = { box() { return K.sheet(this, { title: '弹窗', body: '内容' }); } };   // this.open('box')
+  demo() { return [['网络', [['ok', '正常'], ['off', '断网']], this.state.net, net => this.setState({ net })]]; }
+}
+```
+
+共用逻辑：`chats.js` 会话数据、`chat.js` 消息和群、`pay.js` `pay-app.js` 付款、`auth.js` 登录注册、`payout.js` 提现、`call.js` 通话、`elder.js` 大字版。
+
+网址参数：`?c=mom` 指定聊天对象，`?start=` 直接停在某一步，`?clean=1` 隐藏演示按钮。
 
 ## 落地时注意
 
-- **外观以这里为准，业务规则以现有项目为准。** 页面里的手续费、审核人数、限额、到账时间等都是示例。
-- **付款码**（`PayCode`）暂时不做，页面原样保留。
+- **外观以这里为准，业务规则以现有项目为准。** 页面里的限额、次数、到账时间等都是示例，来自后台设置，不要写死。
+- 总览里标了「按品牌启用」「仅设计提案」「暂缓」。没标的是现有能力。**提案没有核定，不要直接开工。**
+- **付款码**（`PayCode`）暂缓，页面原样保留，没有入口。
 - **注册有两个版本**：不用短信（`Register`、`WebRegister`）和短信验证码（`RegisterSms`、`WebRegisterSms`）。
 - **长辈模式**只画了消息列表和聊天两页。
 - **深色模式**没有画过页面。`tokens.css` 里的深色值是现有项目的配色，只作参考。
-- 页面样式写在标签上，颜色是具体色值。落地时请换成 `tokens` 里的变量，色值对应关系见设计规范。
+- 颜色全部引用 `tokens/tokens.css` 里的变量。
 - 二维码、条形码是占位图，不要用在正式产品里。
 
 ## 改完以后检查
 
 ```bash
 node tools/check.js        # 检查链接和素材是否都在，有没有引用外部网址
+node tools/test.js         # 流程测试，断网打开页面点一遍（要先装 Playwright）
+node tools/build.js        # 加了页面后：先改 tools/pages.txt，再重新生成总览和跳转文档
 ```
 
 ## 字体授权

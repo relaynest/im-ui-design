@@ -1,16 +1,24 @@
-// 提现：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const ACTS = {};
+// 提现：选收款方式 → 填金额 → 核对 → 支付密码 → 提交，之后在 WithdrawDone 看进度
+const P = Payout;
 class Component extends Page {
-  constructor(p) { super(p); this.state = { a: '500' }; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const add = t => { let a = S.a; if (t === '⌫') a = a.slice(0, -1); else if (t === '.') a = a.includes('.') ? a : (a || '0') + '.'; else if (!/\.\d\d$/.test(a) && a.length < 8) a = a === '0' ? t : a + t; this.setState({ a }); };
-    const v = parseFloat(S.a) || 0, fm = x => x.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const keys = [...'123456789.0⌫'].map(t => ({ t: t === '⌫' ? '删除' : t, a: t === ' ' ? '空' : t, bg: t === ' ' ? 'transparent' : t === '⌫' ? 'var(--key-gray)' : 'var(--surface-card)', go: () => add(t) }));
-const fee = Math.ceil(v * 0.1) / 100, over = v + fee > 1286.5;
-    return { brand, keys, a: S.a || '0', all: () => this.setState({ a: '1285.21' }), tip: over ? '零钱不够，可提 1,285.21 元' : v ? '手续费 ' + fm(fee) + ' 元（费率 0.1%）' : '零钱余额 1,286.50 元', tipc: over ? 'var(--danger-text)' : 'var(--ink-muted)', okv: !over && v > 0, nov: over || !v, bad: () => this.say(v ? '零钱不够，可提 1,285.21 元' : '请输入金额'), btn: v ? '提现 ' + fm(v) + ' 元' : '提现' };
+  constructor(p) { super(p); const r = P.req(); this.state = { a: r.st === 'rej' ? String(r.fen / 100) : '500', k: Page.mem.get('wdto', '') || (r.st === 'rej' ? r.k : 'card'), pin: '', left: 5 }; }
+  demo() { return [['上一笔提现', [['done', '没有在处理的'], ['a', '正在审核'], ['rej', '被驳回']], P.req().st, st => { P.set({ st, why: st === 'rej' ? P.WHY[0] : '' }); this.forceUpdate(); }], ['收款方式', [['ok', '可用'], ['wait', '等待生效'], ['stale', '实名变更']], P.acc(this.state.k).st, st => { P.setAcc(this.state.k, { st }); this.forceUpdate(); }]]; }
+  view() {
+    const S = this.state, a = P.acc(S.k), r = P.req(), fen = /^\d{1,8}(\.\d{1,2})?$/.test(S.a) ? Math.round(+S.a * 100) : 0, over = fen > P.BAL, bad = { none: '还没有添加，请先添加', wait: '新收款码在安全等待期，请稍后提现', stale: '实名资料变更过，请重新绑定' }[a.st];
+    const add = t => { let v = S.a; if (t === '⌫') v = v.slice(0, -1); else if (t === '.') v = v.includes('.') ? v : (v || '0') + '.'; else if (!/\.\d\d$/.test(v) && v.length < 8) v = v === '0' ? t : v + t; this.setState({ a: v }); };
+    const go = () => P.live() ? this.ask('live', { title: '还有一笔在处理', text: '上一笔提现处理完，才能再提交新的。', ok: '看进度', go: 'WithdrawDone.html' }) : bad ? this.say(bad) : !fen ? this.say('请输入金额') : over ? this.say('零钱不够，最多可提 ' + K.yuan(P.BAL) + ' 元') : this.open('ok', { fen });
+    return [K.navbar('提现', 'Wallet.html', K.navLink('记录', 'Bills.html')), h('div.k-body', {}, r.st === 'rej' && K.tip(['上次没有通过：', r.why, '。请修改后重新提交。'], 'bad', h('a', { href: 'WithdrawDone.html' }, '详情')),
+      K.cells([{ t: a.st === 'none' ? '选择收款方式' : P.label(S.k), s: bad || '财务审核后，转到这里', bad: !!bad, icon: P.KIND[S.k][1], go: 'PayoutAccounts.html?pick=1' }]),
+      h('section.k-card.po-amt', {}, h('b', {}, '提现金额'), h('div', {}, h('span', {}, '¥'), h('strong', {}, S.a || '0'), h('i')), h('p', {}, h('span', { class: over ? 'red' : null }, over ? '零钱不够，最多可提 ' + K.yuan(P.BAL) + ' 元' : '零钱余额 ' + K.yuan(P.BAL) + ' 元，不收手续费'), h('button.k-link', { type: 'button', onclick: () => this.setState({ a: String(P.BAL / 100) }) }, '全部提现'))),
+      K.btn(fen ? '提现 ' + K.yuan(fen) + ' 元' : '提现', go, 'primary', { 'aria-disabled': !fen || over || !!bad })),
+    h('div.k-keys', { style: 'margin:0;flex-shrink:0' }, [...'123456789.0⌫'].map(t => h('button', { type: 'button', class: t === '⌫' ? 'del' : null, onclick: () => add(t) }, t === '⌫' ? '删除' : t)))];
   }
+  layers = {
+    ok({ fen }) { const S = this.state; return K.sheet(this, { title: '核对提现', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), K.kv([['转到', P.label(S.k)], ['收款人', '宁*（本人）'], ['手续费', '不收'], ['提交后', '这笔钱会先冻结']])], foot: [K.btn('返回修改', () => this.close(), 'plain'), K.btn('确认提现', () => { this.close(); this.setState({ pin: '', e: '' }); this.open('pin', { fen }); })] }); },
+    pin({ fen }) {
+      const S = this.state, on = pin => { this.setState({ pin, e: '' }); if (pin.length === 6) pin === '000000' ? this.setState({ pin: '', left: S.left - 1, e: S.left > 1 ? '支付密码不对，还能再试 ' + (S.left - 1) + ' 次' : '输错次数太多，支付密码已锁定' }) : (P.create(fen, S.k), Page.mem.set('wdto', undefined), location.href = 'WithdrawDone.html'); };
+      return K.sheet(this, { title: '输入支付密码', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), h('a.k-link', { href: 'ForgotPin.html' }, '忘记密码'), K.pin(S.pin, S.left > 0 ? on : () => {}, S.e)] });
+    }
+  };
 }
-
 Page.mount(Component);

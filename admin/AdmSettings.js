@@ -1,15 +1,40 @@
-// 参数设置（含注册方式）：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const ACTS = {"a0": {"title": "保存参数修改？", "text": "保存后马上生效，并记入操作日志", "ok": "保存", "toast": "已保存", "danger": false}, "a1": {"toast": "请选一张 1024×1024 的图片"}};
+// 参数设置：注册方式改完后，App 和网页版的注册页会跟着变（../shared/auth.js 的 Reg）
+const MODE = [['closed', '关闭注册', '不能注册新账号，老用户照常登录'], ['invite', '邀请注册', '要有邀请码才能注册'], ['open', '开放注册', '谁都能注册，邀请码选填']];
+const WAY = [['account', '账号注册', '账号和密码，不用短信'], ['sms', '短信注册', '手机号加短信验证码']];
+const BASE = { wallet: '开启', topup: '50000', hours: '工作日 9:00 到 18:00', noKyc: '不能', idle: '30', invite: '20', area: '中国、马来西亚' };
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { i: 0, r: 0 }; }
-  
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const O = ['#27508C', '#1F6670', '#6A4A7C', '#24231F'], c = i => ({ on: S.i === i, o: S.i === i ? '3px solid ' + O[i] : 'none', go: () => this.setState({ i }) });
-    return { brand, regs: [['版本 1：不用短信验证码', '手机号或账号，加密码注册'], ['版本 2：要短信验证码', '手机号加短信验证码注册']].map(([t, s], i) => ({ t, s, on: S.r === i, m: S.r === i ? '使用中' : '', bd: S.r === i ? 'var(--brand)' : 'var(--divider)', bg: S.r === i ? 'var(--brand-wash)' : 'var(--surface-card)', go: () => this.setState({ r: i }) })), pick: O[S.i], x: () => {}, c0: c(0), c1: c(1), c2: c(2), c3: c(3) };
+  constructor(p) { super(p); this.now_ = { ...BASE, ...Page.store.get('params', {}), ...Reg.get() }; this.state = { v: { ...this.now_ } }; }
+  demo() { return [['保存结果', [['', '成功'], ['fail', '保存失败'], ['old', '别人刚改过']], this.state.out || '', out => this.setState({ out })]]; }
+  diff() {
+    const N = { wallet: '零钱功能', topup: '单笔充值最多', hours: '财务工作时间', noKyc: '没实名能用零钱吗', idle: '自动退出后台', invite: '每人最多邀请', area: '可以注册的地区', mode: '注册开关', app: 'App 注册方式', web: '网页版注册方式', sms: '短信服务' };
+    const show = (k, x) => ({ mode: MODE, app: WAY, web: WAY.concat([['follow', '跟随 App']]) }[k] || []).find(a => a[0] === x)?.[1] || (typeof x === 'boolean' ? (x ? '已开通' : '未开通') : x);
+    return Object.keys(N).filter(k => this.state.v[k] !== this.now_[k]).map(k => [N[k], show(k, this.now_[k]) + ' → ' + show(k, this.state.v[k])]);
   }
+  save() { const d = this.diff(), v = this.state.v; if (!d.length) return this.say('没有修改'); if ((v.app === 'sms' || v.web === 'sms') && !v.sms) return this.setState({ e: '短信服务没有开通，不能用短信注册' }); this.open('diff', { d }); }
+  view() {
+    const S = this.state, v = S.v, set = k => x => this.setState(s => ({ v: { ...s.v, [k]: x }, e: '' })), box = (t, ...c) => h('section.k-card.adm-set', {}, h('h2', {}, t), c), num = (k, t, s, u) => K.set(t, s, [K.input(t, v[k], set(k)), h('span', { style: 'min-width:30px' }, u)]);
+    const pick = (list, k) => h('div.adm-pick', { role: 'radiogroup' }, list.map(([x, t, s]) => h('button', { type: 'button', role: 'radio', 'aria-checked': v[k] === x, onclick: () => set(k)(x) }, h('span', {}, h('b', {}, t), h('small', {}, s)), v[k] === x && h('em', {}, '已选'))));
+    const web = v.web === 'follow' ? v.app : v.web, on = v.mode !== 'closed';
+    return K.admin({ title: '参数设置', right: K.btn('保存修改', () => this.save()), body: [K.err(S.e), h('div.k-grid', {},
+      h('div.adm-col', {}, box('注册开关', pick(MODE, 'mode')),
+        box('注册方式', h('b', {}, 'App'), pick(WAY, 'app'), h('b', {}, '网页版'), pick([['follow', '跟随 App', '现在是' + WAY.find(w => w[0] === v.app)[1]]].concat(WAY), 'web'),
+          K.tip([!on ? '已关闭注册，登录页不显示注册入口。' : ['用户看到的效果：App ' + WAY.find(w => w[0] === v.app)[1] + '，网页版 ' + WAY.find(w => w[0] === web)[1] + '，邀请码' + (v.mode === 'invite' ? '必填' : '选填') + '。']], 'info'),
+          K.btns(K.btn('示例：App 短信、网页账号', () => this.setState(s => ({ v: { ...s.v, app: 'sms', web: 'account', sms: true }, e: '' })), 'plain'), K.btn('示例：都用账号', () => this.setState(s => ({ v: { ...s.v, app: 'account', web: 'follow' }, e: '' })), 'plain')),
+          K.set('短信服务', '没开通时，登录和找回密码也只显示账号方式', K.switch(v.sms, () => set('sms')(!v.sms), '短信服务')),
+          num('invite', '每人最多邀请', '', '人'), K.set('可以注册的地区', '', K.input('可以注册的地区', v.area, set('area'))))),
+      h('div.adm-col', {}, box('零钱、充值和提现', K.set('零钱功能', '关闭后，App 和网页版都看不到零钱', K.select('零钱功能', v.wallet, ['开启', '关闭'], set('wallet'))), K.set('钱包币种', '所有零钱、红包、转账都用它', '人民币（¥）'), num('topup', '单笔充值最多', '', '元'), K.set('提现手续费', '', '不收'), K.set('财务工作时间', '用户在充值页能看到', K.input('财务工作时间', v.hours, set('hours'))), K.set('没实名能用零钱吗', '', K.select('没实名能用零钱吗', v.noKyc, ['不能', '只能收款'], set('noKyc')))),
+        box('红包和转账', K.cells([{ t: '单笔、每天额度和笔数', go: 'AdmLimits.html' }, { t: '风控规则', go: 'AdmRisk.html' }])),
+        box('后台安全', num('idle', '多久没操作自动退出后台', '', '分钟')),
+        this.brand && this.brand()))] });
+  }
+  layers = {
+    diff({ d }) {
+      const S = this.state, done = () => { const v = S.v, { mode, app, web, sms, ...rest } = v; Reg.set({ mode, app, web, sms }); Page.store.set('params', rest); this.now_ = { ...v }; this.close(); this.say('已保存，注册页会跟着变'); };
+      return K.sheet(this, { title: '保存这些修改？', w: 460, body: [K.kv(d), S.bad ? K.tip(S.bad, 'bad') : K.note('保存后马上生效，并记入操作日志。')], foot: [K.btn('再看看', () => { this.close(); this.setState({ bad: '' }); }, 'plain'), K.btn(S.bad ? '重试' : '保存', () => {
+        if (S.out && !S.bad) return this.setState({ bad: S.out === 'fail' ? '没有保存成功，你的修改还在，可以重试。' : '刚刚有人改过这里。重试会用你的修改覆盖。' });
+        this.setState({ bad: '' }); done(); })] });
+    }
+  };
 }
-
 Page.mount(Component);

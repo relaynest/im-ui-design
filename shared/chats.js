@@ -1,0 +1,129 @@
+/*
+ * 会话示例数据和状态。App、网页版、大字版共用同一份。
+ *
+ * 每个会话有自己的 key（mom、family …）。草稿、免打扰、置顶、未读、发出的消息、查找词
+ * 都按 key 分开存在 Page.mem 里，切换聊天、刷新页面都不会丢，也不会串到别的聊天。
+ *
+ *   Chats.get('mom')            合并后的会话
+ *   Chats.set('mom', { … })     改这个会话的状态
+ *   Chats.add('mom', { text })  发一条
+ *   Chats.edit('mom', id, {…})  改一条消息的状态
+ *   Chats.list()                消息列表，置顶在前，其余按最近时间
+ *
+ * 消息字段：me 我发的 / nm、av 群里的发送人 / t 时间 / note 居中提示
+ *   text 文字 / photo 图片 / sec 语音秒数 / packet 红包 / card 转账、名片 / file 文件 / video 视频 / jie 接龙 / merge 合并转发
+ *   st 状态：sending 发送中、fail 失败、up 上传中、wait 等待确认、pause 已暂停；why 失败原因
+ */
+(function () {
+  const av = n => '../assets/avatars/' + n + '.svg', PIC = '../assets/illustrations/bridge-willow.svg';
+  /* 联系人：added 是加好友的天数，越小越新；on 是否在线 */
+  const P = [
+    ['anran', '安然', 'persimmon', 'A', '大学同学', 'anran_01', 3, 1, ['朋友']], ['dad', '爸爸', 'mountain', 'B', '', 'ning_dad', 900, 1, ['家人']],
+    ['chen', '陈立', 'moon', 'C', '同事', 'chenli.work', 210, 0, ['同事']], ['he', '何师傅', 'tea', 'H', '空调维修', 'he-shifu', 9, 1, ['便民']],
+    ['zhou', '老周', 'sail', 'L', '徒步群', 'laozhou', 120, 0, ['徒步', '朋友']], ['lin', '林晓雨', 'cat', 'L', '', 'xiaoyu_lin', 60, 1, ['同事', '徒步']],
+    ['mom', '妈妈', 'lotus', 'M', '', 'ning_mom', 900, 1, ['家人']], ['su', '苏念', 'orchid', 'S', '', 'sunian', 300, 0, ['朋友']],
+    ['jie', '小杰', 'dog', 'X', '表弟', 'xiaojie2005', 40, 1, ['家人']], ['zhang', '张叔叔', 'bamboo', 'Z', '三楼邻居', '13900000021', 1, 0, ['便民']]
+  ].map(([k, n, i, letter, note, acc, added, on, tags]) => ({ k, n, i: av(i), letter, note, acc, added, on: !!on, tags }));
+  const who = k => P.find(p => p.k === k);
+  /* 群成员 [名字, 头像, 角色, 联系人 key] */
+  const M = {
+    family: [['爸爸', 'mountain', '群主', 'dad'], ['姑姑', 'orchid', '管理员'], ['妈妈', 'lotus', '', 'mom'], ['我', 'koi', '', 'me'], ['小杰', 'dog', '', 'jie'], ['大伯', 'bamboo'], ['姑父', 'tea'], ['堂姐', 'persimmon'], ['堂哥', 'cat'], ['堂嫂', 'sail'], ['表姐', 'moon'], ['奶奶', 'orchid']],
+    hike: [['老周', 'sail', '群主', 'zhou'], ['陈立', 'moon', '管理员', 'chen'], ['林晓雨', 'cat', '', 'lin'], ['我', 'koi', '', 'me'], ['安然', 'persimmon', '', 'anran'], ['大刘', 'bamboo'], ['小孟', 'dog']]
+  };
+  Object.keys(M).forEach(k => { M[k] = M[k].map(([n, i, role, p]) => ({ n, i: av(i), role: role || '', p: p || '' })); });
+  const g = (nm, i) => ({ nm, av: av(i) });
+  const TR = (fen, s, st, x) => ({ kind: 'tr', fen, s, st, ...x });
+  const FILE = { n: '元旦排班表.xlsx', size: '28 KB' };
+  const BASE = [
+    { k: 'mom', p: 'mom', time: '10:24', text: '[语音] 6″', u: 2, top: 1, l: [
+      { id: 1, note: '上午 9:40' }, { id: 2, t: '09:40', sec: 18, read: 1, words: '晚上回来吃饭吧？你爸买了条鲈鱼，清蒸还是红烧？' }, { id: 3, t: '09:41', me: 1, text: '清蒸！我六点半到家', rd: 1 }, { id: 4, t: '10:18', photo: PIC, alt: '河边的石桥和垂柳' },
+      { id: 5, note: '上午 10:20' }, { id: 6, t: '10:20', packet: '元旦快乐，平安喜乐', fen: 8800 }, { id: 8, t: '10:22', me: 1, card: TR(20000, '对方已收款', 'ok') }, { id: 7, t: '10:24', sec: 6, hidden: '路上慢点，不着急。' }] },
+    { k: 'family', n: '相亲相爱一家人', i: av('mountain'), g: 12, on: 7, time: '10:12', tag: '[有人@我]', text: '爸爸：元旦几点到家？', u: 5, at: 1, top: 1, notice: '元旦晚上六点，老地方吃团圆饭', l: [
+      { id: 1, note: '上午 10:05' }, { id: 2, t: '10:05', ...g('姑姑', 'orchid'), jie: 1 }, { id: 3, t: '10:10', ...g('爸爸', 'mountain'), packet: '人齐就是福', fen: 1680, luck: 1 }, { id: 4, t: '10:12', ...g('爸爸', 'mountain'), at: '@小宁 ', text: '元旦几点到家？' }, { id: 5, t: '10:13', me: 1, text: '五点前到，我带蛋糕', rd: 6 }] },
+    { k: 'lin', p: 'lin', time: '09:50', text: '好，那就南门见', l: [{ id: 1, note: '上午 9:48' }, { id: 2, t: '09:48', text: '周六一起去徒步吗？' }, { id: 3, t: '09:49', me: 1, text: '去，几点？', rd: 1 }, { id: 4, t: '09:50', text: '好，那就南门见' }] },
+    { k: 'hike', n: '周末徒步群', i: av('sail'), g: 36, on: 14, time: '09:36', text: '老周：明早八点东门集合', u: 28, mute: 1, notice: '进山请结伴，带够水', l: [
+      { id: 1, note: '上午 9:12' }, { id: 2, t: '09:12', ...g('陈立', 'moon'), text: '路线我发群里了，全程 11 公里' }, { id: 3, t: '09:13', ...g('陈立', 'moon'), file: { n: '徒步路线.pdf', size: '2.4 MB' } }, { id: 4, t: '09:20', ...g('林晓雨', 'cat'), text: '周六天气不错，记得带防晒' }, { id: 5, t: '09:36', ...g('老周', 'sail'), text: '明早八点东门集合' }] },
+    { k: 'su', p: 'su', time: '09:18', text: '兰花开了', draft: Page.inApp ? '上次的照片我整理好了' : '', l: [{ id: 1, note: '昨天 8:30' }, { id: 2, t: '昨天', photo: '../assets/illustrations/bridge-willow.svg', alt: '河边' }, { id: 3, t: '昨天', text: '兰花开了' }] },
+    { k: 'file', n: '文件传输助手', i: av('moon'), self: 1, time: '08:35', text: '[文件] 元旦排班表.xlsx', l: [{ id: 1, note: '上午 8:35' }, { id: 2, t: '08:35', me: 1, file: FILE }] },
+    { k: 'he', p: 'he', n: '何师傅 空调维修', time: '昨天', text: '收到了，谢谢', u: 1, l: [{ id: 1, note: '昨天 18:40' }, { id: 2, t: '昨天', text: '我周日上门，您在家吗' }, { id: 3, t: '昨天', me: 1, card: TR(26000, '对方已收款', 'ok') }, { id: 4, t: '昨天', text: '收到了，谢谢' }] },
+    { k: 'chen', p: 'chen', time: '昨天', text: '[图片]', l: [{ id: 1, note: '昨天 17:20' }, { id: 2, t: '昨天', text: '现场拍的，你看看' }, { id: 3, t: '昨天', photo: PIC, alt: '河边的石桥' }] },
+    { k: 'zhou', p: 'zhou', time: '星期六', text: '装备清单发你了', l: [{ id: 1, note: '星期六 20:10' }, { id: 2, t: '星期六', file: { n: '装备清单.docx', size: '86 KB' } }, { id: 3, t: '星期六', text: '装备清单发你了' }] },
+    { k: 'dad', p: 'dad', hide: 1, time: '12月24日', text: '下周三去接你姑姑', l: [{ id: 1, note: '12月24日 19:05' }, { id: 2, t: '12月24日', text: '下周三去接你姑姑' }, { id: 3, t: '12月24日', me: 1, text: '好的爸' }] }
+  ];
+  const mem = () => Page.mem.get('conv', {});
+  const brief = m => m.note || (m.text ? (m.at || '') + m.text : m.photo ? '[图片]' : m.video ? '[视频] ' + m.video.n : m.sec ? '[语音] ' + m.sec + '″' : m.packet ? '[红包] ' + m.packet : m.file ? '[文件] ' + m.file.n : m.merge ? '[聊天记录]' : m.jie ? '[接龙]' : m.card ? (m.card.kind === 'tr' ? '[转账] ¥ ' + K.yuan(m.card.fen) : '[名片] ' + m.card.n) : '');
+  function base(k) {
+    const b = BASE.find(x => x.k === k); if (b) return b;
+    const p = who(k); // 没聊过的联系人，也能直接打开一个空聊天
+    return p ? { k, p: k, hide: 1, time: '', text: '', l: [] } : BASE[0];
+  }
+  const Chats = {
+    P, M, FILE, PIC, who, brief, av,
+    get(k) {
+      const b = base(k), s = mem()[b.k] || {}, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
+      const last = s.add && s.add.length ? l[l.length - 1] : null;
+      return { ...b, n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
+    },
+    set(k, o) { const a = mem(); Page.mem.set('conv', { ...a, [k]: { ...a[k], ...(typeof o === 'function' ? o(Chats.get(k)) : o) } }); },
+    add(k, m) { const s = mem()[k] || {}, id = 1000 + Date.now() % 1e9 + (s.add || []).length; Chats.set(k, { add: (s.add || []).concat({ id, t: '刚刚', me: 1, ...m }), hide: 0, at: s.at, last: Date.now() }); return id; },
+    edit(k, id, o) { const s = mem()[k] || {}; Chats.set(k, { ed: { ...s.ed, [id]: { ...(s.ed || {})[id], ...o } } }); },
+    del(k, ids) { const s = mem()[k] || {}; Chats.set(k, { del: (s.del || []).concat(ids) }); },
+    list() {
+      return BASE.map((b, i) => ({ ...Chats.get(b.k), ix: i })).filter(c => !c.hide && !c.gone).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.last || 0) - (a.last || 0) || a.ix - b.ix);
+    },
+    /* 未读合计：免打扰的不算进总数，但列表里照样显示它自己的数字 */
+    unread() { return Chats.list().reduce((a, c) => a + (c.mute ? 0 : c.mark ? 1 : c.u || 0), 0); },
+    read(k) { const c = Chats.get(k); if (c.u || c.at || c.mark) Chats.set(k, { u: 0, at: 0, mark: 0, tag: '' }); },
+    url: c => (c.g ? 'Group' : 'Chat') + '.html?c=' + c.k,
+    /* 最近新增的好友排前面 */
+    recent: () => P.slice().sort((a, b) => a.added - b.added),
+    online: () => P.filter(p => p.on).length,
+    members: k => M[k] || [],
+    /* 我在群里的身份：owner 群主 / admin 管理员 / member 普通成员 */
+    role: k => Page.mem.get('role', {})[k] || 'member',
+    setRole(k, r) { Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: r }); },
+    ban: k => Page.mem.get('ban', {})[k] || {},
+    setBan(k, n, v) { const a = Page.mem.get('ban', {}), b = { ...a[k] }; if (v) b[n] = v; else delete b[n]; Page.mem.set('ban', { ...a, [k]: b }); }
+  };
+  /* 连接状态和发送结果，演示面板切换 */
+  Chats.net = () => Page.mem.get('net', 'ok');
+  Chats.NET = [['ok', '已连接'], ['off', '断网'], ['re', '重连中'], ['sync', '同步中']];
+  Chats.netText = { off: '网络断开了，新消息会在连上后补齐', re: '正在重新连接…', sync: '已连上，正在补收消息…' };
+  Chats.OUT = [['ok', '正常'], ['net', '网络失败'], ['black', '对方拒收'], ['ban', '被禁言'], ['word', '内容不允许']];
+  Chats.why = { net: '网络不通，没有发出去', black: '消息已发出，但被对方拒收了', ban: '你在这个群被禁言，暂时不能发言', word: '内容不符合规定，没有发出去' };
+  /* 发一条：先显示发送中，再给结果 */
+  Chats.send = (page, k, m) => {
+    const id = Chats.add(k, { ...m, st: 'sending' }); Chats.settle(page, k, id); return id;
+  };
+  Chats.settle = (page, k, id) => {
+    const off = Chats.net() !== 'ok', out = off ? 'net' : Page.mem.get('out', 'ok');
+    Chats.edit(k, id, { st: 'sending', why: '' }); page.forceUpdate();
+    setTimeout(() => { Chats.edit(k, id, out === 'ok' ? { st: '', why: '' } : { st: 'fail', why: out }); page.forceUpdate(); }, off ? 900 : 450);
+  };
+  /* 发文件：上传中 → 等待确认 → 发送中 → 已发送 */
+  Chats.upload = (page, k, m, id) => {
+    const big = !!m.video;
+    id = id || Chats.add(k, { ...m, st: 'up', pc: 0 });
+    const tick = () => {
+      const c = Chats.get(k).l.find(x => x.id === id);
+      if (!c || c.st !== 'up') return;
+      if (Chats.net() !== 'ok') { Chats.edit(k, id, { st: big ? 'pause' : 'fail', why: 'net' }); return page.forceUpdate(); }
+      const pc = Math.min(100, (c.pc || 0) + (big ? 6 : 20));
+      Chats.edit(k, id, pc < 100 ? { pc } : { pc, st: 'wait' }); page.forceUpdate();
+      if (pc < 100) return setTimeout(tick, 260);
+      setTimeout(() => Page.mem.get('out', 'ok') === 'ok' ? Chats.settle(page, k, id) : (Chats.edit(k, id, { st: 'fail', why: Page.mem.get('out') }), page.forceUpdate()), 700);
+    };
+    Chats.edit(k, id, { st: 'up', why: '' }); page.forceUpdate(); setTimeout(tick, 260);
+    return id;
+  };
+  /* 好友分组：一个好友可以在多个分组里，App 和网页版共用 */
+  const tag = () => Page.mem.get('tags', null) || P.reduce((o, p) => { p.tags.forEach(t => (o[t] = o[t] || []).push(p.k)); return o; }, { 家人: [], 同事: [], 徒步: [], 朋友: [], 便民: [] });
+  window.Tags = {
+    get: tag, all: () => Object.keys(tag()), of: k => Object.keys(tag()).filter(t => tag()[t].includes(k)),
+    put: o => Page.mem.set('tags', o),
+    toggle(k, t) { const a = tag(); Page.mem.set('tags', { ...a, [t]: a[t].includes(k) ? a[t].filter(x => x !== k) : a[t].concat(k) }); },
+    rename(a, b) { Page.mem.set('tags', Object.fromEntries(Object.entries(tag()).map(([k, v]) => [k === a ? b : k, v]))); },
+    drop(t) { const a = { ...tag() }; delete a[t]; Page.mem.set('tags', a); }
+  };
+  window.Chats = Chats;
+})();

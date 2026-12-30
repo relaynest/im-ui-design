@@ -22,13 +22,17 @@ button, input, select, textarea { font-family: inherit }
 /* 侧栏菜单悬停 */
 .nav:hover { background: rgba(39,80,140,.08) }
 
-/* 窄窗口：侧栏变成顶部横条 */
+/* 窄窗口：左侧栏保留，其余上下排。会话和聊天在 WebChat 里按需切换（kit.css 的 .w-*） */
 @media (max-width: 860px) {
-  .shell { flex-direction: column !important; height: auto !important; min-height: 100vh }
-  .rail { width: auto !important; flex-direction: row !important; overflow-x: auto }
   .grow { display: none !important }
-  .side { width: auto !important; border-right: 0 !important }
-  .pane { min-height: 640px }
   .opt { display: none !important }
   .g { grid-template-columns: minmax(0,1fr) !important }
+}
+@media (max-width: 720px) {
+  .shell:not(.w-chat) { flex-wrap: wrap }
+  .shell:not(.w-chat) > .side { width: 100% !important; border: 0 !important }
+}
+@media (max-width: 560px) {
+  .shell { flex-direction: column !important }
+  .rail { width: auto !important; height: auto !important; flex-direction: row !important; overflow-x: auto; position: static !important }
 }

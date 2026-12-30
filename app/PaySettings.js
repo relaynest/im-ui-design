@@ -1,13 +1,13 @@
-// 支付安全：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const ACTS = {"a0": {"title": "每日付款上限", "val": "20,000 元", "opts": ["1,000 元", "5,000 元", "10,000 元", "20,000 元"], "toast": "已改为：%s"}};
+// 支付安全。延迟到账、免密、指纹和面容支付还没有核定，放在提案区，不在这里出现
 class Component extends Page {
-  constructor(p) { super(p); this.state = { face: true, late: true }; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
-return { brand, face: sw('face', '指纹、面容支付'), small: sw('small', '小额免密'), late: sw('late', '转账延迟到账') };
+  constructor(p) { super(p); this.state = {}; }
+  demo() { return [['支付密码', Pay.PIN, Pay.cfg().pin, pin => { Pay.put({ pin, left: 4 }); this.forceUpdate(); }]]; }
+  view() {
+    const c = Pay.cfg(), P = { ok: ['ok', '账户已受保护', '已实名，已设支付密码'], none: ['wait', '还没有支付密码', '设好后才能付款和提现'], locked: ['wait', '支付密码已锁定', '大约 ' + Math.ceil(c.lockSec / 60) + ' 分钟后可以再试'] }[c.pin];
+    return K.app({ title: '支付安全', back: 'Wallet.html', body: [h('section.pa-safe', {}, h('i', { class: P[0] }, K.icon(c.pin === 'locked' ? 'lock' : 'shield-check', 26)), h('span', {}, h('b', {}, P[1]), h('small', {}, P[2]))),
+      K.cells([{ t: '实名认证', v: '已认证', go: 'RealName.html' }, c.pin === 'none' ? { t: '设置支付密码', go: 'SetPin.html?start=new' } : { t: '修改支付密码', go: 'SetPin.html' }, c.pin !== 'none' && { t: '忘记支付密码', go: 'ForgotPin.html' }]),
+      K.cells([{ t: '单笔转账上限', v: c.max.tr / 100 + ' 元' }, { t: '每天付款上限', s: '由平台设置，今天已付 ' + c.dayUsed / 100 + ' 元', v: c.day / 100 + ' 元' }]),
+      K.cells([{ t: '提现收款资料', s: '银行卡、微信和支付宝收款码', go: 'PayoutAccounts.html' }, { t: '冻结零钱', s: '手机丢了，先停用付款', go: 'FreezeWallet.html' }]), K.note('转出去的钱不能自己撤回。付款前请核对收款人和金额。')] });
   }
 }
-
 Page.mount(Component);
