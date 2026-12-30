@@ -35,7 +35,7 @@
       'sw' in c ? K.switch(c.sw, c.go, c.label || String(c.t)) : null,
       c.go && !('sw' in c) && !('sel' in c) && !c.red && !c.noArrow ? K.icon('chevron-right', 18, 'k-arrow') : null
     ];
-    const a = { key: c.key, 'data-p': c.pro ? '' : null, class: [c.s ? 'two' : '', c.off ? 'off' : ''].join(' ').trim() || null };
+    const a = { key: c.key, 'data-p': c.pro ? '' : null, 'data-f': c.f || null, class: [c.s ? 'two' : '', c.off ? 'off' : ''].join(' ').trim() || null };
     if ('sw' in c || !c.go) return h('div.k-cell', a, inner);
     return typeof c.go === 'string' ? h('a.k-cell', { ...a, href: c.go }, inner)
       : h('button.k-cell', { ...a, type: 'button', onclick: c.off ? null : c.go, 'aria-disabled': c.off ? 'true' : null, 'aria-pressed': 'sel' in c ? !!c.sel : null, oncontextmenu: c.menu ? e => { e.preventDefault(); c.menu(e); } : null }, inner);
@@ -134,7 +134,7 @@
     const file = location.pathname.split('/').pop().replace('.html', ''), cur = SUB[file] || file;
     const n = window.Chats ? Chats.unread() : 0;
     if (Page.inApp) return TABS.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, K.icon(k === cur ? i + '-active' : i, 24), t, k === 'Main' && n > 0 && h('span', {}, n > 99 ? '99+' : n)));
-    if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i, pro]) => h('a', { href: k + '.html', 'data-p': pro && k !== cur ? '' : null, 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
+    if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i, pro]) => h('a', { href: k + '.html', 'data-p': pro && k !== cur ? '' : null, 'data-f': k === 'WebWallet' ? 'wallet' : null, 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
@@ -157,14 +157,19 @@
         /\/admin\/(?!AdmLogin)/.test(location.pathname) && pick('登录状态', [['', '正常'], ['out', '登录过期'], ['no', '不能看这一页']], Page.mem.get('gate', ''), v => { Page.mem.set('gate', v); p.forceUpdate(); }),
         pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
-        pick('设计提案', [[false, '隐藏'], [true, '显示']], !!Feat.get('proposal'), v => { Feat.set('proposal', v); Page.look(); p.forceUpdate(); }),
+        pick('设计提案', [[false, '隐藏'], [true, '显示']], !!Feat.get('proposal'), v => { Feat.set('proposal', v); p.forceUpdate(); }),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
   };
 
   /* ---------- 功能开关 ----------
    * 后台「功能开关和品牌」里改，App 和网页版读同一份 */
-  const FEAT = { proposal: false, videoResume: false, videoMax: 500, voiceSave: false, checkin: true, workbench: true, broadcast: true };
-  window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }) };
+  // 界面上：带 data-f="wallet" 的入口关掉后自动隐藏（kit.css），直接打开关掉的页面显示「暂未开放」
+  const FEAT = { proposal: false, videoResume: false, videoMax: 500, voiceSave: false, seen: true, checkin: true, workbench: true, broadcast: true, wallet: true, packet: true, transfer: true };
+  const PAGES = { wallet: ['零钱', 'Wallet Balance TopUp TopUpPay TopUpPin Withdraw WithdrawDone PayoutAccounts Cards AddCard ReceiveCode PayCode WebWallet'], packet: ['红包', 'SendPacket'], transfer: ['转账', 'Transfer TransferPin ElderTransfer'] };
+  /* 页面里写 keep()：返回真时照常显示，例如上一笔还没查清、看收到的转账 */
+  K.closed = p => { const f = location.pathname.split('/').pop().replace('.html', ''), k = Object.keys(PAGES).find(k => PAGES[k][1].split(' ').includes(f)); return k && !Feat.get(k) && !(p.keep && p.keep()) ? PAGES[k][0] : ''; };
+  K.closedView = t => { const web = !Page.inApp, big = /Elder/.test(location.pathname), home = web ? 'WebChat.html' : big ? 'Elder.html' : 'Main.html'; return h('div.k-closed', { key: 'closed' }, !web && K.navbar(t, home), h('div.k-body', {}, h('span.k-grow'), K.state({ icon: 'lock', t: t + '暂未开放', s: '平台现在没有开启这个功能。', btns: K.btn('回到消息', home, 'tint') }), h('span.k-grow', { style: 'flex:2' }))); };
+  window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => { Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }); Page.look(); } };
 
   /* 把搜索词标出来 */
   K.mark = (s, q) => { const i = q ? s.indexOf(q) : -1; return i < 0 ? s : h('span', {}, s.slice(0, i), h('mark', {}, q), s.slice(i + q.length)); };

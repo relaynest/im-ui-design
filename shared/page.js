@@ -68,6 +68,8 @@
     fit();
     // 没核定的设计提案默认不显示：带 data-p 的入口要在演示面板或总览里打开「设计提案」才出现
     (q0.get('proposal') === '1' || store.get('feat', {}).proposal) ? root.setAttribute('data-pro', '') : root.removeAttribute('data-pro');
+    // 后台关掉的功能：带 data-f 的入口隐藏
+    const feat = store.get('feat', {}); root.setAttribute('data-off', Object.keys(feat).filter(k => feat[k] === false).join(' '));
     const fs = +(q0.get('fs') || store.get('fs', 1));
     if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
   }
@@ -268,6 +270,8 @@
     closeAll() { this.stack = []; this.forceUpdate(); }
     drawLayers() {
       if (!this.layerBox) return;
+      const off = window.K && K.closed ? K.closed(this) : ''; root.toggleAttribute('data-closed', !!off);
+      if (off) { patch(this.layerBox, [K.closedView(off)]); this.depth = 0; return patch(this.demoBox, list(K.demo(this))); }
       patch(this.layerBox, this.stack.map((l, i) => this.layers[l.name].call(this, l.data, i)).concat(this.view ? K.dialog(this.vals_.u) : []).filter(Boolean));
       if (this.stack.length > (this.depth || 0)) { const d = this.layerBox.querySelectorAll('[role=dialog]'); const el = d[d.length - 1]; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); }
       this.depth = this.stack.length;

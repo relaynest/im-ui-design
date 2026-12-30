@@ -5,7 +5,7 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S = this.state, brand = 'var(--brand)';
-    return { brand };
+    return { brand, bal: K.yuan(Acct.bal()) };
   }
 }
 

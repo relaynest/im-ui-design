@@ -7,7 +7,7 @@ const D = [
   ['没设密码', 'info', 'lock', '还没有支付密码', '设好后，要重新确认这笔付款。', '去设置', 'SetPin.html?start=new', '以后再说', 'Wallet.html'],
   ['结果未确认', 'wait', 'clock', '结果暂未确认', '请求已经提交，但还没收到结果。不要重新付款，先查这一笔。', '查询这笔（查到成功）', 'Transfer.html?start=wait&out=slowok', '查询这笔（查到没付）', 'Transfer.html?start=wait&out=slowfail'],
   ['明确失败', 'bad', 'close', '没有付款', '已查到：这笔没有付款，零钱没有扣款。', '重新付款', 'Transfer.html', '回到聊天', 'Chat.html'],
-  ['超过上限', 'wait', 'exclamation', '超过今天的上限', '每天最多付 ' + C.day / 100 + ' 元，今天已付 ' + C.dayUsed / 100 + ' 元。', '改少一点', 'Transfer.html', '看看上限', 'PaySettings.html'],
+  ['超过上限', 'wait', 'exclamation', '超过今天的上限', '每天最多转 ' + (C.day.tr / 100).toLocaleString('zh-CN') + ' 元，今天已转 ' + Acct.used('tr').fen / 100 + ' 元。这一笔加上去就超了。', '改少一点', 'Transfer.html', '看看上限', 'PaySettings.html'],
   ['疑似被骗', 'bad', 'exclamation', '先停一停', '对方被多人举报过。请先打电话确认是本人，再决定要不要付。', '先不转了', 'Chat.html', '我确认过，继续', 'TransferPin.html'],
   ['没有实名', 'info', 'id-card', '要先实名认证', '认证后才能收红包、转账和提现。', '去认证', 'RealName.html', '以后再说', 'Wallet.html']];
 class Component extends Page {

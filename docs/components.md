@@ -45,6 +45,8 @@
 | `K.cells([{ t, s, v, img, icon, sw, sel, tag, go }], 标题, 说明)` | 设置行 | `sw` 开关、`sel` 勾选、`off` 不能点、`red` 危险、`pro` 设计提案 |
 | `K.form(K.field({ label, value, on, err, hint, opts, area }))` | 表单 | 错误写在对应的框下面 |
 | `K.moneyField({ label, value, on, err })` | 金额框 | 所有金额共用：读不懂的原样留着并报错；用 `K.fen(v)` 取分，用 `K.moneyErr(v)` 取原因。整数用 `K.whole`、`K.int` |
+| `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`）；不能付时返回原因 |
+| `Feat.get('transfer')`、`data-f="transfer"` | 功能开关 | 后台关掉后，带 `data-f` 的入口自动隐藏，直接打开页面显示「暂未开放」 |
 | `K.btn(文字, 点击或网址, 样式)` | 按钮 | `primary` `tint` `plain` `danger` `text`，一屏一个主按钮 |
 | `K.tag(文字, 类型)` `K.tip(文字, 类型)` | 标签、提醒条 | `ok` 绿、`wait` 黄、`bad` 红、`info` 蓝 |
 | `K.state({ kind, icon, t, s, btns })` | 整块状态 | 空白、处理中、失败、成功；写清发生了什么、下一步做什么 |

@@ -23,7 +23,7 @@ class Component extends Page {
       h('div.c-tabs', { role: 'tablist' }, Object.keys(F).map(f => h('button', { type: 'button', role: 'tab', 'aria-selected': f === S.f, onclick: () => this.setState({ f }) }, f))),
       h('div.c-list', {}, L.map(c => this.row(c)), !L.length && h('p', {}, '这里没有消息')),
       h('nav.k-tabs', { 'aria-label': '主导航' }, K.nav(this)),
-      S.menu && h('button.c-mask', { type: 'button', 'aria-label': '关闭菜单', onclick: menu }), S.menu && h('div.c-menu', {}, [['发起群聊', 'NewGroup.html', 'chat-bubble'], ['添加朋友', 'AddFriend.html', 'user-add'], ['扫一扫', 'Scan.html', 'scan'], ['收付款', 'ReceiveCode.html', 'coin-yuan']].map(([t, u, i]) => h('a', { href: u }, K.icon(i, 22), t)))];
+      S.menu && h('button.c-mask', { type: 'button', 'aria-label': '关闭菜单', onclick: menu }), S.menu && h('div.c-menu', {}, [['发起群聊', 'NewGroup.html', 'chat-bubble'], ['添加朋友', 'AddFriend.html', 'user-add'], ['扫一扫', 'Scan.html', 'scan'], ['收付款', 'ReceiveCode.html', 'coin-yuan', 'wallet']].map(([t, u, i, f]) => h('a', { href: u, 'data-f': f || null }, K.icon(i, 22), t)))];
   }
 }
 Page.mount(Component);

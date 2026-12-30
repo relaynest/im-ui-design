@@ -19,7 +19,7 @@
       if (S.multi) return h('footer.m-foot', { style: 'padding-bottom:20px' }, this.multiBar());
       if (no) return h('footer.m-foot', { style: 'padding-bottom:20px' }, h('div.m-no', {}, K.icon('lock', 18), no));
       const tools = [['照片', 'image', () => this.ask('pic', { title: '发照片', opts: ['从相册选', '拍一张'], fn: () => this.media('photo') })], ['拍摄', 'camera', () => this.ask('pic', { title: '拍照还是录像', opts: ['拍照', '录像（最长 60 秒）', '从相册选大视频'], fn: v => this.media(v === '从相册选大视频' ? 'video' : 'photo') })],
-        ['视频通话', 'video', () => this.call(true)], ['位置', 'location', 'SendLocation.html'], ['红包', 'red-packet', 'SendPacket.html?c=' + c.k, 1], !c.g && ['转账', 'transfer', 'Transfer.html?c=' + c.k], ['文件', 'file', () => this.media('file')], ['名片', 'id-card', () => this.media('who')]].filter(Boolean);
+        ['视频通话', 'video', () => this.call(true)], ['位置', 'location', 'SendLocation.html'], Feat.get('packet') && ['红包', 'red-packet', 'SendPacket.html?c=' + c.k, 1], !c.g && Feat.get('transfer') && ['转账', 'transfer', 'Transfer.html?c=' + c.k], ['文件', 'file', () => this.media('file')], ['名片', 'id-card', () => this.media('who')]].filter(Boolean);
       const tile = ([t, i, go, red]) => h(typeof go === 'string' ? 'a.m-tool' : 'button.m-tool', typeof go === 'string' ? { href: go } : { type: 'button', onclick: () => { set({ panel: '' }); go(); } }, h('span', { class: red ? 'red' : null }, K.icon(i, 26)), t);
       return h('footer.m-foot', { style: S.panel ? null : 'padding-bottom:20px' },
         c.quote && h('div.m-quoting', {}, h('span', {}, '引用 ' + c.quote), ic('close-small', '取消引用', { onclick: () => this.upd({ quote: '' }) }, 18)),
@@ -39,12 +39,12 @@
       const c = this.c, m = c.l.find(x => x.id === this.state.pk); if (!m) return null;
       const p = this.sender(m), got = m.got;
       return h('div.m-pk', { role: 'dialog', 'aria-label': p.n + '的红包' }, h('div.m-pk-b', {}, h('div.m-pk-t', {}, h('img', { src: p.i, alt: '' }), h('div', {}, p.n + '的红包'), got ? h('div.m-pk-n', {}, h('b', {}, K.yuan(m.fen)), ' 元') : h('strong', {}, m.packet.split('，').map((t, i) => [i ? h('br') : null, t]))),
-        got ? h('span.m-pk-s', {}, '已存入零钱') : h('button.m-pk-o', { type: 'button', 'aria-label': '拆开红包', onclick: () => { Chats.edit(c.k, m.id, { got: 1 }); this.forceUpdate(); } }, '启'), got && h('a.m-pk-l', { href: 'PacketDetail.html' }, '看领取详情')),
+        got ? h('span.m-pk-s', {}, '已存入零钱') : h('button.m-pk-o', { type: 'button', 'aria-label': '拆开红包', onclick: () => { Chats.edit(c.k, m.id, { got: 1 }); Acct.got({ id: 'HB2026122810' + c.k + m.id, n: p.n + '的红包', i: p.i, fen: m.fen, memo: m.packet }); this.forceUpdate(); } }, '启'), got && h('a.m-pk-l', { href: 'PacketDetail.html' }, '看领取详情')),
         h('button.m-pk-x', { type: 'button', 'aria-label': '关闭红包', onclick: () => this.setState({ pk: 0 }) }, K.icon('close', 22)));
     }
     view() {
       const S = this.state, c = this.c, info = (c.g ? 'GroupInfo' : 'ChatInfo') + '.html?c=' + c.k, others = Chats.unread() - (c.mute ? 0 : c.u || 0);
-      return [h('header.m-nav', {}, h('a.m-nav-b', { href: 'Main.html', 'aria-label': '返回消息列表' }, K.icon('back', 24), others > 0 ? String(others) : ''),
+      return [h('header.m-nav', {}, this.props.from === 's' ? h('a.m-nav-b', { href: 'Search.html?back=1', 'aria-label': '返回搜索结果' }, K.icon('back', 24)) : h('a.m-nav-b', { href: 'Main.html', 'aria-label': '返回消息列表' }, K.icon('back', 24), others > 0 ? String(others) : ''),
         h('h1', {}, c.g ? c.n + '（' + c.g + '）' : c.n.split(' ')[0], c.g && Page.mem.get('seeOn', true) && h('small', {}, c.on + ' 人在线')), c.self ? h('span', { style: 'width:44px' }) : ic(c.g ? 'phone-call' : 'video', c.g ? '群通话' : '视频通话', { onclick: () => this.call(!c.g) }), ic('more', '聊天设置', { href: info })),
         c.g && c.notice && h('button.m-notice', { type: 'button', onclick: () => this.open('notice', { k: c.k }) }, K.icon('megaphone', 18), h('span', {}, '群公告：' + c.notice), K.icon('chevron-right', 18)), this.heads(),
         h('div.m-list', { ref: el => { this.el = el; }, class: c.bg ? 'bg-' + c.bg : null, onscroll: () => this.seen() }, c.l.map(m => this.row(m)), !c.l.length && h('div.m-note', {}, '还没有聊过，打个招呼吧')),

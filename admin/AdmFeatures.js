@@ -1,13 +1,12 @@
 // 功能开关和品牌。开关存在 Page.store 的 feat，App 和网页版会跟着变；主色只换品牌色，红包、警告、错误的颜色不变
 const L = [
-  ['聊天', [['videoResume', '大视频暂停和续传', '断网或切走后，接着上次的进度传'], ['voiceSave', '网页版下载语音', '在语音消息的右键菜单里出现'], ['seen', '群消息已读未读', '发消息的人能看到谁读过']]],
+  ['聊天', [['videoResume', '大视频暂停和续传', '断网或切走后，接着上次的进度传。关闭后仍能发，断了要重传'], ['voiceSave', '网页版下载语音', '在语音消息的右键菜单里出现'], ['seen', '群消息已读未读', '发消息的人能看到谁读过。关闭后只有单聊显示已读']]],
   ['运营', [['checkin', '签到', '「发现」里显示签到'], ['workbench', '工作台', '「发现」里显示工作台'], ['broadcast', '网页版群发助手', '有权限的人才能用']]],
-  ['钱包', [['wallet', '零钱', '关闭后，用户看不到零钱、充值和提现'], ['packet', '红包', '单聊和群聊都能发'], ['transfer', '个人转账', '只在单聊里出现']]]];
-const DEF = { seen: true, wallet: true, packet: true, transfer: true };
+  ['钱包', [['wallet', '零钱', '关闭后，用户看不到零钱、充值和提现'], ['packet', '红包', '单聊和群聊都能发。关闭后，已经发出的仍可领取'], ['transfer', '个人转账', '只在单聊里出现。关闭后，已经转出的仍可收款']]]];
 const COL = [['', '青花蓝', '#27508C'], ['teal', '孔雀绿', '#1F6670'], ['violet', '藤紫', '#6A4A7C']];
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { f: { ...DEF, ...Feat.all() }, b: Page.store.get('brand', ''), n: Page.store.get('appName', ''), lag: [] }; this.old = { ...this.state.f }; this.bold = this.state.b + this.state.n; }
+  constructor(p) { super(p); this.state = { f: Feat.all(), b: Page.store.get('brand', ''), n: Page.store.get('appName', ''), lag: [] }; this.old = { ...this.state.f }; this.bold = this.state.b + this.state.n; }
   demo() { return [['客户端', [['', '已拿到新设置'], ['old', '有旧版本']], this.state.ver || '', ver => this.setState({ ver })], ['保存结果', [['', '成功'], ['bad', '校验失败']], this.state.out || '', out => this.setState({ out })]]; }
   view() {
     const S = this.state, ch = Object.keys(S.f).filter(k => S.f[k] !== this.old[k]), set = (k, v) => this.setState(s => ({ f: { ...s.f, [k]: v }, e: '' })), dirty = ch.length || S.b + S.n !== this.bold;

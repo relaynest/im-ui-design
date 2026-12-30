@@ -5,7 +5,7 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S = this.state, brand = 'var(--brand)';
-    return { brand, money: S.show ? '¥ 1,286.50' : '¥ ＊＊＊＊', eyeText: S.show ? '隐藏' : '显示', eye: () => this.setState({ show: !S.show }),
+    return { brand, money: S.show ? '¥ ' + K.yuan(Acct.bal()) : '¥ ＊＊＊＊', eyeText: S.show ? '隐藏' : '显示', eye: () => this.setState({ show: !S.show }),
       big: { on: S.big, off: !S.big, label: '大字版', go: () => this.setState({ big: !S.big }), bg: S.big ? brand : 'var(--switch-off)', at: S.big ? 'flex-end' : 'flex-start' } };
   }
 }

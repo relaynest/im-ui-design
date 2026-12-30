@@ -856,6 +856,11 @@ button.w-row { cursor: pointer }
 
 /* 设计提案的入口，默认不显示 */
 :root:not([data-pro]) [data-p] { display: none !important }
+/* 后台「功能开关」关掉的功能：入口不显示；直接打开这个页面时，只显示「暂未开放」 */
+[data-off~="wallet"] [data-f~="wallet"], [data-off~="packet"] [data-f~="packet"], [data-off~="transfer"] [data-f~="transfer"] { display: none !important }
+[data-closed] :is(.phone, .shell) > :not(.k-layers):not(.rail) { display: none !important }
+[data-closed] .k-layers, .k-closed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column }
+.k-closed { background: var(--surface-page) }
 
 .rn-t { padding: 2px 4px; display: flex; flex-direction: column; gap: 4px; font-size: var(--txt-15); color: var(--ink-label) }
 .rn-t h2 { margin: 0; font-size: var(--txt-20); font-weight: 600; color: var(--ink) }
@@ -947,3 +952,4 @@ button.w-row { cursor: pointer }
   .e-keys button { min-height: 48px }
   .e-ask.money ~ .e-foot { padding: 10px 16px 16px }
 }
+.k-closed .k-state-b { width: 100%; max-width: 280px; margin: 0 auto }

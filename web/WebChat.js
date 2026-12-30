@@ -7,10 +7,16 @@ class Component extends ChatPage {
     addEventListener('resize', () => { const w = Page.size().w; if ((w >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: w >= 1180 }); if (w !== this.state.wide) this.setState({ wide: w }); });
   }
   get narrow() { return this.state.wide < 900; }
-  componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => (s.pay.step === 'form' ? { pay: { ...s.pay, fen: 8800, luck: 1, step: 'confirm' } } : {})); } }
+  componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => (s.pay && s.pay.step === 'form' && !Acct.check('rp', 8800, 5) ? { pay: { ...s.pay, fen: 8800, luck: 1, step: 'confirm' } } : {})); } }
   seen() { if (!this.narrow || this.state.view === 'chat') super.seen(); }
   demo() { return super.demo().concat(Pay.demo(this)); }
-  go(k) { this.setState({ cur: k, view: 'chat', em: false, multi: null, open: 0, q: '' }); this.closeAll(); }
+  /* 打开一个聊天。从搜索结果点进来的（find）保留关键词和分类，返回时回到原来的位置；id 是要定位的那条消息 */
+  go(k, find, id) { this.keepTop(); this.to = id || 0; this.setState(s => ({ cur: k, view: 'chat', em: false, multi: null, open: 0, q: find ? s.q : '' })); this.closeAll(); if (id) setTimeout(() => this.jump(id), 60); }
+  keepTop() { if (this.ls && this.ls.isConnected) this.top = { q: this.state.q.trim(), t: this.state.st, y: this.ls.scrollTop }; }
+  componentDidUpdate(p, s) {
+    super.componentDidUpdate(p, s);
+    if (this.ls !== this.lsWas) { this.lsWas = this.ls; const t = this.top; if (t && this.ls && t.q === this.state.q.trim() && t.t === this.state.st) this.ls.scrollTop = t.y; }
+  }
   openPacket(m) { m.mine ? this.open('rp', { m }) : this.say('请在手机 App 里领取'); }
   pay(kind) { Pay.open(this, { k: this.key, kind }); }
 
@@ -29,16 +35,16 @@ class Component extends ChatPage {
     const S = this.state, q = S.q.trim(), t = S.st, all = t === '全部', bad = Page.mem.get('hs', '') === 'err', sec = (n, l) => (all || t === n) && l.length ? K.cells(all ? l.slice(0, 4) : l, n) : null;
     if (bad) return K.state({ kind: 'bad', icon: 'wifi-off', t: '没加载出来', s: '请检查网络后重试', btns: K.btn('重试', () => { Page.mem.set('hs', ''); this.forceUpdate(); }, 'tint') });
     const chats = Chats.list(), sm = s => K.mark(s, q);
-    const people = Chats.P.filter(p => (p.n + p.note + p.acc).includes(q)).map(p => ({ t: sm(p.n), s: p.note, img: p.i, size: 36, noArrow: 1, go: () => this.go(p.k) }));
-    const groups = chats.filter(c => c.g && c.n.includes(q)).map(c => ({ t: sm(c.n), s: c.g + ' 人', img: c.i, size: 36, noArrow: 1, go: () => this.go(c.k) }));
-    const hit = f => chats.flatMap(c => c.l.filter(m => !m.note && f(m) && Chats.brief(m).includes(q)).map(m => ({ t: c.n, s: sm(Chats.brief(m)), img: c.i, size: 36, noArrow: 1, go: () => { this.go(c.k); setTimeout(() => this.jump(m.id), 60); } })));
+    const people = Chats.P.filter(p => (p.n + p.note + p.acc).includes(q)).map(p => ({ t: sm(p.n), s: p.note, img: p.i, size: 36, noArrow: 1, go: () => this.go(p.k, 1) }));
+    const groups = chats.filter(c => c.g && c.n.includes(q)).map(c => ({ t: sm(c.n), s: c.g + ' 人', img: c.i, size: 36, noArrow: 1, go: () => this.go(c.k, 1) }));
+    const hit = f => chats.flatMap(c => c.l.filter(m => f(m) && Chats.hits(m, q)).map(m => ({ t: c.n, s: sm(Chats.snip(m, q)), img: c.i, size: 36, noArrow: 1, go: () => this.go(c.k, 1, m.id) })));
     const L = [sec('联系人', people), sec('群聊', groups), sec('聊天记录', hit(m => !m.file)), sec('文件', hit(m => m.file))].filter(Boolean);
     return [K.chips(['全部', '联系人', '群聊', '聊天记录', '文件'], t, st => this.setState({ st })), L.length ? L : K.state({ icon: 'search', t: '没有找到「' + q + '」', s: '换个词试试' })];
   }
   left() {
     const S = this.state;
     return h('aside.w-side', { 'aria-label': '会话' }, h('div.w-top', {}, h('label.k-search', {}, K.icon('search', 18), h('input', { 'aria-label': '搜索联系人、群聊和聊天记录', value: S.q, placeholder: '搜索', oninput: e => this.setState({ q: e.target.value }) }), S.q && h('button', { type: 'button', 'aria-label': '清空', onclick: () => this.setState({ q: '' }) }, K.icon('close-small', 16))), icb('plus', '发起群聊', 'WebContacts.html?make=1')),
-      h('div.w-list', { class: S.q.trim() ? 'find' : null }, S.q.trim() ? this.search() : Chats.list().map(c => this.convo(c))));
+      h('div.w-list', { ref: el => { this.ls = el; }, class: S.q.trim() ? 'find' : null }, S.q.trim() ? this.search() : Chats.list().map(c => this.convo(c))));
   }
   /* ----- 右侧资料 ----- */
   info() {
@@ -56,7 +62,7 @@ class Component extends ChatPage {
     if (S.multi) return h('div.w-foot', {}, this.multiBar());
     if (no) return h('div.w-foot', {}, h('div.m-no', {}, K.icon('lock', 18), no));
     return h('div.w-foot', {}, h('div.w-tools', {}, icb('emoji', '表情', () => this.setState({ em: !S.em })), icb('image', '图片', () => this.media('photo')), icb('file', '文件', e => this.open('ctx', { x: e.clientX, y: e.clientY - 90, l: [{ t: '发送文件', go: () => this.media('file') }, { t: '发送大视频', go: () => this.media('video') }] })),
-      !c.self && (!c.g || cfg.groupPacket) && icb('red-packet', '发红包', () => this.pay('rp'), { style: 'color:var(--danger-text)' }), !c.self && !c.g && cfg.transfer && icb('transfer', '转账', () => this.pay('tr'))),
+      !c.self && Feat.get('packet') && (!c.g || cfg.groupPacket) && icb('red-packet', '发红包', () => this.pay('rp'), { style: 'color:var(--danger-text)' }), !c.self && !c.g && Feat.get('transfer') && icb('transfer', '转账', () => this.pay('tr'))),
       S.em && h('div.w-faces', {}, ChatPage.FACES.map(f => h('button', { type: 'button', 'aria-label': f, onclick: () => this.upd({ draft: draft + f }) }, f))),
       c.quote && h('div.m-quoting', {}, h('span', {}, '引用 ' + c.quote), icb('close-small', '取消引用', () => this.upd({ quote: '' }))),
       h('textarea', { 'aria-label': '输入消息', value: draft, placeholder: '输入消息，也可以把文件拖到这里', oninput: e => this.upd({ draft: e.target.value }), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); } } }),

@@ -37,7 +37,7 @@
   const BASE = [
     { k: 'mom', p: 'mom', time: '10:24', text: '[语音] 6″', u: 2, top: 1, l: [
       { id: 1, note: '上午 9:40' }, { id: 2, t: '09:40', sec: 18, read: 1, words: '晚上回来吃饭吧？你爸买了条鲈鱼，清蒸还是红烧？' }, { id: 3, t: '09:41', me: 1, text: '清蒸！我六点半到家', rd: 1 }, { id: 4, t: '10:18', photo: PIC, alt: '河边的石桥和垂柳' },
-      { id: 5, note: '上午 10:20' }, { id: 6, t: '10:20', packet: '元旦快乐，平安喜乐', fen: 8800 }, { id: 8, t: '10:22', me: 1, card: TR(20000, '对方已收款', 'ok') }, { id: 7, t: '10:24', sec: 6, hidden: '路上慢点，不着急。' }] },
+      { id: 5, note: '上午 10:20' }, { id: 6, t: '10:20', packet: '元旦快乐，平安喜乐', fen: 8800 }, { id: 8, t: '10:22', me: 1, tx: 'TF20261228102214062', card: TR(20000, '对方已收款', 'ok') }, { id: 7, t: '10:24', sec: 6, hidden: '路上慢点，不着急。' }] },
     { k: 'family', n: '相亲相爱一家人', i: av('mountain'), g: 12, on: 7, time: '10:12', tag: '[有人@我]', text: '爸爸：元旦几点到家？', u: 5, at: 1, top: 1, notice: '元旦晚上六点，老地方吃团圆饭', l: [
       { id: 1, note: '上午 10:05' }, { id: 2, t: '10:05', ...g('姑姑', 'orchid'), jie: 1 }, { id: 3, t: '10:10', ...g('爸爸', 'mountain'), packet: '人齐就是福', fen: 1680, luck: 1 }, { id: 4, t: '10:12', ...g('爸爸', 'mountain'), at: '@小宁 ', text: '元旦几点到家？' }, { id: 5, t: '10:13', me: 1, text: '五点前到，我带蛋糕', rd: 6 }] },
     { k: 'lin', p: 'lin', time: '09:50', text: '好，那就南门见', l: [{ id: 1, note: '上午 9:48' }, { id: 2, t: '09:48', text: '周六一起去徒步吗？' }, { id: 3, t: '09:49', me: 1, text: '去，几点？', rd: 1 }, { id: 4, t: '09:50', text: '好，那就南门见' }] },
@@ -45,7 +45,7 @@
       { id: 1, note: '上午 9:12' }, { id: 2, t: '09:12', ...g('陈立', 'moon'), text: '路线我发群里了，全程 11 公里' }, { id: 3, t: '09:13', ...g('陈立', 'moon'), file: { n: '徒步路线.pdf', size: '2.4 MB' } }, { id: 4, t: '09:20', ...g('林晓雨', 'cat'), text: '周六天气不错，记得带防晒' }, { id: 5, t: '09:36', ...g('老周', 'sail'), text: '明早八点东门集合' }] },
     { k: 'su', p: 'su', time: '09:18', text: '兰花开了', draft: Page.inApp ? '上次的照片我整理好了' : '', l: [{ id: 1, note: '昨天 8:30' }, { id: 2, t: '昨天', photo: '../assets/illustrations/bridge-willow.svg', alt: '河边' }, { id: 3, t: '昨天', text: '兰花开了' }] },
     { k: 'file', n: '文件传输助手', i: av('moon'), self: 1, time: '08:35', text: '[文件] 元旦排班表.xlsx', l: [{ id: 1, note: '上午 8:35' }, { id: 2, t: '08:35', me: 1, file: FILE }] },
-    { k: 'he', p: 'he', n: '何师傅 空调维修', time: '昨天', text: '收到了，谢谢', u: 1, l: [{ id: 1, note: '昨天 18:40' }, { id: 2, t: '昨天', text: '我周日上门，您在家吗' }, { id: 3, t: '昨天', me: 1, card: TR(26000, '对方已收款', 'ok') }, { id: 4, t: '昨天', text: '收到了，谢谢' }] },
+    { k: 'he', p: 'he', n: '何师傅 空调维修', time: '昨天', text: '收到了，谢谢', u: 1, l: [{ id: 1, note: '昨天 18:40' }, { id: 2, t: '昨天', text: '我周日上门，您在家吗' }, { id: 3, t: '昨天', me: 1, tx: 'TF20261227184012093', card: TR(26000, '对方已收款', 'ok') }, { id: 4, t: '昨天', text: '收到了，谢谢' }] },
     { k: 'chen', p: 'chen', time: '昨天', text: '[图片]', l: [{ id: 1, note: '昨天 17:20' }, { id: 2, t: '昨天', text: '现场拍的，你看看' }, { id: 3, t: '昨天', photo: PIC, alt: '河边的石桥' }] },
     { k: 'zhou', p: 'zhou', time: '星期六', text: '装备清单发你了', l: [{ id: 1, note: '星期六 20:10' }, { id: 2, t: '星期六', file: { n: '装备清单.docx', size: '86 KB' } }, { id: 3, t: '星期六', text: '装备清单发你了' }] },
     { k: 'dad', p: 'dad', hide: 1, time: '12月24日', text: '下周三去接你姑姑', l: [{ id: 1, note: '12月24日 19:05' }, { id: 2, t: '12月24日', text: '下周三去接你姑姑' }, { id: 3, t: '12月24日', me: 1, text: '好的爸' }] }
@@ -57,8 +57,11 @@
     const p = who(k); // 没聊过的联系人，也能直接打开一个空聊天
     return p ? { k, p: k, hide: 1, time: '', text: '', l: [] } : BASE[0];
   }
+  /* 搜索：这条消息能不能搜到，搜到时显示哪一句。语音只搜已经转好、界面上看得见的文字；没转的（hidden）不进搜索 */
+  const seen = m => brief(m) + (m.words ? ' ' + m.words : ''), hits = (m, q) => !m.note && !(m.jie && !Feat.pro()) && seen(m).includes(q);
+  const snip = (m, q) => { const b = brief(m), i = q && m.words && !b.includes(q) ? m.words.indexOf(q) : -1; return i < 0 ? b : b + ' ' + (i > 10 ? '…' : '') + m.words.slice(Math.max(0, i - 10), i + q.length + 20) + (m.words.length > i + q.length + 20 ? '…' : ''); };
   const Chats = {
-    P, M, FILE, PIC, who, brief, av,
+    P, M, FILE, PIC, who, brief, av, hits, snip,
     get(k) {
       const b = base(k), s = mem()[b.k] || {}, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
       const last = s.add && s.add.length ? l[l.length - 1] : null;
@@ -90,31 +93,48 @@
   Chats.NET = [['ok', '已连接'], ['off', '断网'], ['re', '重连中'], ['sync', '同步中']];
   Chats.netText = { off: '网络断开了，新消息会在连上后补齐', re: '正在重新连接…', sync: '已连上，正在补收消息…' };
   Chats.OUT = [['ok', '正常'], ['net', '网络失败'], ['black', '对方拒收'], ['ban', '被禁言'], ['word', '内容不允许']];
-  Chats.why = { net: '网络不通，没有发出去', black: '消息已发出，但被对方拒收了', ban: '你在这个群被禁言，暂时不能发言', word: '内容不符合规定，没有发出去' };
+  Chats.why = { net: '网络不通，没有发出去', black: '消息已发出，但被对方拒收了', ban: '你在这个群被禁言，暂时不能发言', word: '内容不符合规定，没有发出去', gone: '页面刷新过，没有传完，请重试', big: '视频超过现在允许的大小，没有发出去' };
   /* 发一条：先显示发送中，再给结果 */
   Chats.send = (page, k, m) => {
     const id = Chats.add(k, { ...m, st: 'sending' }); Chats.settle(page, k, id); return id;
   };
+  /* 每条消息只由最近一次操作推进：重试、继续、刷新后恢复都沿用原来的消息标识，所以只会有一个气泡 */
+  const run = {}, turn = id => (run[id] = (run[id] || 0) + 1), one = (k, id) => Chats.get(k).l.find(x => x.id === id);
   Chats.settle = (page, k, id) => {
-    const off = Chats.net() !== 'ok', out = off ? 'net' : Page.mem.get('out', 'ok');
+    const off = Chats.net() !== 'ok', out = off ? 'net' : Page.mem.get('out', 'ok'), t = turn(id);
     Chats.edit(k, id, { st: 'sending', why: '' }); page.forceUpdate();
-    setTimeout(() => { Chats.edit(k, id, out === 'ok' ? { st: '', why: '' } : { st: 'fail', why: out }); page.forceUpdate(); }, off ? 900 : 450);
+    setTimeout(() => { if (run[id] !== t) return; Chats.edit(k, id, out === 'ok' ? { st: '', why: '' } : { st: 'fail', why: out }); page.forceUpdate(); }, off ? 900 : 450);
   };
-  /* 发文件：上传中 → 等待确认 → 发送中 → 已发送 */
+  const confirm = (page, k, id) => { const t = turn(id); setTimeout(() => { if (run[id] === t && one(k, id)) Page.mem.get('out', 'ok') === 'ok' ? Chats.settle(page, k, id) : (Chats.edit(k, id, { st: 'fail', why: Page.mem.get('out') }), page.forceUpdate()); }, 700); };
+  /* 视频大小（MB）和后台的上限比。续传开不开，不影响能不能发 */
+  Chats.tooBig = v => parseFloat(v.size) > Feat.get('videoMax');
+  /* 发文件：上传中 → 等待确认 → 发送中 → 已发送。开了「大视频续传」，视频断了从原来的进度接着传，否则重传 */
   Chats.upload = (page, k, m, id) => {
-    const big = !!m.video;
     id = id || Chats.add(k, { ...m, st: 'up', pc: 0 });
+    const c0 = one(k, id); if (!c0) return id;
+    const big = !!c0.video, keep = big && Feat.get('videoResume'), t = turn(id);
+    if (big && Chats.tooBig(c0.video.size ? c0.video : c0.file)) { Chats.edit(k, id, { st: 'fail', why: 'big' }); page.forceUpdate(); return id; }
     const tick = () => {
-      const c = Chats.get(k).l.find(x => x.id === id);
-      if (!c || c.st !== 'up') return;
-      if (Chats.net() !== 'ok') { Chats.edit(k, id, { st: big ? 'pause' : 'fail', why: 'net' }); return page.forceUpdate(); }
+      const c = one(k, id);
+      if (!c || c.st !== 'up' || run[id] !== t) return;
+      if (Chats.net() !== 'ok') { Chats.edit(k, id, { st: keep ? 'pause' : 'fail', why: 'net' }); return page.forceUpdate(); }
       const pc = Math.min(100, (c.pc || 0) + (big ? 6 : 20));
       Chats.edit(k, id, pc < 100 ? { pc } : { pc, st: 'wait' }); page.forceUpdate();
-      if (pc < 100) return setTimeout(tick, 260);
-      setTimeout(() => Page.mem.get('out', 'ok') === 'ok' ? Chats.settle(page, k, id) : (Chats.edit(k, id, { st: 'fail', why: Page.mem.get('out') }), page.forceUpdate()), 700);
+      pc < 100 ? setTimeout(tick, 260) : confirm(page, k, id);
     };
-    Chats.edit(k, id, { st: 'up', why: '' }); page.forceUpdate(); setTimeout(tick, 260);
+    Chats.edit(k, id, { st: 'up', why: '', pc: keep || c0.pc >= 100 ? c0.pc || 0 : 0 }); page.forceUpdate(); setTimeout(tick, 260);
     return id;
+  };
+  /* 刷新或换页面后，把没走完的消息接上：传完了的继续确认，发送中的重新查结果。
+   * 没传完的：App 手里还有原文件，自动接着传；浏览器刷新后拿不到原文件，要重新选一次 */
+  Chats.recover = page => {
+    for (const k of Object.keys(mem())) for (const m of Chats.get(k).l) {
+      if (!m.me) continue;
+      if (m.st === 'sending') Chats.settle(page, k, m.id);
+      else if (m.st === 'wait') confirm(page, k, m.id);
+      else if (m.st === 'up') Page.inApp ? Chats.upload(page, k, null, m.id) : Chats.edit(k, m.id, m.video && Feat.get('videoResume') ? { st: 'pause', why: 'gone' } : { st: 'fail', why: 'gone' });
+    }
+    page.forceUpdate();
   };
   /* 好友分组：一个好友可以在多个分组里，App 和网页版共用 */
   const tag = () => Page.mem.get('tags', null) || P.reduce((o, p) => { p.tags.forEach(t => (o[t] = o[t] || []).push(p.k)); return o; }, { 家人: [], 同事: [], 徒步: [], 朋友: [], 便民: [] });

@@ -90,10 +90,12 @@
     chatUrl(k) { return APP ? Chats.url(Chats.get(k)) : 'WebChat.html?c=' + k; }
     componentDidMount() {
       addEventListener('resize', () => { const e = this.el; if (e && this.near) this.bottom(); }); // 键盘弹出时，最后一条跟着上移
-      this.arrive(); if (this.props.m && this.el) this.jump(+this.props.m); // ?m= 直接定位到某条消息
+      addEventListener('load', e => { if (this.near && this.el && this.el.contains(e.target)) this.bottom(); }, true); // 图片显示出来后会变高
+      Chats.recover(this); this.was = this.el;
+      if (this.props.m && this.el) this.jump(+this.props.m); else this.arrive(); // ?m= 直接定位到某条消息
     }
-    /* 进入一个会话：滚到底。看到最后一条才算已读，没看到的保留数字 */
-    arrive() { this.bottom(); requestAnimationFrame(() => this.seen()); }
+    /* 进入一个会话（第一次进、换聊天、窄屏从列表点进来）都滚到最新一条；从搜索结果进来的去那一条（to）。看到最后一条才算已读，没看到的保留数字 */
+    arrive() { if (this.to) return; this.bottom(); requestAnimationFrame(() => this.seen()); }
     bottom() { this.near = true; if (this.el) this.el.scrollTop = this.el.scrollHeight; }
     seen() {
       const e = this.el; if (!e || !e.clientHeight) return;
@@ -102,8 +104,9 @@
       if (end && (c.u || c.at || c.mark)) { Chats.read(this.key); this.forceUpdate(); }
     }
     componentDidUpdate(p, s) {
-      const n = this.c.l.length, sw = this.last && this.last.k !== this.key;
-      if (sw || (this.last && n > this.last.n) || (s && s.panel !== this.state.panel)) this.arrive();
+      const n = this.c.l.length, sw = this.last && this.last.k !== this.key, fresh = this.el !== this.was;
+      this.was = this.el;
+      if (sw || fresh || (this.last && n > this.last.n) || (s && s.panel !== this.state.panel)) this.arrive();
       this.last = { k: this.key, n };
     }
     /* 权限可能刚被别人改掉：提交时再确认一次 */
@@ -125,8 +128,8 @@
     /* ----- 消息 ----- */
     sender(m) { const c = this.c; return m.me ? { n: '我', i: Chats.av('koi') } : { n: m.nm || c.n, i: m.av || c.i }; }
     jump(id) {
-      this.closeAll(); this.setState({ hit: id }); clearTimeout(this.ht);
-      setTimeout(() => { const n = this.el && this.el.querySelector('[data-m="' + id + '"]'); if (n) this.el.scrollTop = n.offsetTop - this.el.clientHeight / 2 + n.offsetHeight / 2; }, 30);
+      this.to = id; this.near = false; this.closeAll(); this.setState({ hit: id }); clearTimeout(this.ht);
+      setTimeout(() => { this.to = 0; const n = this.el && this.el.querySelector('[data-m="' + id + '"]'); if (n) this.el.scrollTop = n.offsetTop - this.el.clientHeight / 2 + n.offsetHeight / 2; this.seen(); }, 30);
       this.ht = setTimeout(() => this.setState({ hit: 0 }), 2600);
     }
     acts(m) {
@@ -154,13 +157,18 @@
     }
     /* 气泡旁边：发送中、红叹号、已读 */
     side(m) {
-      const c = this.c, again = () => m.why === 'black' ? this.ask('w', { title: '对方拒收了', text: '对方可能把你加入了黑名单，再发也收不到。', info: true }) : this.ask('w', { title: '重新发送？', text: Chats.why[m.why] || '', ok: '重新发送', fn: () => m.file || m.video ? Chats.upload(this, c.k, null, m.id) : Chats.settle(this, c.k, m.id) });
+      const c = this.c, again = () => m.why === 'black' ? this.ask('w', { title: '对方拒收了', text: '对方可能把你加入了黑名单，再发也收不到。', info: true }) : this.ask('w', { title: '重新发送？', text: Chats.why[m.why] || '', ok: '重新发送', fn: () => m.file || m.video ? this.reup(m) : Chats.settle(this, c.k, m.id) });
       if (m.st === 'sending') return h('i.k-spin', { role: 'status', 'aria-label': '发送中' });
       if (m.st === 'fail') return h('button.m-bad', { type: 'button', 'aria-label': '没有发出去，点按查看', onclick: again }, '!');
       if (m.sec && !m.me) return [!m.read && h('span.m-dot', { role: 'img', 'aria-label': '未听' }), m.hidden && !m.words && h('button.m-txt', { type: 'button', 'data-p': '', onclick: () => { Chats.edit(c.k, m.id, { words: m.hidden, read: 1 }); this.forceUpdate(); } }, '转文字')];
       if (!m.me || m.st || c.self || m.packet || m.card) return null;
-      if (c.g) return h('button.m-rd', { type: 'button', onclick: () => this.open('readers', { n: m.rd || 0 }) }, m.rd ? m.rd + ' 人已读' : '未读');
+      if (c.g) return Feat.get('seen') && h('button.m-rd', { type: 'button', onclick: () => this.open('readers', { n: m.rd || 0 }) }, m.rd ? m.rd + ' 人已读' : '未读');
       return h('span.m-rd', {}, m.rd ? '已读' : '未读');
+    }
+    /* 重新上传。网页刷新后浏览器拿不到原文件，要重新选一次；消息还是原来那一条 */
+    reup(m) {
+      const c = this.c, v = m.video && Feat.get('videoResume'), go = () => Chats.upload(this, c.k, null, m.id);
+      m.why === 'gone' && !APP ? this.ask('pf', { title: '重新选这个文件', text: '页面刷新后，要重新选一次「' + (m.file || m.video).n + '」。' + (v ? '选好后从 ' + (m.pc || 0) + '% 接着传。' : '选好后重新上传。'), ok: '选文件', fn: go }) : go();
     }
     why(m) { return m.st === 'fail' && h('span.m-why', { role: 'alert' }, Chats.why[m.why] || '没有发出去'); }
     body(m) {
@@ -183,7 +191,7 @@
     card(m) {
       const k = m.card;
       if (k.kind === 'who') return this.money('who', K.icon('user', 26), k.n, k.s || '名片', '名片', APP ? 'FriendCard.html' : () => this.say('在通讯录里查看 ' + k.n));
-      return this.money('tr', K.icon('transfer', 26), '¥ ' + K.yuan(k.fen), k.s, '转账', APP ? (m.me ? 'BillDetail.html' : 'ReceiveTransfer.html') : () => this.open('tr', { m }));
+      return this.money('tr', K.icon('transfer', 26), '¥ ' + K.yuan(k.fen), k.s, '转账', APP ? (m.me ? 'BillDetail.html' + (m.tx ? '?id=' + m.tx : '') : 'ReceiveTransfer.html') : () => this.open('tr', { m }));
     }
     /* 文件和大视频 */
     file(m) {
@@ -192,10 +200,10 @@
         ed({ dl: { st: 'run', pc: 10 } });
         const step = pc => setTimeout(() => { const out = Page.mem.get('dl', 'ok'); if (out !== 'ok') return ed({ dl: { st: out } }); ed({ dl: pc >= 100 ? { st: 'done' } : { st: 'run', pc } }); if (pc < 100) step(pc + 30); }, 280); step(40);
       };
-      const up = { up: '上传中 ' + (m.pc || 0) + '%', pause: (m.why === 'net' ? '网络断开，已暂停 ' : '已暂停 ') + (m.pc || 0) + '%', wait: '已传完，等待确认', sending: '发送中', fail: f.size }[m.st];
+      const up = { up: '上传中 ' + (m.pc || 0) + '%', pause: ({ net: '网络断开，已暂停 ', gone: '页面刷新过，已暂停 ' }[m.why] || '已暂停 ') + (m.pc || 0) + '%', wait: '已传完，等待确认', sending: '发送中', fail: f.size }[m.st];
       const txt = up || { run: '下载中 ' + dl.pc + '%', gone: '文件已过期，不能下载', deny: '你没有权限下载', err: '下载失败' }[dl.st] || f.size + (m.me && !c.self ? '，已发送' : '');
       const L = (t, go) => h('button.m-link', { type: 'button', onclick: e => { e.stopPropagation(); go(); } }, t);
-      const op = m.st === 'up' ? (v && Feat.get('videoResume') ? L('暂停', () => ed({ st: 'pause', why: '' })) : L('取消', () => { Chats.del(c.k, [m.id]); this.forceUpdate(); })) : m.st === 'pause' ? L('继续', () => Chats.upload(this, c.k, null, m.id))
+      const op = m.st === 'up' ? (v && Feat.get('videoResume') ? L('暂停', () => ed({ st: 'pause', why: '' })) : L('取消', () => { Chats.del(c.k, [m.id]); this.forceUpdate(); })) : m.st === 'pause' ? L(Feat.get('videoResume') ? '继续' : '重新上传', () => this.reup(m)) : m.st === 'fail' && m.why !== 'black' ? L(m.why === 'gone' && !APP ? '重新选文件' : '重试', () => this.reup(m))
         : m.st ? null : dl.st === 'done' ? L('打开', () => APP ? location.href = 'FileView.html' : this.say('正在打开 ' + f.n)) : dl.st === 'run' || dl.st === 'gone' || dl.st === 'deny' ? null : L(dl.st === 'err' ? '重试' : '下载', get);
       const pc = m.st === 'up' || m.st === 'pause' ? m.pc : dl.st === 'run' ? dl.pc : null;
       return h('div.m-file', {}, h('div', {}, h('span.m-file-i', {}, K.icon(v ? 'video' : 'file', 24)), h('span.m-file-t', {}, h('span', {}, f.n), h('small', { class: dl.st && !['run', 'done'].includes(dl.st) ? 'red' : null }, txt)), op), pc != null && K.bar(pc));
@@ -228,15 +236,16 @@
       if (kind === 'photo') return Chats.send(this, k, { photo: Chats.PIC, alt: '河边的石桥' });
       if (kind === 'file') return Chats.upload(this, k, { file: Chats.FILE });
       if (kind === 'who') return Chats.send(this, k, { card: { kind: 'who', n: '何师傅', s: '空调维修' } });
-      if (Feat.get('videoResume')) return Chats.upload(this, k, { video: { n: '元旦聚会.mp4', size: '286 MB' } });
-      this.ask('v', { title: '视频太大了', text: '这个视频 286 MB，超过当前可以发送的大小。可以剪短一些再发。', info: true });
+      const v = { n: '元旦聚会.mp4', size: '286 MB' };
+      if (Chats.tooBig(v)) return this.ask('v', { title: '视频太大了', text: '这个视频 286 MB，现在单个视频最多 ' + Feat.get('videoMax') + ' MB。可以剪短一些再发。', info: true });
+      Chats.upload(this, k, { video: v });
     }
 
     /* 查找聊天记录 */
     find(c, s) {
       const kind = m => m.photo ? '图片' : m.video ? '视频' : m.file ? '文件' : m.sec ? '语音' : m.face ? '表情' : m.text || m.jie || m.merge ? '文字' : '', q = (s.q || '').trim();
       const extra = [{ id: 'x1', t: '12月20日', nm: c.g ? c.l.find(m => m.nm)?.nm : '', av: c.g ? c.l.find(m => m.nm)?.av : '', face: 1, text: '😂', old: 1 }];
-      return c.l.concat(s.cat === '表情' ? extra : []).filter(m => !m.note && kind(m) && (!s.cat || s.cat === '全部' || kind(m) === s.cat) && (!s.who || this.sender(m).n === s.who) && (!s.date || (/^\d\d:|刚刚/.test(m.t) ? '今天' : m.t) === s.date) && (!q || (Chats.brief(m) + (m.words || '')).includes(q)));
+      return c.l.concat(s.cat === '表情' ? extra : []).filter(m => !m.note && kind(m) && (!s.cat || s.cat === '全部' || kind(m) === s.cat) && (!s.who || this.sender(m).n === s.who) && (!s.date || (/^\d\d:|刚刚/.test(m.t) ? '今天' : m.t) === s.date) && (!q || (m.old ? m.text.includes(q) : Chats.hits(m, q))));
     }
     get layers() {
       return { ...GroupLayers, ...this.more_,
@@ -252,13 +261,14 @@
               : !any ? K.state({ icon: 'search', t: '搜这个聊天里的内容', s: '只在「' + c.n + '」里查找。要找所有聊天，用消息列表上方的搜索' })
               : !L.length ? K.state({ icon: 'search', t: '没有找到', s: '换个词，或者去掉筛选条件', btns: K.btn('清空条件', () => set({ q: '', cat: '全部', who: '', date: '' }), 'tint') })
               : pics ? h('div.m-pics', {}, L.map(m => h('button', { type: 'button', 'aria-label': this.sender(m).n + ' ' + m.t, onclick: () => go(m) }, h('img', { src: m.photo, alt: m.alt || '图片' }))))
-              : K.cells(L.map(m => { const p = this.sender(m); return { t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, p.n + '　' + m.t), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, mark(Chats.brief(m), (s.q || '').trim())), img: p.i, go: () => go(m), noArrow: 1 }; }), L.length + ' 条结果')] });
+              : K.cells(L.map(m => { const p = this.sender(m); return { t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, p.n + '　' + m.t), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, mark(Chats.snip(m, (s.q || '').trim()), (s.q || '').trim())), img: p.i, go: () => go(m), noArrow: 1 }; }), L.length + ' 条结果')] });
         },
         photo: d => K.sheet(this, { title: '图片', w: 860, body: h('img', { src: d.m.photo, alt: d.m.alt || '图片', style: 'width:100%;border-radius:12px' }), foot: [K.btn('下载', () => this.say('正在下载'), 'plain'), K.btn('在聊天里看', () => this.jump(d.m.id))] }),
         rp: d => K.sheet(this, { title: '红包详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.fen)), K.kv([['发到', this.c.n], this.c.g && ['红包', Pay.rpText(d.m)], d.m.only && ['指定的人', d.m.only], ['留言', d.m.packet], ['状态', d.m.only ? '等' + d.m.only + '领取' : '等对方领取'], d.m.tx && ['单号', d.m.tx]])], foot: K.btn('知道了', () => this.close()) }),
-        tr: d => K.sheet(this, { title: '转账详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.card.fen)), K.kv([['状态', d.m.card.s], [d.m.me ? '转给' : '来自', this.c.n], d.m.card.memo ? ['留言', d.m.card.memo] : null, ['时间', d.m.t], d.m.tx && ['单号', d.m.tx]])], foot: K.btn('看账单', 'WebBills.html', 'plain') }),
+        tr: d => K.sheet(this, { title: '转账详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.card.fen)), K.kv([['状态', d.m.card.s], [d.m.me ? '转给' : '来自', this.c.n], d.m.card.memo ? ['留言', d.m.card.memo] : null, ['时间', d.m.t], d.m.tx && ['单号', d.m.tx]])], foot: K.btn('看账单', 'WebBills.html' + (d.m.tx ? '?q=' + d.m.tx : ''), 'plain') }),
         merge: d => K.drawer(this, { title: d.t, body: [K.cells(d.l.map(x => ({ t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, x.w + '　' + (x.t || '')), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, x.x) }))), K.note('转发时的内容，原聊天之后的变化不会同步过来。')] }),
         readers(d) {
+          if (!Feat.get('seen')) return K.sheet(this, { title: '消息已读情况', body: K.state({ icon: 'lock', t: '已读未读暂未开放' }) });
           const all = Chats.members(this.key).filter(m => m.p !== 'me'), n = Math.min(d.n, all.length), t = this.state.rt || 0, L = t ? all.slice(n) : all.slice(0, n), rest = this.c.g - 1 - all.length;
           return K.sheet(this, { title: '消息已读情况', body: [K.seg(['已读 ' + n, '未读 ' + (this.c.g - 1 - n)], t, rt => this.setState({ rt })), L.length ? K.cells(L.map(m => ({ t: m.n, img: m.i }))) : K.state({ t: t ? '大家都看过了' : '还没有人看' }), t && rest > 0 && K.note('另有 ' + rest + ' 人未列出')] });
         },

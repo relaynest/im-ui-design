@@ -16,14 +16,15 @@
       if (w) Object.assign(this.state, { step: 'wait', old: 1, id: w.id, fen: w.fen, tx: w });
       else if (s === 'pin') this.stack = [{ name: 'pin', data: {} }];
     }
+    keep() { return this.state.step !== 'form'; } // 功能关掉以后，没查清的那笔仍然能查
     get c() { return Chats.get((this.state.tx || {}).k || this.key); }
-    demo() { return Pay.demo(this).concat([['零钱', [[128650, '够用'], [5000, '只有 50 元']], Pay.cfg().balance, balance => { Pay.put({ balance }); this.forceUpdate(); }]]); }
+    demo() { return Pay.demo(this).concat([['零钱', [[128650, '够用'], [5000, '只有 50 元']], Acct.bal(), balance => { Pay.put({ balance }); this.forceUpdate(); }]]); }
     /* 提交前检查：上限、余额、支付密码 */
     ready(fen, x = {}) {
-      const c = Pay.cfg(), max = c.max[this.kind];
+      const c = Pay.cfg();
       if (!fen) return this.say(K.moneyErr(this.state.a));
-      if (fen > max) return this.ask('p', { title: '超过单笔上限', text: '单笔最多 ' + K.yuan(max) + ' 元', info: true });
-      if (fen > c.balance) return this.ask('p', { title: '零钱不够了', text: '还差 ' + K.yuan(fen - c.balance) + ' 元。充值到账后，请重新付款。', ok: '去充值', go: 'TopUp.html' });
+      const no = Acct.check(this.kind, fen, x.count || 1);
+      if (no) return this.ask('p', no.why === 'bal' && Feat.get('wallet') ? { title: no.t, text: no.s + '。充值到账后，请重新付款。', ok: '去充值', go: 'TopUp.html' } : { title: no.t, text: no.s, info: true });
       if (c.pin === 'none') return this.ask('p', { title: '先设置支付密码', text: '设好后，要重新确认这笔付款。', ok: '去设置', go: 'SetPin.html?start=new' });
       this.setState({ fen, x, pin: '', e: '' }); this.open(c.pin === 'locked' ? 'locked' : 'check');
     }
@@ -31,7 +32,8 @@
       const c = Pay.cfg(), w = Pay.pending();
       if (w) { this.closeAll(); return this.setState({ step: 'wait', old: 1, id: w.id, fen: w.fen, tx: w, pin: '' }); }
       if (pin === '000000') { const left = c.left - 1; Pay.put(left > 0 ? { left } : { left: 0, pin: 'locked' }); if (left > 0) return this.setState({ pin: '', e: '支付密码不对，还能再试 ' + left + ' 次' }); this.close(); return this.open('locked'); }
-      const S = this.state, tx = Pay.save({ id: Pay.no(), k: this.key, kind: this.kind, fen: S.fen, at: '今天 10:32', ...S.x });
+      const S = this.state, no = Acct.check(this.kind, S.fen, (S.x || {}).count || 1); if (no) { this.closeAll(); return this.ask('p', { title: no.t, text: no.s, info: true }); } // 填完以后额度、开关可能变了
+      const tx = Pay.save({ id: Pay.no(), k: this.key, kind: this.kind, fen: S.fen, at: '今天 10:32', ...S.x });
       Pay.put({ left: 4 }); this.closeAll(); this.setState({ step: 'busy', tx, id: tx.id, old: 0, pin: '' });
       setTimeout(() => {
         if (c.out === 'ok') return this.done(tx);
