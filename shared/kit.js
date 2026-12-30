@@ -153,9 +153,9 @@
     /* 资金页顶上的一句说明，有权限时不出现 */
     tip: () => { const k = here(); return k && !Adm.can(k) && K.tip('你现在是' + Adm.name + '，' + (k === 'trade' ? '没有查看交易流水的权限，这里只展示示例，不能导出。' : '这一页只能看。') + '有权限的是' + names(POWER[k]) + '。', 'info'); },
     /* 操作日志：写一条，「操作日志」页马上能按日期、操作人查到。甲、乙各记各的，只增不改。示例里今天固定是 12-28，时间依次往后排。返回这一条的时间 */
-    log(what, obj = '', text = '') {
+    log(what, obj = '', text = '', as = Adm.id()) {
       const S = Page.sample.of(Page.store); S.load(); const l = S.get('adm-log', []), s = 1920 + l.length * 7, p = n => String(n).padStart(2, '0'), at = '12-28 ' + p(10 + Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
-      S.set('adm-log', [{ k: 'x' + l.length, c: [at, Adm.who, what, obj, text, '10.2.0.' + STAFF[Adm.id()][2]] }, ...l]); return at.slice(0, 11);
+      S.set('adm-log', [{ k: 'x' + l.length, c: [at, STAFF[as][0].split('（')[0], what, obj, text, '10.2.0.' + STAFF[as][2]] }, ...l]); return at.slice(0, 11);
     },
     logs: () => Page.sample.of(Page.store).get('adm-log', []),
     /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
@@ -219,18 +219,52 @@
    *   text(项, L)    输入框里显示什么；没有草稿返回 undefined，显示 L 的
    *   on(项, L)      这一项真的要改吗；keys(L) 全部要改的项
    *   was(项)        我开始改这一项时，整份内容是什么样
-   *   clash(项, L)   这一项别处也改过 */
-  K.draft = () => {
-    let f = {};
-    const own = {
-      put(k, x, v, seen) { const o = f[k]; f[k] = { was: o && o.v !== o.saw ? o.was : seen, x, v, saw: seen[k] }; },
-      on: (k, L) => !!f[k] && f[k].v !== f[k].saw && f[k].v !== L[k],
-      text: (k, L) => (f[k] && (f[k].v !== f[k].saw || f[k].saw === L[k]) ? f[k].x : undefined),
-      val: (k, L) => (own.on(k, L) ? f[k].v : L[k]),
-      was: k => (f[k] ? f[k].was : null), keys: L => Object.keys(f).filter(k => own.on(k, L)), clash: (k, L) => own.on(k, L) && f[k].was[k] !== L[k],
+   *   clash(项, L)   这一项别处也改过；moved(L) 我开始改之后，别处改了哪几项（不含我也在改的），[项, 原来, 现在]
+   * 数组、对象按内容比较。none 是「没有这一项」时当成什么，名单这类一条一项的用 false */
+  const same = (a, b) => a === b || (!!a && !!b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => k in b && same(a[k], b[k])));
+  K.draft = none => {
+    let f = {}, n = 0;
+    const at = (o, k) => (k in o ? o[k] : none), own = {
+      put(k, x, v, seen) { const o = f[k], old = o && !same(o.v, o.saw); f[k] = { was: old ? o.was : seen, n: old ? o.n : ++n, x, v, saw: at(seen, k) }; },
+      on: (k, L) => !!f[k] && !same(f[k].v, f[k].saw) && !same(f[k].v, at(L, k)),
+      text: (k, L) => (f[k] && (!same(f[k].v, f[k].saw) || same(f[k].saw, at(L, k))) ? f[k].x : undefined),
+      val: (k, L) => (own.on(k, L) ? f[k].v : at(L, k)),
+      was: k => (f[k] ? f[k].was : null), keys: L => Object.keys(f).filter(k => own.on(k, L)), clash: (k, L) => own.on(k, L) && !same(at(f[k].was, k), at(L, k)),
+      moved(L) { const mine = own.keys(L), a = mine.map(k => f[k]).sort((x, y) => x.n - y.n)[0]; return a ? Object.keys({ ...a.was, ...L }).filter(k => !mine.includes(k) && !same(at(a.was, k), at(L, k))).map(k => [k, at(a.was, k), at(L, k)]) : []; },
+      merge: L => ({ ...L, ...Object.fromEntries(own.keys(L).map(k => [k, f[k].v])) }),
       drop: k => { delete f[k]; }, clear: () => { f = {}; }
     };
     return own;
+  };
+  K.draft.same = same;
+  /* 设置页保存前的确认和核对，配合 K.draft。画面上的和最新的不一样、或同一项两边都改了，先停下来，再点一次才保存
+   * o：d 草稿，live() 现读，name(项)，word(项, 值)，row(项, 原来, 现在) 可不写，wrong(合并后的, 页面) 哪里不对，set(要写的几项)，log(说明)，title、ok、done 文字，note(合并后的)
+   *   layers 里写 sv: () => K.review(this, o)，打开前 this.setState({ rv: null })
+   *   演示：state.out 是 fail 先失败一次，old 先替别人改一项（从 sample 里挑），再走同一套核对 */
+  const rowOf = o => (k, a, b) => [o.name(k), o.row && o.row(k, a, b) || o.word(k, a) + ' → ' + o.word(k, b)];
+  K.review = (page, o) => {
+    const { d } = o, S = page.state, R = S.rv || {}, N = o.live(), ch = d.keys(N), V = d.merge(N), both = ch.filter(k => d.clash(k, N)), moved = d.moved(N), row = rowOf(o), now = JSON.stringify(N);
+    const end = x => { page.setState({ rv: null, ...x }); page.close(); }, line = (l, from) => l.map(([k, v]) => row(k, from[k], v).join('：')).join('；');
+    if (!ch.length) return K.sheet(page, { title: '没有要保存的修改', w: 480, body: K.note('你改的内容，和现在的设置一样。'), foot: K.btn('知道了', () => { d.clear(); end(); }) });
+    const e = o.wrong(V, page), put = (l, as) => { o.set(Object.fromEntries(l)); if (o.log) o.log(line(l, N), as); };
+    const ok = () => {
+      if (S.out === 'old') { const C = o.sample, k = [...ch, ...Object.keys(C)].find(k => (C[k] || []).some(x => x !== N[k] && x !== V[k])); put([[k, C[k].find(x => x !== N[k] && x !== V[k])]], 'sup'); page.setState({ out: '' }); }
+      const L = JSON.stringify(o.live()); if (L !== now || (R.step ? L !== R.ack : both.length)) return page.setState({ rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0 } });
+      if (S.out === 'fail' && !R.tried) return page.setState({ rv: { ...R, tried: 1, bad: 1 } });
+      put(ch.map(k => [k, V[k]])); d.clear(); end(); page.say(o.done);
+    };
+    return K.sheet(page, { title: R.step ? '请再核对一遍' : o.title, w: 480, body: [
+      R.step > 0 && K.tip((R.step > 1 ? '刚刚又有人改过，已经换成最新的。' : '有几项刚刚在别处改过。') + '这次还没有保存，你的修改还在。', 'wait'),
+      K.note('你要改的'), K.kv(ch.map(k => row(k, N[k], V[k]))),
+      both.map(k => { const w = d.was(k)[k]; return [K.tip('「' + o.name(k) + '」两边都改了，保存后以你的为准。', 'wait'), K.kv([['你开始改时', o.word(k, w)], ['现在', o.word(k, N[k])], ['保存后', o.word(k, V[k])]])]; }),
+      moved.length > 0 && [K.note('别处改过的，会保留'), K.kv(moved.map(m => row(...m)))],
+      e ? K.tip((both.length + moved.length ? '和最新的设置合在一起不对：' : '') + e, 'bad') : K.note(o.note(V)), R.bad > 0 && !e && K.tip('没有保存成功，你的修改还在，可以重试。', 'bad')],
+    foot: [K.btn(e ? '回去修改' : '再看看', () => end(e ? { e } : {}), 'plain'), !e && K.btn(R.bad ? '重试' : (R.step ? '核对过了，' : '') + o.ok, ok)] });
+  };
+  /* 页面上方的说明：我还没保存，别处已经改过 */
+  K.moved = (page, o) => {
+    const N = o.live(), ch = o.d.keys(N), l = ch.filter(k => o.d.clash(k, N)).concat(o.d.moved(N).map(m => m[0])).map(o.name);
+    return l.length > 0 && K.tip('你开始改之后，「' + [...new Set(l)].join('、') + '」在别处改过，页面上已经是最新的。你改的 ' + ch.length + ' 处还没有保存。', 'wait', h('button', { type: 'button', onclick: () => { o.d.clear(); page.setState({ e: '' }); } }, '放弃我的修改'));
   };
 
   /* 把搜索词标出来 */

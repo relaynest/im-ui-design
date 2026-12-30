@@ -11,7 +11,7 @@
   const REG = { mode: 'invite', app: 'account', web: 'follow', sms: true };
   const Reg = {
     get: () => ({ ...REG, ...Page.store.get('reg', {}) }),
-    set: o => Page.store.set('reg', { ...Reg.get(), ...o }),
+    set: o => { Page.store.load(); Page.store.set('reg', { ...Reg.get(), ...o }); }, // 先读最新的，只改传进来的几项
     /* 某一端实际生效的注册方式 */
     way(end, c = Reg.get()) { return end === 'app' || c.web === 'follow' ? c.app : c.web; },
     modeText: { open: '开放注册', invite: '邀请注册', closed: '关闭注册' },
