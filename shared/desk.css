@@ -22,17 +22,12 @@ button, input, select, textarea { font-family: inherit }
 /* 侧栏菜单悬停 */
 .nav:hover { background: rgba(39,80,140,.08) }
 
-/* 窄窗口：左侧栏保留，其余上下排。会话和聊天在 WebChat 里按需切换（kit.css 的 .w-*） */
-@media (max-width: 860px) {
-  .grow { display: none !important }
-  .opt { display: none !important }
-  .g { grid-template-columns: minmax(0,1fr) !important }
-}
-@media (max-width: 720px) {
-  .shell:not(.w-chat) { flex-wrap: wrap }
-  .shell:not(.w-chat) > .side { width: 100% !important; border: 0 !important }
-}
-@media (max-width: 560px) {
-  .shell { flex-direction: column !important }
-  .rail { width: auto !important; height: auto !important; flex-direction: row !important; overflow-x: auto; position: static !important }
-}
+/* 窄窗口：左侧栏保留，其余上下排。会话和聊天在 WebChat 里按需切换（kit.css 的 .w-*）。
+   data-w 由 page.js 写上，网页字号放大后按实际宽度算，所以不用 @media */
+[data-w~="860"] .grow { display: none !important }
+[data-w~="860"] .opt { display: none !important }
+[data-w~="860"] .g { grid-template-columns: minmax(0,1fr) !important }
+[data-w~="720"] .shell:not(.w-chat) { flex-wrap: wrap }
+[data-w~="720"] .shell:not(.w-chat) > .side { width: 100% !important; border: 0 !important }
+[data-w~="560"] .shell { flex-direction: column !important }
+[data-w~="560"] .rail { width: auto !important; height: auto !important; flex-direction: row !important; overflow-x: auto; position: static !important }

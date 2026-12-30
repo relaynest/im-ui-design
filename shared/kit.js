@@ -171,6 +171,27 @@
 
   /* 金额：分 → 1,234.56 */
   K.yuan = fen => (fen / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  /* ---------- 金额和整数输入 ----------
+   * 所有金额框共用。输入什么就留着什么，读不懂就报错，绝不悄悄删掉几个字再当成别的金额。
+   * 唯一的转换：全角数字、全角点、中文句号，整串读得通时才换（１２。５０ → 12.50）。 */
+  const half = s => String(s ?? '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[。．｡]/g, '.').trim();
+  K.money = s => { const x = half(s); return /^\d{1,9}(\.\d{0,2})?$/.test(x) ? x : String(s ?? ''); };
+  K.fen = s => { const x = half(s); return /^\d{1,9}(\.\d{1,2})?$/.test(x) ? Math.round(+x * 100) : 0; };
+  // live = 还在输入，空的、只打到小数点、只打了 0 先不报
+  K.moneyErr = (s, live) => {
+    const x = half(s);
+    if (!x) return live ? '' : '请输入金额';
+    if (/^[-−—–－﹣]/.test(x)) return '金额不能是负数';
+    if (/[^\d.]/.test(x)) return '金额只能填数字和小数点，例如 12.50';
+    if (x.split('.').length > 2) return '小数点只能有一个';
+    if (/\.\d{3,}$/.test(x)) return '最多两位小数';
+    if (x.split('.')[0].length > 9) return '金额太大了';
+    if (live) return '';
+    return /^\.|\.$/.test(x) ? '金额没有写完整，例如 12.50' : +x ? '' : '金额要大于 0';
+  };
+  K.moneyField = f => K.field({ label: '金额（元）', mode: 'decimal', ph: '0.00', ...f, on: v => f.on(K.money(v)), err: f.err || K.moneyErr(f.value, true) });
+  K.whole = s => (/^\d+$/.test(half(s)) ? half(s) : String(s ?? ''));
+  K.int = s => (/^\d{1,9}$/.test(half(s)) ? +half(s) : NaN);
   K.bytes = s => new TextEncoder().encode(s).length;
   /* 账号和密码规则，注册、改密码、后台新增用户共用 */
   K.badAccount = a => (!a ? '请输入账号' : !/^[A-Za-z0-9_.-]{4,40}$/.test(a) ? '账号为 4 到 40 位，可用字母、数字、下划线、短横线和点' : '');

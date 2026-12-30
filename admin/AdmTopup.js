@@ -20,9 +20,9 @@ class Component extends Page {
     const F = {}; ["no", "amt"].forEach(k => { F[k] = S[k] || ''; F['on_' + k] = e => this.setState({ [k]: e.target.value, e: '' }); });
     const num = x => parseFloat(String(x).replace(/,/g, '')) || 0, fm = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     cur.tc = cur.risk ? 'var(--danger-strong)' : 'var(--success-tint-ink)';
-    const clr = { no: '', amt: '', ck: false, e: '' }, fin = () => { done(); this.setState(clr); }, real = num(S.amt), want = num(cur.a), dif = real > 0 && real !== want;
+    const clr = { no: '', amt: '', ck: false, e: '' }, fin = () => { done(); this.setState(clr); }, real = K.fen(S.amt) / 100, want = num(cur.a), dif = real > 0 && real !== want;
     const pass = () => {
-      const e = !F.no.trim() ? '请填写银行流水号' : S.used.includes(F.no.trim()) ? '这个流水号已经用过了，请再核对' : !(real > 0) ? '请填写银行实际到账金额' : !S.ck ? '请先确认已在银行流水里看到这笔钱' : '';
+      const e = !F.no.trim() ? '请填写银行流水号' : S.used.includes(F.no.trim()) ? '这个流水号已经用过了，请再核对' : !(real > 0) ? (S.amt.trim() ? K.moneyErr(S.amt) : '请填写银行实际到账金额') : !S.ck ? '请先确认已在银行流水里看到这笔钱' : '';
       if (e) return this.setState({ e });
       this.ask('ps', { title: '给' + cur.n + '存入 ' + fm(real) + ' 元？', text: dif ? '用户申请 ' + cur.a + ' 元，银行实际到账 ' + fm(real) + ' 元，按实际到账存入。' : '银行流水号 ' + F.no, ok: '存入零钱', toast: '已存入，并通知用户', fn: () => { this.setState(s => ({ used: [...s.used, F.no.trim()] })); fin(); } });
     };

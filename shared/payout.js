@@ -24,7 +24,7 @@
     create(fen, k) { S.set('wd', { id: 'TX' + String(Date.now()).padStart(17, '0'), fen, k, to: Payout.label(k), name: '宁*', st: 'a', at: '今天 10:32', again: Payout.req().st === 'rej' }); },
     live: () => ['a', 'p'].includes(Payout.req().st)
   };
-  /* 收款码图片（示意）。channel 决定边框颜色和文字 */
-  Payout.code = (k, name, w = 210) => h('div.po-code.' + k, { style: `width:${w}px` }, h('b', {}, k === 'wx' ? '微信收款' : '支付宝收款'), h('img', { src: '../assets/samples/qr-receive.svg', alt: KIND[k][0] + '示意图' }), h('span', {}, name || '宁*'));
+  /* 收款码图片（示意）。k 决定边框颜色和文字，img 可以带 onload、onerror、key */
+  Payout.code = (k, name, w = 210, img) => h('div.po-code.' + k, { style: `width:${w}px` }, h('b', {}, k === 'wx' ? '微信收款' : '支付宝收款'), h('img', { src: '../assets/samples/qr-receive.svg', alt: KIND[k][0] + '示意图', ...img }), h('span', {}, name || '宁*'));
   window.Payout = Payout;
 })();

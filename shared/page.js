@@ -44,8 +44,18 @@
   };
   const store = box('localStorage', 'im-ui-demo'), mem = box('sessionStorage', 'im-ui-demo');
 
-  /* ---------- 外观：浅色 / 深色 / 主色 / App 字号 ---------- */
   const q0 = new URLSearchParams(location.search);
+  /* 网页版字号：整体放大。放大后能用的地方变小，高度（--zoom）和断点（data-w、data-h）都按能用的尺寸算，输入栏才不会被挤出屏幕 */
+  const zoomOf = () => (/\/web\//.test(location.pathname) ? +q0.get('zoom') || store.get('zoom', 1) : 1);
+  const size = () => { const z = zoomOf(); return { z, w: innerWidth / z, h: innerHeight / z }; };
+  function fit() {
+    if (inApp) return;
+    const { z, w, h } = size(), under = (l, v) => l.filter(x => v < x + (x === 900 ? 0 : 1)).join(' ');
+    root.style.zoom = z === 1 ? '' : z; root.style.setProperty('--zoom', z);
+    root.setAttribute('data-w', under([1180, 900, 860, 720, 560], w)); root.setAttribute('data-h', under([700, 520], h));
+  }
+
+  /* ---------- 外观：浅色 / 深色 / 主色 / App 字号 ---------- */
   const media = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function applyLook() {
     const theme = q0.get('theme') || store.get('theme', 'light'), brand = q0.get('brand') || store.get('brand', '');
@@ -55,13 +65,13 @@
       root.style.setProperty('--brand', brand);
       root.style.setProperty('--brand-text', dark ? `color-mix(in srgb, ${brand} 55%, #fff)` : brand);
     } else brand ? root.setAttribute('data-brand', brand) : root.removeAttribute('data-brand');
-    root.style.zoom = /\/web\//.test(location.pathname) && store.get('zoom', 1) !== 1 ? store.get('zoom', 1) : ''; // 网页版字号：整体放大，版面会按窄窗口重新排
+    fit();
     // 没核定的设计提案默认不显示：带 data-p 的入口要在演示面板或总览里打开「设计提案」才出现
     (q0.get('proposal') === '1' || store.get('feat', {}).proposal) ? root.setAttribute('data-pro', '') : root.removeAttribute('data-pro');
     const fs = +(q0.get('fs') || store.get('fs', 1));
     if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
   }
-  applyLook();
+  applyLook(); addEventListener('resize', fit);
   if (media && media.addEventListener) media.addEventListener('change', applyLook);
 
   /* ---------- h()：用 JS 写结构 ---------- */
@@ -310,7 +320,7 @@
       const end = v => {
         const t = String(v ?? '').trim();
         if (d.input && !d.opt && !t) return put({ err: d.need || '请先填写' });
-        if (d.num && !(parseFloat(t) > 0)) return put({ err: '请输入大于 0 的数字' });
+        if (d.num) { const x = K.money(t), no = K.moneyErr(x); if (no) return put({ err: no }); v = x; }
         const bad = d.bad && d.bad(t); if (bad) return put({ err: bad }); // 自定义检查：返回提示文字就不关弹窗
         put({ d: null, err: '', v: { ...V, [u.k]: v } });
         if (d.fn) d.fn(v, u.sel);
@@ -357,6 +367,7 @@
   Page.store = store;
   Page.mem = mem;
   Page.look = applyLook;
+  Page.size = size; // 放大字号后实际能用的宽高
   Page.render = (el, nodes) => patch(el, list(nodes)); // 不建页面，直接把 h() 结构放进某个节点，组件预览用
   Page.reset = () => { store.reset(); mem.reset(); applyLook(); };
   Page.inApp = inApp;

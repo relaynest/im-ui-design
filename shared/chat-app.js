@@ -7,7 +7,7 @@
       Object.assign(this.state, { cur: p.c || def, panel: s === 'more' ? 'more' : '', voice: s === 'voice', rec: s === 'voice', pk: s === 'packet' ? 6 : 0 });
     }
     demo() { const c = this.c; return super.demo().concat(c.g ? [['群在线人数', [[true, '可以看'], [false, '不可见']], Page.mem.get('seeOn', true), v => { Page.mem.set('seeOn', v); this.forceUpdate(); }]] : []); }
-    openPacket(m) { this.setState({ pk: m.id }); }
+    openPacket(m) { m.mine ? this.open('rp', { m }) : this.setState({ pk: m.id }); }
     /* 点气泡：在上方弹出一排操作 */
     pop(m) {
       const S = this.state; if (S.open !== m.id || !m.text || S.multi) return null;

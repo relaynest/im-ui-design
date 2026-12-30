@@ -9,7 +9,7 @@
 </head>
 <body>
 <template id="view">
-<div class="shell" style="position: relative; min-height: 100vh; box-sizing: border-box; display: flex; background: var(--surface-page); color: var(--ink); font-size: 15px; line-height: 1.5; font-family: var(--font); height: 100vh; min-height: 720px;">
+<div class="shell" style="position: relative; min-height: calc(100vh / var(--zoom, 1)); box-sizing: border-box; display: flex; background: var(--surface-page); color: var(--ink); font-size: 15px; line-height: 1.5; font-family: var(--font); height: calc(100vh / var(--zoom, 1)); min-height: 720px;">
 <nav class="rail" aria-label="主导航" data-slot="nav"></nav>
 <aside class="side" style="width: 232px; flex-shrink: 0; box-sizing: border-box; background: var(--surface-bar); border-right: 1px solid var(--divider); padding: 24px 12px; display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0 12px 12px; font-size: 22px; font-weight: 600">设置</h1><template data-for="m in menu"><button data-on-click="m.go" style="height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: {{ m.bg }}; color: var(--ink); font-size: 16px; font-weight: {{ m.w }}; text-align: left">{{ m.t }}</button></template></aside>
 <main class="pane" style="flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; padding: 32px"><div style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 20px; font-weight: 600">{{ cur }}</h2>

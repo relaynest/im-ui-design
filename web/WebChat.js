@@ -3,15 +3,15 @@ const icb = (n, t, go, x = {}) => h(typeof go === 'string' ? 'a.w-ic' : 'button.
 class Component extends ChatPage {
   constructor(p) {
     super(p);
-    Object.assign(this.state, { cur: p.c || 'family', info: innerWidth >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: innerWidth });
-    addEventListener('resize', () => { if ((innerWidth >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: innerWidth >= 1180 }); if (innerWidth !== this.state.wide) this.setState({ wide: innerWidth }); });
+    Object.assign(this.state, { cur: p.c || 'family', info: Page.size().w >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: Page.size().w });
+    addEventListener('resize', () => { const w = Page.size().w; if ((w >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: w >= 1180 }); if (w !== this.state.wide) this.setState({ wide: w }); });
   }
   get narrow() { return this.state.wide < 900; }
-  componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => ({ pay: { ...s.pay, fen: 8800, step: s.pay.step === 'form' ? 'confirm' : s.pay.step } })); } }
+  componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => (s.pay.step === 'form' ? { pay: { ...s.pay, fen: 8800, luck: 1, step: 'confirm' } } : {})); } }
   seen() { if (!this.narrow || this.state.view === 'chat') super.seen(); }
   demo() { return super.demo().concat(Pay.demo(this)); }
   go(k) { this.setState({ cur: k, view: 'chat', em: false, multi: null, open: 0, q: '' }); this.closeAll(); }
-  openPacket(m) { m.mine ? this.say('等对方领取') : this.say('请在手机 App 里领取'); }
+  openPacket(m) { m.mine ? this.open('rp', { m }) : this.say('请在手机 App 里领取'); }
   pay(kind) { Pay.open(this, { k: this.key, kind }); }
 
   /* ----- 左侧会话列表和全局搜索 ----- */

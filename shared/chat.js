@@ -177,8 +177,8 @@
     photo(m) { APP ? location.href = 'Viewer.html' : this.open('photo', { m }); }
     money(cls, ic, t, s, foot, go) { return typeof go === 'string' ? h('a.m-money.' + cls, { href: go }, h('span', {}, ic, h('span', {}, h('strong', {}, t), h('small', {}, s))), h('em', {}, foot)) : h('button.m-money.' + cls, { type: 'button', onclick: go }, h('span', {}, ic, h('span', {}, h('strong', {}, t), h('small', {}, s))), h('em', {}, foot)); }
     packet(m) {
-      const got = m.got, s = m.mine ? '等对方领取' : got ? '已领取' + (this.c.g ? ' ' + K.yuan(m.fen) + ' 元' : '') : this.c.g ? '还剩 4 个，点开领取' : '点开领取';
-      return this.money(got ? 'packet.got' : 'packet', h('i', { 'aria-hidden': 'true' }, '福'), m.packet, APP || m.mine || got ? s : '在手机上领取', m.luck ? '拼手气红包' : '红包', () => this.openPacket(m));
+      const got = m.got, s = m.mine ? (m.only ? '等' + m.only + '领取' : '等对方领取') : got ? '已领取' + (this.c.g ? ' ' + K.yuan(m.fen) + ' 元' : '') : this.c.g ? '还剩 4 个，点开领取' : '点开领取';
+      return this.money(got ? 'packet.got' : 'packet', h('i', { 'aria-hidden': 'true' }, '福'), m.packet, APP || m.mine || got ? s : '在手机上领取', m.only ? '专属红包' : m.luck ? '拼手气红包' : '红包', () => this.openPacket(m));
     }
     card(m) {
       const k = m.card;
@@ -207,7 +207,8 @@
     /* 顶部：连接状态、置顶消息、查找结果返回 */
     heads() {
       const c = this.c, net = Chats.net(), pins = (c.pins || []).map(id => c.l.find(m => m.id === id)).filter(Boolean), last = pins[pins.length - 1], hs = c.hs;
-      return [net !== 'ok' && h('div.m-net', { role: 'status', class: net }, net === 'off' ? K.icon('wifi-off', 18) : h('i.k-spin'), h('span', {}, Chats.netText[net]), net === 'off' && h('button', { type: 'button', onclick: () => { Page.mem.set('net', 're'); this.forceUpdate(); setTimeout(() => { Page.mem.set('net', 'sync'); this.forceUpdate(); }, 900); setTimeout(() => { Page.mem.set('net', 'ok'); this.forceUpdate(); this.seen(); }, 1900); } }, '重新连接')),
+      const w = Page.store.get('pending', null); // 上一笔付款没查清，回到聊天里也看得到
+      return [w && h('div.m-net.re', { role: 'status' }, K.icon('clock', 18), h('span', {}, (w.kind === 'rp' ? '发到「' : '转给「') + Chats.get(w.k).n + '」的 ¥ ' + K.yuan(w.fen) + ' 还没查清'), h('button', { type: 'button', onclick: () => APP ? location.href = (w.kind === 'rp' ? 'SendPacket' : 'Transfer') + '.html?c=' + w.k : Pay.open(this, { k: w.k, kind: w.kind }) }, '去查询')), net !== 'ok' && h('div.m-net', { role: 'status', class: net }, net === 'off' ? K.icon('wifi-off', 18) : h('i.k-spin'), h('span', {}, Chats.netText[net]), net === 'off' && h('button', { type: 'button', onclick: () => { Page.mem.set('net', 're'); this.forceUpdate(); setTimeout(() => { Page.mem.set('net', 'sync'); this.forceUpdate(); }, 900); setTimeout(() => { Page.mem.set('net', 'ok'); this.forceUpdate(); this.seen(); }, 1900); } }, '重新连接')),
         last && h('div.m-pin', {}, h('button', { type: 'button', onclick: () => this.jump(last.id) }, h('b', {}, '置顶'), h('span', {}, this.sender(last).n + '：' + Chats.brief(last))), h('button', { type: 'button', onclick: () => this.open('pins') }, pins.length > 1 ? '共 ' + pins.length + ' 条' : '管理')),
         hs && hs.from && h('div.m-back', {}, h('button', { type: 'button', onclick: () => { Chats.set(c.k, { hs: { ...hs, from: 0 } }); this.open('history'); } }, K.icon('back', 18), '返回查找结果'), h('button', { type: 'button', 'aria-label': '不再返回', onclick: () => this.upd({ hs: { ...hs, from: 0 } }) }, K.icon('close-small', 16)))];
     }
@@ -254,7 +255,8 @@
               : K.cells(L.map(m => { const p = this.sender(m); return { t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, p.n + '　' + m.t), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, mark(Chats.brief(m), (s.q || '').trim())), img: p.i, go: () => go(m), noArrow: 1 }; }), L.length + ' 条结果')] });
         },
         photo: d => K.sheet(this, { title: '图片', w: 860, body: h('img', { src: d.m.photo, alt: d.m.alt || '图片', style: 'width:100%;border-radius:12px' }), foot: [K.btn('下载', () => this.say('正在下载'), 'plain'), K.btn('在聊天里看', () => this.jump(d.m.id))] }),
-        tr: d => K.sheet(this, { title: '转账详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.card.fen)), K.kv([['状态', d.m.card.s], [d.m.me ? '转给' : '来自', this.c.n], d.m.card.memo ? ['留言', d.m.card.memo] : null, ['时间', d.m.t]])], foot: K.btn('看账单', 'WebBills.html', 'plain') }),
+        rp: d => K.sheet(this, { title: '红包详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.fen)), K.kv([['发到', this.c.n], this.c.g && ['红包', Pay.rpText(d.m)], d.m.only && ['指定的人', d.m.only], ['留言', d.m.packet], ['状态', d.m.only ? '等' + d.m.only + '领取' : '等对方领取'], d.m.tx && ['单号', d.m.tx]])], foot: K.btn('知道了', () => this.close()) }),
+        tr: d => K.sheet(this, { title: '转账详情', body: [h('div.pay-amt', {}, '¥ ', K.yuan(d.m.card.fen)), K.kv([['状态', d.m.card.s], [d.m.me ? '转给' : '来自', this.c.n], d.m.card.memo ? ['留言', d.m.card.memo] : null, ['时间', d.m.t], d.m.tx && ['单号', d.m.tx]])], foot: K.btn('看账单', 'WebBills.html', 'plain') }),
         merge: d => K.drawer(this, { title: d.t, body: [K.cells(d.l.map(x => ({ t: h('span', { style: 'font-size:var(--txt-14);color:var(--ink-muted)' }, x.w + '　' + (x.t || '')), s: h('span', { style: 'font-size:var(--txt-16);color:var(--ink)' }, x.x) }))), K.note('转发时的内容，原聊天之后的变化不会同步过来。')] }),
         readers(d) {
           const all = Chats.members(this.key).filter(m => m.p !== 'me'), n = Math.min(d.n, all.length), t = this.state.rt || 0, L = t ? all.slice(n) : all.slice(0, n), rest = this.c.g - 1 - all.length;
@@ -288,7 +290,7 @@
   /* App 消息菜单：用底部菜单；网页版右键菜单：跟着鼠标 */
   K.openMenu = (p, title, items) => { p.menu_ = { title, items }; p.open('menu_'); };
   Object.defineProperty(ChatPage.prototype, 'more_', { get() { return { menu_: () => K.menu(this, this.menu_.title, this.menu_.items) }; } });
-  K.ctx = (p, items, x, y) => h('div.k-ctxm', { onclick: () => p.close(), oncontextmenu: e => { e.preventDefault(); p.close(); } }, h('div.k-ctx', { role: 'dialog', 'aria-label': '菜单', tabindex: '-1', style: `left:${Math.max(8, Math.min(x, innerWidth - 176))}px;top:${Math.max(8, Math.min(y, innerHeight - items.length * 38 - 20))}px` }, items.map(i => h('button', { type: 'button', class: i.red ? 'red' : null, disabled: !!i.off, title: i.s || null, onclick: e => { e.stopPropagation(); p.close(); i.go(); } }, i.t))));
+  K.ctx = (p, items, x, y) => h('div.k-ctxm', { onclick: () => p.close(), oncontextmenu: e => { e.preventDefault(); p.close(); } }, h('div.k-ctx', { role: 'dialog', 'aria-label': '菜单', tabindex: '-1', style: `left:${Math.max(8, Math.min(x / Page.size().z, Page.size().w - 176))}px;top:${Math.max(8, Math.min(y / Page.size().z, Page.size().h - items.length * 38 - 20))}px` }, items.map(i => h('button', { type: 'button', class: i.red ? 'red' : null, disabled: !!i.off, title: i.s || null, onclick: e => { e.stopPropagation(); p.close(); i.go(); } }, i.t))));
 
   ChatPage.FACES = FACES; ChatPage.GroupLayers = GroupLayers; ChatPage.can = can;
   window.ChatPage = ChatPage;

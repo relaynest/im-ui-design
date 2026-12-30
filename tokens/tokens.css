@@ -69,6 +69,7 @@
   --card-foot: #FBFAF6; /* 红包、转账卡片底部一条 */
   --card-foot-ink: #68655E; /* 底部一条的文字 */
 
+  --zoom: 1; /* 网页版字号倍数，page.js 改 */
   /* 字号基准：App「字体大小」只改 --fs，用 var(--txt-N) 的文字一起变 */
   --fs: 1;
   --txt-10: calc(10px * var(--fs));
