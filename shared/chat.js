@@ -133,7 +133,7 @@
       const c = this.c, pins = c.pins || [], adm = !c.g || Chats.role(c.k) !== 'member', on = pins.includes(m.id);
       return [m.text && { t: '复制', go: () => this.say('已复制') }, !m.st && { t: '转发', go: () => this.forward([m.id]) }, { t: '收藏', go: () => this.say('已收藏，在「我」里能找到') },
         { t: '引用', go: () => { Chats.set(c.k, { quote: this.sender(m).n + '：' + Chats.brief(m) }); this.setState({ voice: false }); } },
-        m.me && !m.st ? { t: '撤回', go: () => Chats.edit(c.k, m.id, { note: '你撤回了一条消息', redo: m.text }) } : m.text && !m.me && { t: '翻译', go: () => Chats.edit(c.k, m.id, { tr: '[译文示例]' }) },
+        m.me && !m.st ? { t: '撤回', go: () => Chats.edit(c.k, m.id, { note: '你撤回了一条消息', redo: m.text }) } : m.text && !m.me && Feat.pro() && { t: '翻译', go: () => Chats.edit(c.k, m.id, { tr: '[译文示例]' }) },
         { t: on ? '取消置顶' : '置顶', off: !adm, s: adm ? '' : '只有管理员能置顶', go: () => { Chats.set(c.k, { pins: on ? pins.filter(x => x !== m.id) : pins.concat(m.id) }); this.say(on ? '已取消置顶' : '已置顶，聊天里的人都能看到'); } },
         m.sec && !APP && Feat.get('voiceSave') && { t: '下载语音', go: () => this.say('正在下载 语音 ' + m.sec + ' 秒') },
         { t: '多选', go: () => this.setState({ multi: [m.id] }) }, { t: '删除', red: 1, go: () => this.ask('dm', { title: '删除这条消息？', text: '只从你自己的设备上删除', ok: '删除', danger: true, fn: () => { Chats.del(c.k, [m.id]); this.forceUpdate(); } }) }]
@@ -146,7 +146,7 @@
       const S = this.state, c = this.c;
       if (m.note) return h('div.m-note', { key: m.id, 'data-m': m.id, class: S.hit === m.id ? 'hit' : null }, m.note, m.redo && h('button', { type: 'button', onclick: () => this.upd({ draft: m.redo }) }, '重新编辑'));
       const p = this.sender(m), multi = S.multi, on = multi && multi.includes(m.id), pick = () => this.setState({ multi: on ? multi.filter(x => x !== m.id) : multi.concat(m.id) });
-      return h('div.m', { key: m.id, 'data-m': m.id, class: [m.me ? 'me' : '', S.hit === m.id ? 'hit' : '', multi ? 'pick' : ''].join(' ').trim() || null, oncontextmenu: this.more(m), onclick: multi ? e => { e.preventDefault(); e.stopPropagation(); pick(); } : null },
+      return h('div.m', { key: m.id, 'data-m': m.id, 'data-p': m.jie ? '' : null, class: [m.me ? 'me' : '', S.hit === m.id ? 'hit' : '', multi ? 'pick' : ''].join(' ').trim() || null, oncontextmenu: this.more(m), onclick: multi ? e => { e.preventDefault(); e.stopPropagation(); pick(); } : null },
         multi && h('button.k-check', { type: 'button', class: on ? 'on' : null, 'aria-pressed': !!on, 'aria-label': '选中这条消息' }, on ? K.icon('check-small', 16) : null),
         h('img.m-av', { alt: p.n, src: p.i }),
         h('div.m-col', {}, APP ? c.g && !m.me && h('span.m-who', {}, p.n) : h('span.m-who', {}, p.n + '　' + (m.t || '')), this.pop && this.pop(m),
@@ -157,7 +157,7 @@
       const c = this.c, again = () => m.why === 'black' ? this.ask('w', { title: '对方拒收了', text: '对方可能把你加入了黑名单，再发也收不到。', info: true }) : this.ask('w', { title: '重新发送？', text: Chats.why[m.why] || '', ok: '重新发送', fn: () => m.file || m.video ? Chats.upload(this, c.k, null, m.id) : Chats.settle(this, c.k, m.id) });
       if (m.st === 'sending') return h('i.k-spin', { role: 'status', 'aria-label': '发送中' });
       if (m.st === 'fail') return h('button.m-bad', { type: 'button', 'aria-label': '没有发出去，点按查看', onclick: again }, '!');
-      if (m.sec && !m.me) return [!m.read && h('span.m-dot', { role: 'img', 'aria-label': '未听' }), m.hidden && !m.words && h('button.m-txt', { type: 'button', onclick: () => { Chats.edit(c.k, m.id, { words: m.hidden, read: 1 }); this.forceUpdate(); } }, '转文字')];
+      if (m.sec && !m.me) return [!m.read && h('span.m-dot', { role: 'img', 'aria-label': '未听' }), m.hidden && !m.words && h('button.m-txt', { type: 'button', 'data-p': '', onclick: () => { Chats.edit(c.k, m.id, { words: m.hidden, read: 1 }); this.forceUpdate(); } }, '转文字')];
       if (!m.me || m.st || c.self || m.packet || m.card) return null;
       if (c.g) return h('button.m-rd', { type: 'button', onclick: () => this.open('readers', { n: m.rd || 0 }) }, m.rd ? m.rd + ' 人已读' : '未读');
       return h('span.m-rd', {}, m.rd ? '已读' : '未读');

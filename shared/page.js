@@ -56,6 +56,8 @@
       root.style.setProperty('--brand-text', dark ? `color-mix(in srgb, ${brand} 55%, #fff)` : brand);
     } else brand ? root.setAttribute('data-brand', brand) : root.removeAttribute('data-brand');
     root.style.zoom = /\/web\//.test(location.pathname) && store.get('zoom', 1) !== 1 ? store.get('zoom', 1) : ''; // 网页版字号：整体放大，版面会按窄窗口重新排
+    // 没核定的设计提案默认不显示：带 data-p 的入口要在演示面板或总览里打开「设计提案」才出现
+    (q0.get('proposal') === '1' || store.get('feat', {}).proposal) ? root.setAttribute('data-pro', '') : root.removeAttribute('data-pro');
     const fs = +(q0.get('fs') || store.get('fs', 1));
     if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
   }
@@ -355,6 +357,7 @@
   Page.store = store;
   Page.mem = mem;
   Page.look = applyLook;
+  Page.render = (el, nodes) => patch(el, list(nodes)); // 不建页面，直接把 h() 结构放进某个节点，组件预览用
   Page.reset = () => { store.reset(); mem.reset(); applyLook(); };
   Page.inApp = inApp;
   window.Page = Page;

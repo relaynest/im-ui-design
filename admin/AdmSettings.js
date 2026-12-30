@@ -24,7 +24,7 @@ class Component extends Page {
           K.set('短信服务', '没开通时，登录和找回密码也只显示账号方式', K.switch(v.sms, () => set('sms')(!v.sms), '短信服务')),
           num('invite', '每人最多邀请', '', '人'), K.set('可以注册的地区', '', K.input('可以注册的地区', v.area, set('area'))))),
       h('div.adm-col', {}, box('零钱、充值和提现', K.set('零钱功能', '关闭后，App 和网页版都看不到零钱', K.select('零钱功能', v.wallet, ['开启', '关闭'], set('wallet'))), K.set('钱包币种', '所有零钱、红包、转账都用它', '人民币（¥）'), num('topup', '单笔充值最多', '', '元'), K.set('提现手续费', '', '不收'), K.set('财务工作时间', '用户在充值页能看到', K.input('财务工作时间', v.hours, set('hours'))), K.set('没实名能用零钱吗', '', K.select('没实名能用零钱吗', v.noKyc, ['不能', '只能收款'], set('noKyc')))),
-        box('红包和转账', K.cells([{ t: '单笔、每天额度和笔数', go: 'AdmLimits.html' }, { t: '风控规则', go: 'AdmRisk.html' }])),
+        box('红包和转账', K.cells([{ t: '单笔、每天额度和笔数', go: 'AdmLimits.html' }, { t: '风控规则', go: 'AdmRisk.html', pro: 1 }])),
         box('后台安全', num('idle', '多久没操作自动退出后台', '', '分钟')),
         this.kyc(box)))] });
   }

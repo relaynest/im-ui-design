@@ -1,12 +1,18 @@
-// 备注和标签：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const ACTS = {};
+// 备注和分组：?c= 指定好友。分组和「好友分组」、网页版共用一份
 class Component extends Page {
-  constructor(p) { super(p); this.state = { a: ['同事', '徒步'] }; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    return { brand, tags: ['家人', '同事', '徒步', '同学', '邻居'].map(t => { const on = S.a.includes(t); return { t, on, bg: on ? brand : 'var(--surface-card)', c: on ? 'var(--ink-on-brand)' : 'var(--ink)', go: () => this.setState({ a: on ? S.a.filter(x => x !== t) : S.a.concat(t) }) }; }) };
+  constructor(p) { super(p); this.k = Chats.who(p.c) ? p.c : 'lin'; const c = Chats.get(this.k); this.state = { n: c.n, tel: c.tel || '', d: c.desc || '', tags: Tags.of(this.k), e: '' }; }
+  back() { return this.props.from === 'card' ? 'FriendCard.html?c=' + this.k : 'ChatInfo.html?c=' + this.k; }
+  save() {
+    const S = this.state, n = S.n.trim(), has = Tags.of(this.k);
+    if (n.length > 20) return this.setState({ e: '备注名最多 20 个字' });
+    Chats.set(this.k, { n: n || Chats.who(this.k).n, tel: S.tel.trim(), desc: S.d.trim() });
+    Tags.all().forEach(t => has.includes(t) !== S.tags.includes(t) && Tags.toggle(this.k, t)); location.href = this.back();
+  }
+  view() {
+    const S = this.state;
+    return K.app({ title: '备注和分组', back: this.back(), right: K.navLink('保存', () => this.save()), body: [
+      K.form(K.field({ label: '备注名', value: S.n, ph: '不填就显示对方的昵称', err: S.e, on: n => this.setState({ n, e: '' }) }), K.field({ label: '电话', value: S.tel, ph: '选填', type: 'tel', on: tel => this.setState({ tel }) }), K.field({ label: '描述', value: S.d, ph: '比如怎么认识的', on: d => this.setState({ d }) })),
+      K.cells(Tags.all().map(t => ({ t, sel: S.tags.includes(t), go: () => this.setState({ tags: S.tags.includes(t) ? S.tags.filter(x => x !== t) : S.tags.concat(t) }) })), '分组', '备注和分组只有你自己能看到。'), K.btn('管理分组', 'Tags.html', 'text')] });
   }
 }
-
 Page.mount(Component);

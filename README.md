@@ -24,7 +24,7 @@ App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。小
 | `app/` | App 页面，另有 `Spec`（颜色与组件）和 `Logo` 两张规范图 |
 | `web/` | 网页版页面 |
 | `admin/` | 管理后台页面 |
-| `components/` | 公共组件样式和预览，可切换浅色、长辈模式、深色参考 |
+| `components/` | 公共组件样式和预览，可切换深浅、主色、大字版 |
 | `tokens/` | 设计变量：`tokens.json`、`tokens.css` |
 | `assets/avatars/` | 头像 11 个，SVG |
 | `assets/icons/` | 图标 85 个，SVG；`icons.json` 写明每个图标用在哪些页面 |
@@ -39,7 +39,7 @@ App 页面按 390 × 844 设计，网页版和后台按 1440 × 900 设计。小
 ## 文档
 
 - [完成清单](docs/checklist.md)：每项怎么操作、应该看到什么、还有什么没覆盖
-- [设计规范](docs/design-spec.md)：颜色、字号、行高、间距、圆角、边框、图标尺寸、三种模式
+- [设计规范](docs/design-spec.md)：颜色、字号、行高、间距、圆角、边框、图标尺寸、深色、主色、大字版、屏幕尺寸
 - [公共组件](docs/components.md)：气泡、语音条、红包、转账、消息列表、导航栏、输入框、弹窗等
 - [页面跳转和交互](docs/navigation.md)：主要流程、通用交互、每一页能去哪里（机器可读版 `docs/navigation.json`）
 
@@ -72,18 +72,27 @@ class Component extends Page {
 }
 ```
 
-共用逻辑：`chats.js` 会话数据、`chat.js` 消息和群、`pay.js` `pay-app.js` 付款、`auth.js` 登录注册、`payout.js` 提现、`call.js` 通话、`elder.js` 大字版。
+共用逻辑：`chats.js` 会话数据、`chat.js` 消息和群、`pay.js` `pay-app.js` 付款、`auth.js` 登录注册、`payout.js` 提现、`call.js` 通话、`elder.js` 大字版、`apps.js` 工作台应用。
 
-网址参数：`?c=mom` 指定聊天对象，`?start=` 直接停在某一步，`?clean=1` 隐藏演示按钮。
+网址参数（可以一起用，例如 `app/Chat.html?theme=dark&fs=1.3`）：
+
+| 参数 | 作用 |
+|---|---|
+| `?clean=1` | 隐藏演示按钮 |
+| `?theme=dark` | 深色 |
+| `?brand=teal`、`?brand=violet`、`?brand=%23A0522D` | 换主色 |
+| `?fs=1.3` | App 字号：0.9、1、1.15、1.3 |
+| `?proposal=1` | 显示设计提案的入口 |
+| `?c=mom`、`?start=` | 指定聊天对象、直接停在某一步 |
 
 ## 落地时注意
 
 - **外观以这里为准，业务规则以现有项目为准。** 页面里的限额、次数、到账时间等都是示例，来自后台设置，不要写死。
-- 总览里标了「按品牌启用」「仅设计提案」「暂缓」。没标的是现有能力。**提案没有核定，不要直接开工。**
+- 总览里标了「按品牌启用」「仅设计提案」「暂缓」。没标的是现有能力。**提案没有核定，不要直接开工。** 提案的入口默认不显示，在总览页点「显示提案入口」打开。
 - **付款码**（`PayCode`）暂缓，页面原样保留，没有入口。
 - **注册有两个版本**：不用短信（`Register`、`WebRegister`）和短信验证码（`RegisterSms`、`WebRegisterSms`）。
-- **长辈模式**只画了消息列表和聊天两页。
-- **深色模式**没有画过页面。`tokens.css` 里的深色值是现有项目的配色，只作参考。
+- **大字版**有 6 页，属于设计提案。朗读和语音只是演示，没有接入。
+- **深色模式**所有页面都能切换。深色值大部分取自现有项目，来源写在 `tokens.json`。
 - 颜色全部引用 `tokens/tokens.css` 里的变量。
 - 二维码、条形码是占位图，不要用在正式产品里。
 
@@ -92,6 +101,9 @@ class Component extends Page {
 ```bash
 node tools/check.js        # 检查链接和素材是否都在，有没有引用外部网址
 node tools/test.js         # 流程测试，断网打开页面点一遍（要先装 Playwright）
+node tools/tokens.js       # 检查 tokens.json 和 tokens.css 是否一致
+node tools/contrast.js theme=dark     # 逐页检查文字对比度，可换成 brand=teal 等参数（要 Playwright）
+node tools/open.js 360x720 app fs=1.3 # 断网逐页打开，查报错、裂图、溢出（要 Playwright）
 node tools/build.js        # 加了页面后：先改 tools/pages.txt，再重新生成总览和跳转文档
 ```
 

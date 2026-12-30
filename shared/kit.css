@@ -398,7 +398,7 @@ button.m-rd::after { content: ""; position: absolute; inset: -14px -8px }
 .m-rec-t { margin: 0 24px 40px; padding: 20px; border-radius: 20px; background: var(--brand-tint); display: flex; flex-direction: column; gap: 12px; font-size: var(--txt-17) }
 .m-rec-t div { display: flex; align-items: center; justify-content: space-between; font-weight: 500 }
 .m-rec-t p { margin: 0; line-height: 1.5 }
-.m-rec-b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 24px 20px }
+.m-rec-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 0 24px 20px }
 .m-rec-b button { min-height: 56px; border: 0; border-radius: 28px; background: var(--surface-bar); color: var(--brand-text); font: inherit; font-size: var(--txt-16); font-weight: 500 }
 .m-rec-s { height: 112px; box-sizing: border-box; border-radius: 32px 32px 0 0; background: var(--brand); color: var(--ink-on-brand); display: flex; align-items: center; justify-content: center; padding-bottom: 16px; font-size: var(--txt-18); font-weight: 500 }
 .m-pk { position: absolute; inset: 0; z-index: 18; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: rgba(36,35,31,.72) }
@@ -574,7 +574,7 @@ button.w-row { cursor: pointer }
 .e-nav > a:first-child, .e-nav > button { display: flex; align-items: center; min-width: 92px; height: 60px; padding: 0; border: 0; background: none; color: var(--ink) !important; font: inherit; font-size: var(--txt-21); text-decoration: none; white-space: nowrap }
 .e-nav h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--txt-26); line-height: 1.25; font-weight: 600; text-align: center }
 .e-nav > span { width: 40px }
-.e-call { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 92px; height: 52px; border-radius: 26px; background: var(--brand); color: var(--ink-on-brand) !important; font-size: var(--txt-20); font-weight: 500; text-decoration: none; white-space: nowrap }
+.e-call { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 92px; box-sizing: border-box; padding: 0 12px; height: 52px; border-radius: 26px; background: var(--brand); color: var(--ink-on-brand) !important; font-size: var(--txt-20); font-weight: 500; text-decoration: none; white-space: nowrap }
 .e-msgs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; background: var(--surface-page) }
 .e-time { text-align: center; font-size: var(--txt-18); color: var(--ink-label); flex-shrink: 0 }
 .e-m { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex-shrink: 0 }
@@ -848,6 +848,15 @@ button.w-row { cursor: pointer }
 .nl .dot { width: 18px; display: grid; place-items: center }
 .nl .dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--switch-off) }
 
+/* 设计提案的入口，默认不显示 */
+:root:not([data-pro]) [data-p] { display: none !important }
+
+.rn-t { padding: 2px 4px; display: flex; flex-direction: column; gap: 4px; font-size: var(--txt-15); color: var(--ink-label) }
+.rn-t h2 { margin: 0; font-size: var(--txt-20); font-weight: 600; color: var(--ink) }
+.rn { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px }
+.rn-p { min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 1px dashed var(--border-input); border-radius: 12px; background: var(--surface-bar); color: var(--ink-label); font: inherit; font-size: var(--txt-14); cursor: pointer }
+.rn-p.on { border-style: solid; color: var(--success-tint-ink); background: var(--success-tint) }
+
 /* ---------- 搜索、字号、签到、工作台 ---------- */
 .sr-top { display: flex; align-items: center; gap: 8px; padding: 50px 16px 8px; background: var(--surface-bar); flex-shrink: 0 }
 .sr-top .k-search { flex: 1 }
@@ -916,3 +925,19 @@ button.w-row { cursor: pointer }
 .al main { width: 100%; max-width: 400px; box-sizing: border-box; border-radius: 22px; background: var(--surface-bar); padding: 38px 34px; display: flex; flex-direction: column; gap: 16px }
 .al h1 { margin: 0; font-size: 25px; font-weight: 600 }
 .al .k-note { padding: 0 }
+
+/* 二维码和条形码：深色模式下也保持白底深色，否则扫不出来 */
+:root { --qr-ink: #1B3A68 }
+.qr { background: #FFFFFF; border-radius: 10px }
+[data-theme="dark"] .qr { outline: 12px solid #FFFFFF; outline-offset: -1px }
+/* 大字版：矮屏幕把头像和按键收小，保证收款人和金额一直看得到 */
+@media (max-height: 760px) {
+  .e-ask.money { padding: 10px 16px; gap: 6px }
+  .e-ask.money .e-who { padding: 8px 16px }
+  .e-ask.money .e-who img { width: 52px; height: 52px; border-radius: 12px }
+  .e-ask.money b { font-size: var(--txt-32) }
+  .e-ask.money .e-who strong { font-size: var(--txt-26) }
+  .e-ask.money small { font-size: var(--txt-18) }
+  .e-keys button { min-height: 48px }
+  .e-ask.money ~ .e-foot { padding: 10px 16px 16px }
+}

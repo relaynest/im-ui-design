@@ -385,17 +385,19 @@
    "Report",
    "VoiceCall",
    "Call",
-   "Moments",
-   "Tags"
+   "Remark",
+   "Moments"
   ]
  },
  "Remark": {
-  "title": "备注",
+  "title": "备注和分组",
   "file": "app/Remark.html",
   "group": "联系人",
   "status": "现有能力",
   "links": [
-   "FriendCard"
+   "FriendCard",
+   "ChatInfo",
+   "Tags"
   ]
  },
  "Tags": {
@@ -458,7 +460,7 @@
   "group": "联系人",
   "status": "按品牌启用",
   "links": [
-   "Services",
+   "Main",
    "ReceiveTransfer",
    "BillDetail"
   ]
@@ -900,8 +902,8 @@
   "status": "按品牌启用",
   "links": [
    "PaySettings",
-   "FaceCheck",
-   "SetPin"
+   "SetPin",
+   "Help"
   ]
  },
  "RealName": {
@@ -911,7 +913,8 @@
   "status": "按品牌启用",
   "links": [
    "PaySettings",
-   "FaceCheck"
+   "Wallet",
+   "Help"
   ]
  },
  "FreezeWallet": {

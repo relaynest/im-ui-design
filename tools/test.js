@@ -1,5 +1,5 @@
 // 流程测试：断网、从本地文件直接打开页面，用真实点击和输入走一遍。
-// 需要 Playwright（npm i -D playwright）。用法：node tools/test.js [只跑名字里带这个词的]
+// 需要 Playwright（npm i -D playwright）。用法：node tools/test.js [只跑名字里带这个词的]；分组并行：PART=1/3 node tools/test.js
 const { chromium } = require('playwright'), path = require('path');
 const root = path.resolve(__dirname, '..'), url = p => 'file://' + root + '/' + p, only = process.argv[2] || '';
 const cases = [], test = (name, size, fn) => cases.push({ name, size, fn });
@@ -24,7 +24,7 @@ const kit = (p, ctx) => ({
   file: () => p.url().split('/').pop()
 });
 if (require.main === module) (async () => {
-  const b = await chromium.launch(), L = cases.filter(c => c.name.includes(only)), res = []; let i = 0;
+  const b = await chromium.launch(), [pi, pn] = (process.env.PART || '1/1').split('/').map(Number), L = cases.filter(c => c.name.includes(only)).filter((c, i) => i % pn === pi - 1), res = []; let i = 0;
   const run = async () => {
     while (i < L.length) {
       const c = L[i++], x = await b.newContext({ viewport: { width: c.size[0], height: c.size[1] }, offline: true }), p = await x.newPage(), err = [], net = [];

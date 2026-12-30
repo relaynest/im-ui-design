@@ -19,7 +19,7 @@ class Component extends Page {
     const q = L.map(r => ({ ...r, sel: r.k === cur.k ? 'var(--brand-tint)' : 'transparent', fc: r.risk ? 'var(--danger-strong)' : 'var(--ink-muted)', go: () => this.setState({ k: r.k, msg: '' }) }));
     const F = {}; ["no", "amt"].forEach(k => { F[k] = S[k] || ''; F['on_' + k] = e => this.setState({ [k]: e.target.value, e: '' }); });
     const num = x => parseFloat(String(x).replace(/,/g, '')) || 0, fm = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    cur.tc = cur.risk ? '#B02F20' : '#1F5A3C';
+    cur.tc = cur.risk ? 'var(--danger-strong)' : 'var(--success-tint-ink)';
     const clr = { no: '', amt: '', ck: false, e: '' }, fin = () => { done(); this.setState(clr); }, real = num(S.amt), want = num(cur.a), dif = real > 0 && real !== want;
     const pass = () => {
       const e = !F.no.trim() ? '请填写银行流水号' : S.used.includes(F.no.trim()) ? '这个流水号已经用过了，请再核对' : !(real > 0) ? '请填写银行实际到账金额' : !S.ck ? '请先确认已在银行流水里看到这笔钱' : '';

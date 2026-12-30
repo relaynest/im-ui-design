@@ -32,8 +32,8 @@
     recEnd(x) { if (!this.state.rec) return; this.setState({ rec: false }); if (x === 'text') { this.setState({ voice: false }); this.upd({ draft: this.c.g ? '元旦我五点前到家，带个蛋糕' : this.key === 'mom' ? '妈，我六点半到家，路上顺便买点水果' : '[语音转出来的文字]' }); } else if (x !== 'no') Chats.send(this, this.key, { sec: 6 }); }
     recorder() {
       const end = x => e => { e.stopPropagation(); this.recEnd(x); };
-      return h('div.m-rec', { onpointerup: end() }, h('div.m-rec-t', {}, h('div', {}, h('span', { style: 'color:var(--brand-text)', html: '<svg width="150" height="30" viewBox="0 0 150 30" stroke="currentColor" stroke-width="3" stroke-linecap="round">' + [6, 12, 20, 10, 24, 16, 8, 22, 14, 26, 10, 18, 8, 14, 6].map((x, i) => `<path d="M${5 + i * 10} ${15 - x / 2}v${x}"/>`).join('') + '</svg>' }), h('span', {}, '6″')), h('p', {}, this.c.g ? '元旦我五点前到家，带个蛋糕' : this.key === 'mom' ? '妈，我六点半到家，路上顺便买点水果' : '[边说边显示文字]')),
-        h('div.m-rec-b', {}, h('button.red', { type: 'button', onpointerup: end('no') }, '滑到这里取消'), h('button', { type: 'button', onpointerup: end('text') }, '滑到这里转文字')), h('div.m-rec-s', {}, '松开 发送'));
+      return h('div.m-rec', { onpointerup: end() }, h('div.m-rec-t', {}, h('div', {}, h('span', { style: 'color:var(--brand-text)', html: '<svg width="150" height="30" viewBox="0 0 150 30" stroke="currentColor" stroke-width="3" stroke-linecap="round">' + [6, 12, 20, 10, 24, 16, 8, 22, 14, 26, 10, 18, 8, 14, 6].map((x, i) => `<path d="M${5 + i * 10} ${15 - x / 2}v${x}"/>`).join('') + '</svg>' }), h('span', {}, '6″')), h('p', { 'data-p': '' }, this.c.g ? '元旦我五点前到家，带个蛋糕' : this.key === 'mom' ? '妈，我六点半到家，路上顺便买点水果' : '[边说边显示文字]')),
+        h('div.m-rec-b', {}, h('button.red', { type: 'button', onpointerup: end('no') }, '滑到这里取消'), h('button', { type: 'button', 'data-p': '', onpointerup: end('text') }, '滑到这里转文字')), h('div.m-rec-s', {}, '松开 发送'));
     }
     packetBox() {
       const c = this.c, m = c.l.find(x => x.id === this.state.pk); if (!m) return null;

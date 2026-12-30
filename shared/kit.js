@@ -35,7 +35,7 @@
       'sw' in c ? K.switch(c.sw, c.go, c.label || String(c.t)) : null,
       c.go && !('sw' in c) && !('sel' in c) && !c.red && !c.noArrow ? K.icon('chevron-right', 18, 'k-arrow') : null
     ];
-    const a = { key: c.key, class: [c.s ? 'two' : '', c.off ? 'off' : ''].join(' ').trim() || null };
+    const a = { key: c.key, 'data-p': c.pro ? '' : null, class: [c.s ? 'two' : '', c.off ? 'off' : ''].join(' ').trim() || null };
     if ('sw' in c || !c.go) return h('div.k-cell', a, inner);
     return typeof c.go === 'string' ? h('a.k-cell', { ...a, href: c.go }, inner)
       : h('button.k-cell', { ...a, type: 'button', onclick: c.off ? null : c.go, 'aria-disabled': c.off ? 'true' : null, 'aria-pressed': 'sel' in c ? !!c.sel : null, oncontextmenu: c.menu ? e => { e.preventDefault(); c.menu(e); } : null }, inner);
@@ -115,9 +115,9 @@
   const MENU = [
     ['', [['AdmHome', '数据概览']]],
     ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
-    ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6], ['AdmWords', '敏感词']]],
-    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 8], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则'], ['AdmLimits', '红包和转账额度']]],
-    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
+    ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6, 1], ['AdmWords', '敏感词']]],
+    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 8], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则', 0, 1], ['AdmLimits', '红包和转账额度']]],
+    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号', 0, 1], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
     ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
   ];
   const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
@@ -125,7 +125,7 @@
   const LOGS = 'AdmLogs.html';
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
-  const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image'], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
+  const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image', 1], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
   const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebBroadcast: 'WebContacts' };
   let menuOpen = false;
   /* 后台整页状态：登录过期、没有权限。任何一页都能在演示面板里切换 */
@@ -134,11 +134,11 @@
     const file = location.pathname.split('/').pop().replace('.html', ''), cur = SUB[file] || file;
     const n = window.Chats ? Chats.unread() : 0;
     if (Page.inApp) return TABS.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, K.icon(k === cur ? i + '-active' : i, 24), t, k === 'Main' && n > 0 && h('span', {}, n > 99 ? '99+' : n)));
-    if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i]) => h('a', { href: k + '.html', 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
+    if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i, pro]) => h('a', { href: k + '.html', 'data-p': pro && k !== cur ? '' : null, 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.map(([k, t, n]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
   K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, h('a.adm-me', { href: LOGS }, K.img(o.img || 'koi', 32), o.role || '系统管理员')), h('div.adm-body', {}, o.body)];
@@ -157,13 +157,14 @@
         /\/admin\/(?!AdmLogin)/.test(location.pathname) && pick('登录状态', [['', '正常'], ['out', '登录过期'], ['no', '不能看这一页']], Page.mem.get('gate', ''), v => { Page.mem.set('gate', v); p.forceUpdate(); }),
         pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
+        pick('设计提案', [[false, '隐藏'], [true, '显示']], !!Feat.get('proposal'), v => { Feat.set('proposal', v); Page.look(); p.forceUpdate(); }),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
   };
 
   /* ---------- 功能开关 ----------
    * 后台「功能开关和品牌」里改，App 和网页版读同一份 */
-  const FEAT = { videoResume: false, videoMax: 500, voiceSave: false, checkin: true, workbench: true, broadcast: true };
-  window.Feat = { get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }) };
+  const FEAT = { proposal: false, videoResume: false, videoMax: 500, voiceSave: false, checkin: true, workbench: true, broadcast: true };
+  window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }) };
 
   /* 把搜索词标出来 */
   K.mark = (s, q) => { const i = q ? s.indexOf(q) : -1; return i < 0 ? s : h('span', {}, s.slice(0, i), h('mark', {}, q), s.slice(i + q.length)); };
