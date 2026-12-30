@@ -48,8 +48,11 @@
 | `role="dialog"` | 弹窗 | 焦点、Tab 转圈、背后不可操作、Esc 和还原焦点由 `page.js` 统一处理；正在提交时给 `K.sheet` 传 `lock`，Esc 就不关 |
 | `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`）；不能付时返回原因 |
 | `PayPin.now()`、`PayPin.wrong()`、`PayPin.put('ok')` | 支付密码 | 还能试几次、锁没锁、还要等几分钟，只有这一份（`acct.js`）；每次重新读取，旧页面提交时也会停下 |
-| `Auth` 的 `smsCode()`、`badCode()` | 短信验证码 | 注册、登录、找回、换手机号共用（`auth.js`）；换了手机号旧验证码作废 |
-| `Friend.stop(k, u)`、`Friend.agree(id)`、`Friend.addAll(k)` | 加好友规则 | 能不能通过群加好友、同意旧申请前再查一遍、批量直接添加（`friend.js`） |
+| `Auth` 的 `sendCode()`、`smsCode()`、`badCode()`；`Sms` | 短信验证码 | 注册、登录、找回、换手机号共用（`auth.js`）；换了手机号旧验证码作废。App 短信登录分两页，号码用 `Sms` 在当前标签页里传，不写进网址 |
+| `Friend.check(k, from, to)`、`Friend.fields(k, u)` | 加好友规则 | 能不能通过群加好友，申请人和接收人都查（`friend.js`）；资料里显示什么是另一件事，只看返回的字段 |
+| `Friend.agree(id)`、`Friend.addAll(k, 名单)` | 同意申请、批量直接添加 | 提交时再查一遍；批量有单次超限、小时限频、当日额度不足、处理中 |
+| `Adm.name`、`Adm.sup` | 后台演示身份 | 只存一处（`kit.js`），页头、菜单、权限、操作记录都从这里取；提交时重新读 |
+| `Page.sample.of(Page.store)`、`Page.sample.run(id, fn)` | 示例品牌 | 甲、乙各存各的；过一会儿才有结果的操作，用 `run` 回到发起时的品牌（`page.js`） |
 | `Feat.get('transfer')`、`data-f="transfer"` | 功能开关 | 后台关掉后，带 `data-f` 的入口自动隐藏，直接打开页面显示「暂未开放」 |
 | `K.btn(文字, 点击或网址, 样式)` | 按钮 | `primary` `tint` `plain` `danger` `text`，一屏一个主按钮 |
 | `K.tag(文字, 类型)` `K.tip(文字, 类型)` | 标签、提醒条 | `ok` 绿、`wait` 黄、`bad` 红、`info` 蓝 |

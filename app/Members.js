@@ -2,6 +2,6 @@
 class Component extends ChatPage {
   constructor(p) { super(p); this.state.cur = p.c || 'family'; }
   arrive() {}
-  view() { const c = this.c, k = c.k, q = (this.state.mq || '').trim(); return K.app({ title: '群成员（' + c.g + '）', back: 'GroupInfo.html?c=' + k, right: K.navLink('邀请', () => this.open('invite', { k })), body: this.memberList(k, Chats.members(k).filter(m => m.n.includes(q)), q) }); }
+  view() { const c = this.c, k = c.k, q = (this.state.mq || '').trim(); return K.app({ title: '群成员（' + c.g + '）', back: 'GroupInfo.html?c=' + k, right: K.navLink('邀请', () => this.open('invite', { k })), body: this.memberList(k, Chats.visible(k).filter(m => m.n.includes(q)), q) }); }
 }
 Page.mount(Component);

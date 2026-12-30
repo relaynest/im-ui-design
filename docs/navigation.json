@@ -30,8 +30,10 @@
   "group": "登录和注册",
   "status": "现有能力",
   "links": [
-   "Login",
-   "Main"
+   "LoginPwd",
+   "SetProfile",
+   "Main",
+   "Login"
   ]
  },
  "LoginPwd": {
@@ -136,6 +138,7 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -145,8 +148,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
-   "Search",
-   "Main"
+   "Search"
   ]
  },
  "ChatVoice": {
@@ -155,6 +157,7 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -164,8 +167,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
-   "Search",
-   "Main"
+   "Search"
   ]
  },
  "ChatMore": {
@@ -174,6 +176,7 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -183,8 +186,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
-   "Search",
-   "Main"
+   "Search"
   ]
  },
  "ChatPacket": {
@@ -193,6 +195,7 @@
   "group": "聊天",
   "status": "按品牌启用",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -202,8 +205,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
-   "Search",
-   "Main"
+   "Search"
   ]
  },
  "Group": {
@@ -212,6 +214,7 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -221,8 +224,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
-   "Search",
-   "Main"
+   "Search"
   ]
  },
  "Search": {
@@ -241,6 +243,7 @@
   "group": "聊天",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -362,6 +365,7 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -390,8 +394,8 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
-   "Search",
    "Contacts",
+   "Search",
    "Forward",
    "Report",
    "VoiceCall",
@@ -417,6 +421,7 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -492,14 +497,14 @@
   "group": "群",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
    "ReceiveTransfer",
    "FileView",
    "Group",
-   "GroupInfo",
-   "Main"
+   "GroupInfo"
   ]
  },
  "GroupInfo": {
@@ -508,13 +513,13 @@
   "group": "群",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
    "ReceiveTransfer",
    "FileView",
-   "GroupQR",
-   "Main"
+   "GroupQR"
   ]
  },
  "Members": {
@@ -523,6 +528,7 @@
   "group": "群",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -537,6 +543,7 @@
   "group": "群",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -559,14 +566,14 @@
   "group": "群",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
    "ReceiveTransfer",
    "FileView",
    "GroupInfo",
-   "Members",
-   "Main"
+   "Members"
   ]
  },
  "Discover": {
@@ -1004,6 +1011,7 @@
   "group": "我与设置",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -1049,6 +1057,7 @@
   "group": "我与设置",
   "status": "现有能力",
   "links": [
+   "Main",
    "Viewer",
    "FriendCard",
    "BillDetail",
@@ -1420,7 +1429,6 @@
   "group": "概览",
   "status": "现有能力",
   "links": [
-   "AdmLogs",
    "AdmTopup",
    "AdmWithdraw",
    "AdmReports",
@@ -1433,9 +1441,7 @@
   "file": "admin/AdmUsers.html",
   "group": "用户",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmUser": {
   "title": "用户详情",
@@ -1443,7 +1449,6 @@
   "group": "用户",
   "status": "现有能力",
   "links": [
-   "AdmLogs",
    "AdmUsers",
    "AdmAdjust",
    "AdmTrades",
@@ -1471,25 +1476,23 @@
   "file": "admin/AdmFriend.html",
   "group": "用户",
   "status": "按品牌启用",
-  "links": []
+  "links": [
+   "AdmUsers"
+  ]
  },
  "AdmKyc": {
   "title": "实名审核",
   "file": "admin/AdmKyc.html",
   "group": "用户",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmGroups": {
   "title": "群组管理",
   "file": "admin/AdmGroups.html",
   "group": "用户",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmGroup": {
   "title": "群详情",
@@ -1497,7 +1500,6 @@
   "group": "用户",
   "status": "现有能力",
   "links": [
-   "AdmLogs",
    "AdmGroups",
    "AdmAudit"
   ]
@@ -1508,7 +1510,6 @@
   "group": "用户",
   "status": "现有能力",
   "links": [
-   "AdmLogs",
    "AdmSettings"
   ]
  },
@@ -1517,9 +1518,7 @@
   "file": "admin/AdmFeedback.html",
   "group": "用户",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmReports": {
   "title": "举报处理",
@@ -1527,7 +1526,6 @@
   "group": "内容",
   "status": "现有能力",
   "links": [
-   "AdmLogs",
    "AdmAudit"
   ]
  },
@@ -1536,18 +1534,14 @@
   "file": "admin/AdmMoments.html",
   "group": "内容",
   "status": "仅设计提案",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmWords": {
   "title": "敏感词",
   "file": "admin/AdmWords.html",
   "group": "内容",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmTopup": {
   "title": "充值确认",
@@ -1555,7 +1549,6 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmLogs",
    "AdmAccounts",
    "AdmUser"
   ]
@@ -1585,9 +1578,7 @@
   "file": "admin/AdmAdjust.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmFunds": {
   "title": "资金对账",
@@ -1595,7 +1586,6 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmLogs",
    "AdmAccounts",
    "AdmTrade"
   ]
@@ -1605,18 +1595,14 @@
   "file": "admin/AdmAccounts.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmTrades": {
   "title": "交易流水",
   "file": "admin/AdmTrades.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmTrade": {
   "title": "交易详情",
@@ -1624,7 +1610,6 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmLogs",
    "AdmTrades",
    "AdmUser"
   ]
@@ -1634,9 +1619,7 @@
   "file": "admin/AdmPackets.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmPacket": {
   "title": "红包领取明细",
@@ -1644,7 +1627,6 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmLogs",
    "AdmPackets"
   ]
  },
@@ -1653,9 +1635,7 @@
   "file": "admin/AdmFreeze.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmLimits": {
   "title": "红包和转账额度",
@@ -1671,18 +1651,14 @@
   "file": "admin/AdmRisk.html",
   "group": "资金",
   "status": "仅设计提案",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmNotice": {
   "title": "系统通知",
   "file": "admin/AdmNotice.html",
   "group": "运营",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmCheckin": {
   "title": "签到规则和记录",
@@ -1705,18 +1681,14 @@
   "file": "admin/AdmServices.html",
   "group": "运营",
   "status": "仅设计提案",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmVersion": {
   "title": "版本更新",
   "file": "admin/AdmVersion.html",
   "group": "运营",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmFeatures": {
   "title": "功能开关和品牌",
@@ -1732,9 +1704,7 @@
   "file": "admin/AdmRoles.html",
   "group": "系统",
   "status": "现有能力",
-  "links": [
-   "AdmLogs"
-  ]
+  "links": []
  },
  "AdmAdmins": {
   "title": "管理员和登录安全",

@@ -16,14 +16,15 @@
     put: o => Page.store.set('pay', { ...Page.store.get('pay', {}), ...o }),
     pending: () => { Page.store.load(); return Page.store.get('pending', null); },
     /* 存单：只留这几项 */
-    save(tx) { const c = Chats.get(tx.k), o = { n: c.n, i: c.i, grp: c.g ? 1 : 0, ts: Date.now() }; ['id', 'k', 'kind', 'fen', 'memo', 'luck', 'count', 'only', 'at'].forEach(k => { if (tx[k] != null && tx[k] !== '') o[k] = tx[k]; }); Page.store.set('pending', o); return o; },
+    save(tx) { const c = Chats.get(tx.k), o = { n: c.n, i: c.i, grp: c.g ? 1 : 0, ts: Date.now(), sb: Page.sample.id() }; ['id', 'k', 'kind', 'fen', 'memo', 'luck', 'count', 'only', 'at'].forEach(k => { if (tx[k] != null && tx[k] !== '') o[k] = tx[k]; }); Page.store.set('pending', o); return o; },
     orders: () => { Page.store.load(); return Page.store.get('orders', []); },
     order: id => Pay.orders().find(o => o.id === id),
     /* 查清了：按单号记一次，付成了就扣零钱、进账单，并在聊天里补上这条消息 */
     finish(tx, st) {
       const w = Pay.pending(); if (w && w.id === tx.id) Page.store.set('pending', undefined);
       if (!Pay.order(tx.id)) { Page.store.set('orders', Pay.orders().concat({ ...tx, st })); if (st === 'ok') Acct.move(-tx.fen); }
-      if (st === 'ok' && !Chats.get(tx.k).l.some(m => m.tx === tx.id)) Chats.add(tx.k, tx.kind === 'rp' ? { tx: tx.id, packet: tx.memo || '恭喜发财', fen: tx.fen, mine: 1, luck: tx.luck, count: tx.count, only: tx.only } : { tx: tx.id, card: { kind: 'tr', fen: tx.fen, s: '等对方收款', st: 'wait', memo: tx.memo } });
+      // 聊天按示例品牌分开，消息补到付款时的那个品牌里
+      if (st === 'ok') Page.sample.run(tx.sb, () => { if (!Chats.get(tx.k).l.some(m => m.tx === tx.id)) Chats.add(tx.k, tx.kind === 'rp' ? { tx: tx.id, packet: tx.memo || '恭喜发财', fen: tx.fen, mine: 1, luck: tx.luck, count: tx.count, only: tx.only } : { tx: tx.id, card: { kind: 'tr', fen: tx.fen, s: '等对方收款', st: 'wait', memo: tx.memo } }); });
     },
     /* 红包种类，核对、结果、聊天里都用这一句 */
     rpText: x => (x.only ? '专属，只有' + x.only + '能领' : (x.luck ? '拼手气' : '普通') + '，' + (x.count || 1) + ' 个'),

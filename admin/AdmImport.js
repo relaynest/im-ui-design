@@ -12,11 +12,11 @@ class Component extends Page {
   one() {
     const f = this.state.f, e = { acc: K.badAccount((f.acc || '').trim()) || (DUP.includes((f.acc || '').trim()) ? '账号已经有人用了' : ''), nick: (f.nick || '').trim() ? '' : '请填写昵称', pw: K.badPassword(f.pw || '') };
     if (Object.values(e).some(Boolean)) return this.setState({ e });
-    this.ask('one', { title: '新增「' + f.nick.trim() + '」？', text: '账号 ' + f.acc.trim() + (f.must !== false ? '。第一次登录要改密码。' : '。'), ok: '新增', toast: '已新增', fn: () => this.setState(s => ({ f: {}, e: {}, log: [['刚刚', '新增 ' + f.acc.trim(), '小何（客服）', '成功'], ...s.log] })) });
+    this.ask('one', { title: '新增「' + f.nick.trim() + '」？', text: '账号 ' + f.acc.trim() + (f.must !== false ? '。第一次登录要改密码。' : '。'), ok: '新增', toast: '已新增', fn: () => this.setState(s => ({ f: {}, e: {}, log: [['刚刚', '新增 ' + f.acc.trim(), Adm.name, '成功'], ...s.log] })) });
   }
   load(k) { this.setState({ st: 'busy' }); setTimeout(() => this.setState({ st: 'check', L: FILES[k], fn: k === 'ok' ? '新员工.xlsx' : '新员工（有错）.xlsx' }), 500); }
   submit() {
-    const S = this.state, n = S.L.length, log = (t, r) => [['刚刚', t, '小何（客服）', r], ...S.log];
+    const S = this.state, n = S.L.length, log = (t, r) => [['刚刚', t, Adm.name, r], ...S.log];
     this.setState({ st: 'busy' }); setTimeout(() => this.setState(S.out === 'race' ? { st: 'fail', why: '提交时，第 3 行的账号刚被别人注册。', log: log('导入 ' + n + ' 人', '整批没有创建') } : S.out === 'net' ? { st: 'wait' } : { st: 'done', log: log('导入 ' + n + ' 人', '成功') }), 600);
   }
   view() {
@@ -27,7 +27,7 @@ class Component extends Page {
       : S.st === 'fail' ? h('section.k-card', {}, K.state({ kind: 'bad', icon: 'close', t: '整批都没有创建', s: S.why + '改好后重新上传整个文件，不会重复创建。', btns: K.btn('重新上传', again) }))
       : S.st === 'wait' ? h('section.k-card', {}, K.state({ kind: 'wait', icon: 'clock', t: '还没收到结果', s: '先查这一批有没有创建，不要直接重新上传。', btns: K.btn('查询这一批', () => this.setState({ st: 'done' })) }))
       : [K.tip(nb ? '有 ' + nb + ' 行不对，整批都不会创建。改好文件后重新上传。' : S.L.length + ' 行都没问题，可以创建。', nb ? 'bad' : 'ok'), K.table([{ t: '行', w: '8%' }, '账号', '昵称', '部门', { t: '检查结果', w: '36%' }], S.L.map((r, i) => ({ bad: !!bad[i], c: [i + 2, r[0], r[1], r[3], bad[i] ? h('span', { style: 'color:var(--danger-text)' }, bad[i]) : { t: '没问题', c: 'ok' }] })), { label: S.fn }), h('div.k-btns.end', {}, K.btn('重新上传', again, 'plain'), nb > 0 && K.btn('下载错误说明', () => this.say('正在下载'), 'plain'), K.btn('创建 ' + S.L.length + ' 人', () => this.submit(), 'primary', { disabled: nb > 0 }))];
-    return K.admin({ title: '新增和导入用户', role: '小何（客服）', img: 'dog', body: [K.toolbar(K.chips([[0, '新增一个'], [1, '批量导入']], S.t, t => this.setState({ t }))), S.t ? batch : single, h('section.k-card.adm-set', {}, h('h2', {}, '最近操作'), K.table([{ t: '时间', w: '16%' }, '操作', '谁做的', '结果'], S.log.map(l => [l[0], l[1], l[2], { t: l[3], c: l[3] === '成功' ? 'ok' : 'bad' }]), { label: '最近操作', min: 560 }))] });
+    return K.admin({ title: '新增和导入用户', body: [K.toolbar(K.chips([[0, '新增一个'], [1, '批量导入']], S.t, t => this.setState({ t }))), S.t ? batch : single, h('section.k-card.adm-set', {}, h('h2', {}, '最近操作'), K.table([{ t: '时间', w: '16%' }, '操作', '谁做的', '结果'], S.log.map(l => [l[0], l[1], l[2], { t: l[3], c: l[3] === '成功' ? 'ok' : 'bad' }]), { label: '最近操作', min: 560 }))] });
   }
 }
 Page.mount(Component);

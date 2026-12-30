@@ -8,11 +8,11 @@ class Component extends Page {
     return e => {
       e.preventDefault(); const set = o => { Chats.set(c.k, o); this.forceUpdate(); }, un = c.u || c.mark;
       this.ask('row', { title: c.n, opts: [un ? '标为已读' : '标为未读', c.top ? '取消置顶' : '置顶', c.mute ? '取消免打扰' : '免打扰', '删除聊天'], red: ['删除聊天'], fn: v => v.includes('读') ? (un ? (Chats.read(c.k), this.forceUpdate()) : set({ mark: 1 })) : v.includes('置顶') ? set({ top: c.top ? 0 : 1 }) : v.includes('免打扰') ? set({ mute: c.mute ? 0 : 1 })
-        : this.ask('del', { title: '删除和「' + c.n + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, toast: '已删除', fn: () => set({ gone: 1 }) }) });
+        : this.ask('del', { title: '删除和「' + c.n + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, toast: '已删除', fn: () => set({ hide: 1 }) }) }); // 只删聊天，不是退群
     };
   }
   row(c) {
-    const pic = c.g ? h('span.c-pic.four', {}, GROUP[c.k].map(i => h('img', { alt: '', src: Chats.av(i) }))) : c.self ? h('span.c-pic.file', {}, K.icon('file-transfer', 24)) : h('img.c-pic', { alt: '', src: c.i });
+    const pic = c.g ? h('span.c-pic.four', {}, (GROUP[c.k] ? GROUP[c.k].map(Chats.av) : Chats.members(c.k).slice(0, 4).map(m => m.i)).map(src => h('img', { alt: '', src }))) : c.self ? h('span.c-pic.file', {}, K.icon('file-transfer', 24)) : h('img.c-pic', { alt: '', src: c.i });
     return h('a.c-row', { key: c.k, 'data-c': c.k, href: Chats.url(c), class: c.top ? 'top' : null, oncontextmenu: this.hold(c) }, pic,
       h('span.c-main', {}, h('span', {}, h('b', {}, c.n), c.mute ? K.icon('mute-bell', 15) : null, h('small', {}, c.time)), h('span', {}, c.draft ? h('em', {}, '[草稿]') : c.at ? h('em', {}, '[有人@我]') : null, h('span', {}, c.draft || c.text), c.u ? K.badge(c.u > 99 ? '99+' : c.u, c.mute) : c.mark ? h('i', { role: 'img', 'aria-label': '标为未读' }) : null)));
   }

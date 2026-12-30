@@ -3,9 +3,10 @@ const icb = (n, t, go, x = {}) => h(typeof go === 'string' ? 'a.w-ic' : 'button.
 class Component extends ChatPage {
   constructor(p) {
     super(p);
-    Object.assign(this.state, { cur: p.c || 'family', info: Page.size().w >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: Page.size().w });
+    Object.assign(this.state, { cur: Chats.has(p.c) ? p.c : 'family', info: Page.size().w >= 1180, view: p.c || p.start ? 'chat' : 'list', q: '', st: '全部', wide: Page.size().w });
     addEventListener('resize', () => { const w = Page.size().w; if ((w >= 1180) !== (this.state.wide >= 1180)) this.setState({ info: w >= 1180 }); if (w !== this.state.wide) this.setState({ wide: w }); });
   }
+  moved() { if (!Chats.has(this.key)) this.setState({ cur: 'family' }); }
   get narrow() { return this.state.wide < 900; }
   componentDidMount() { super.componentDidMount(); if (this.props.start === 'pay') { Pay.open(this, { k: this.key, kind: 'rp' }); this.setState(s => (s.pay && s.pay.step === 'form' && !Acct.check('rp', 8800, 5) ? { pay: { ...s.pay, fen: 8800, luck: 1, step: 'confirm' } } : {})); } }
   seen() { if (!this.narrow || this.state.view === 'chat') super.seen(); }
@@ -25,7 +26,7 @@ class Component extends ChatPage {
     const on = c.k === this.key && !(this.narrow && this.state.view === 'list'), d = c.draft && !on, menu = e => {
       e.preventDefault(); const set = o => { Chats.set(c.k, o); this.forceUpdate(); };
       this.open('ctx', { x: e.clientX, y: e.clientY, l: [{ t: c.u || c.mark ? '标为已读' : '标为未读', go: () => c.u || c.mark ? (Chats.read(c.k), this.forceUpdate()) : set({ mark: 1 }) }, { t: c.top ? '取消置顶' : '置顶', go: () => set({ top: c.top ? 0 : 1 }) }, { t: c.mute ? '取消免打扰' : '消息免打扰', go: () => set({ mute: c.mute ? 0 : 1 }) },
-        { t: '删除聊天', red: 1, go: () => this.ask('dc', { title: '删除和「' + c.n + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, fn: () => { set({ gone: 1 }); if (c.k === this.key) this.go(Chats.list()[0].k); } }) }] });
+        { t: '删除聊天', red: 1, go: () => this.ask('dc', { title: '删除和「' + c.n + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, fn: () => { set({ hide: 1 }); if (c.k === this.key) this.go(Chats.list()[0].k); } }) }] });
     };
     return h('button.w-cv', { type: 'button', key: c.k, 'data-c': c.k, class: on ? 'on' : null, 'aria-current': on ? 'true' : null, onclick: () => this.go(c.k), oncontextmenu: menu }, h('img', { alt: '', src: c.i }),
       h('span', {}, h('span', {}, h('b', {}, c.n.split(' ')[0]), c.mute ? h('i', { title: '消息免打扰' }, K.icon('mute-bell', 15)) : null, h('small', {}, c.time)),
@@ -48,7 +49,7 @@ class Component extends ChatPage {
   }
   /* ----- 右侧资料 ----- */
   info() {
-    const c = this.c, L = c.g ? Chats.members(c.k).slice(0, 8) : [{ n: c.n.split(' ')[0].slice(0, 4), i: c.i }, !c.self && { n: '我', i: Chats.av('koi') }].filter(Boolean);
+    const c = this.c, L = c.g ? Chats.visible(c.k).slice(0, 8) : [{ n: c.n.split(' ')[0].slice(0, 4), i: c.i }, !c.self && { n: '我', i: Chats.av('koi') }].filter(Boolean);
     const sw = (k, t) => h('div.w-row', {}, h('span', {}, t), K.switch(c[k], () => this.upd({ [k]: c[k] ? 0 : 1 }), t)), row = (t, go) => h('button.w-row', { type: 'button', onclick: go }, h('span', {}, t), K.icon('chevron-right', 18));
     return [c.g && h('div', {}, h('h2', {}, '群公告'), h('button.w-notice', { type: 'button', onclick: () => this.open('notice', { k: c.k }) }, c.notice || '还没有群公告')),
       h('div', {}, h('h2', {}, c.g ? '群成员 ' + c.g + ' 人' : '聊天成员'), h('div.w-mem', {}, L.map(m => h(c.g ? 'button' : 'span', c.g ? { type: 'button', oncontextmenu: e => { e.preventDefault(); this.open('member', { k: c.k, m }); }, onclick: () => this.open('member', { k: c.k, m }) } : {}, h('img', { alt: '', src: m.i }), m.n)))),

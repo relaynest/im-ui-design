@@ -14,7 +14,7 @@
   const GroupLayers = {
     /* 成员列表。d.k 会话 */
     members(d) {
-      const S = this.state, all = Chats.members(d.k), q = (S.mq || '').trim(), c = Chats.get(d.k);
+      const S = this.state, all = Chats.visible(d.k), q = (S.mq || '').trim(), c = Chats.get(d.k);
       return K.drawer(this, { title: '群成员 ' + c.g + ' 人', right: APP && K.navLink('邀请', () => this.open('invite', { k: d.k })), body: this.memberList(d.k, all.filter(m => m.n.includes(q)), q) });
     },
     member(d) {
@@ -27,7 +27,7 @@
         ok && left && { t: '解除禁言', s: left === '永久' ? '永久' : '还剩 ' + left, go: () => act(() => { Chats.setBan(d.k, m.n, null); this.say('已解除，' + m.n + ' 可以发言了'); }) },
         ok && role === 'owner' && { t: m.role ? '取消管理员' : '设为管理员', go: () => act(() => { Chats.setRank(d.k, m.n, m.role ? '' : '管理员'); this.say(m.role ? '已取消，' + m.n + ' 现在是普通成员' : m.n + ' 已设为管理员'); }) },
         ok && role === 'owner' && { t: '转让群主', go: () => this.ask('hand', { title: '把群主转让给 ' + m.n + '？', text: '转让后你是普通成员，不能再管理这个群', ok: '转让', danger: true, fn: () => act(() => { Chats.handOver(d.k, m.n); this.say(m.n + ' 现在是群主'); }) }) },
-        ok && { t: '移出群聊', red: 1, go: () => this.ask('kick', { title: '把 ' + m.n + ' 移出群聊？', text: '对方会收到通知，之后要重新申请才能进群', ok: '移出', danger: true, fn: () => act(() => { Page.mem.set('kick', (Page.mem.get('kick', [])).concat(d.k + m.n)); this.say('已移出'); }) }) },
+        ok && { t: '移出群聊', red: 1, go: () => this.ask('kick', { title: '把 ' + m.n + ' 移出群聊？', text: '对方会收到通知，之后要重新申请才能进群', ok: '移出', danger: true, fn: () => act(() => { Chats.kick(d.k, m.n); this.say('已移出'); }) }) },
         !ok && { t: m.p === 'me' ? '这是我' : role === 'member' ? '普通成员不能管理别人' : '没有权限管理 ' + (m.role || 'TA'), off: 1, go() {} }
       ]);
     },
@@ -38,8 +38,8 @@
     },
     /* 入群申请 */
     apply(d) {
-      const done = Page.mem.get('apply', {})[d.k] || {}, L = [['小夏', 'dog', '老周邀请', '一起徒步的朋友'], ['阿芳', 'orchid', '扫群二维码', '我是林晓雨的同事'], ['大海', 'bamboo', '陈立邀请', '']];
-      const go = (n, v) => () => this.guard(d.k, () => { const a = Page.mem.get('apply', {}); Page.mem.set('apply', { ...a, [d.k]: { ...a[d.k], [n]: v } }); this.forceUpdate(); });
+      const done = Chats.joins(d.k), L = [['小夏', 'dog', '老周邀请', '一起徒步的朋友'], ['阿芳', 'orchid', '扫群二维码', '我是林晓雨的同事'], ['大海', 'bamboo', '陈立邀请', '']];
+      const go = (n, v) => () => this.guard(d.k, () => { Chats.answer(d.k, n, v); this.forceUpdate(); });
       return K.drawer(this, { title: '入群申请', body: [K.cells(L.map(([n, i, from, why]) => ({ t: n, s: from + (why ? '：' + why : ''), img: i, right: done[n] ? K.tag(done[n] === 'ok' ? '已同意' : '已拒绝', done[n] === 'ok' ? 'ok' : 'none') : h('span.k-ops', {}, h('button', { type: 'button', class: 'red', onclick: go(n, 'no') }, '拒绝'), h('button', { type: 'button', onclick: go(n, 'ok') }, '同意')) }))), K.note('同意后，对方能看到进群以后的消息。')] });
     },
     notice(d) {
@@ -89,6 +89,11 @@
     get c() { return Chats.get(this.state.cur); }
     get key() { return this.state.cur; }
     upd(o) { Chats.set(this.key, o); this.forceUpdate(); }
+    /* 换了示例品牌：新群只在建它的那个品牌里有 */
+    renderVals() {
+      if (!APP || Chats.has(this.key)) return super.renderVals();
+      const r = this.vals_ = this.ui({}); r.view = K.app({ title: '聊天', back: 'Main.html', body: K.state({ icon: 'chat-bubble', t: '这里没有这个聊天', s: '可能是在另一个示例品牌里建的群，或者对方还不是好友。', btns: K.btn('回到消息', 'Main.html', 'tint') }) }); return r;
+    }
     chatUrl(k) { return APP ? Chats.url(Chats.get(k)) : 'WebChat.html?c=' + k; }
     componentDidMount() {
       addEventListener('resize', () => { const e = this.el; if (e && this.near) this.bottom(); }); // 键盘弹出时，最后一条跟着上移
@@ -122,8 +127,7 @@
         ['下载结果', [['ok', '正常'], ['gone', '已过期'], ['deny', '没权限'], ['err', '失败']], Page.mem.get('dl', 'ok'), v => mem('dl', v)],
         c.g && ['我的身份', [['member', '普通成员'], ['admin', '管理员'], ['owner', '群主']], Chats.role(c.k), v => { Chats.setRole(c.k, v); this.forceUpdate(); }],
         c.g && ['操作时权限', [[false, '没变'], [true, '刚被取消']], !!Page.mem.get('lost'), v => mem('lost', v)],
-        c.g && ['互相加好友', [[false, '允许互加'], [true, '禁止互加']], Friend.ban(c.k), v => { Friend.setBan(c.k, v); this.forceUpdate(); }],
-        c.g && Friend.brand() && ['我的加好友授权', [[false, '没有授权'], [true, '已授权']], Friend.granted('me'), v => { Friend.grant('me', v); this.forceUpdate(); }],
+        ...(c.g ? Friend.groupDemo(this, c.k) : []),
         c.g && ['群里', [['', '正常'], ['all', '全员禁言'], ['me', '我被禁言']], c.quiet || '', quiet => this.upd({ quiet })],
         ['查找记录', [['', '正常'], ['err', '加载失败']], Page.mem.get('hs', ''), v => mem('hs', v)],
         ['按品牌启用', [['videoResume', '大视频续传'], ['voiceSave', '网页下载语音']].map(([k, t]) => [k, (Feat.get(k) ? '✓ ' : '') + t]), '', k => { Feat.set(k, !Feat.get(k)); this.forceUpdate(); }]];
@@ -297,7 +301,7 @@
     memberList(k, L, q) {
       const ban = Chats.ban(k), role = Chats.role(k), n = Chats.applied(k);
       return [K.search(this.state.mq || '', mq => this.setState({ mq }), '搜群成员'), role !== 'member' && !q && K.cells([{ t: '入群申请', v: 3 - n ? (3 - n) + ' 人待处理' : '已处理完', go: () => this.open('apply', { k }) }, { t: '全员禁言', s: '只有群主和管理员能说话', sw: Chats.get(k).quiet === 'all', go: () => this.guard(k, () => Chats.set(k, { quiet: Chats.get(k).quiet === 'all' ? '' : 'all' })) }]),
-        L.length ? K.cells(L.map(m => ({ key: m.n, t: m.n, img: m.i, v: ban[m.n] ? '' : m.role, tag: ban[m.n] && K.tag('禁言中', 'bad'), s: ban[m.n] ? (ban[m.n] === '永久' ? '永久' : '还剩 ' + ban[m.n]) : '', go: () => this.open('member', { k, m }), menu: () => this.open('member', { k, m }) }))) : K.state({ icon: 'search', t: '没有这个成员' }), !q && L.length < Chats.get(k).g && K.note('示例只列出部分成员。'), !APP && role !== 'member' && K.note('在成员上点右键，也能打开管理菜单。')];
+        L.length ? K.cells(L.map(m => ({ key: m.n, t: m.n, img: m.i, v: ban[m.n] ? '' : m.role, tag: ban[m.n] && K.tag('禁言中', 'bad'), s: ban[m.n] ? (ban[m.n] === '永久' ? '永久' : '还剩 ' + ban[m.n]) : '', go: () => this.open('member', { k, m }), menu: () => this.open('member', { k, m }) }))) : K.state({ icon: 'search', t: '没有这个成员' }), !q && L.length < Chats.get(k).g && K.note(Chats.hidden(k) ? '这个群隐藏了成员，只能看到群主和管理员。' : '示例只列出部分成员。'), !APP && role !== 'member' && K.note('在成员上点右键，也能打开管理菜单。')];
     }
   }
   /* App 消息菜单：用底部菜单；网页版右键菜单：跟着鼠标 */

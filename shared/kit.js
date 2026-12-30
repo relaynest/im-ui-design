@@ -123,6 +123,20 @@
   const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
   K.MENU = MENU;
   const LOGS = 'AdmLogs.html';
+  /* 后台演示身份：只存这一处（Page.store 的 adm），页头、菜单、权限判断、操作记录都从这里取。
+   * 默认是客服，换页面不会变，只能在演示面板里换。系统管理员就是超级管理员 */
+  const STAFF = { cs: ['小何（客服）', 'lotus'], fin: ['陈立（财务主管）', 'moon'], acc: ['许静（财务）', 'cat'], ops: ['阿明（运营）', 'tea'], sup: ['系统管理员', 'koi'] };
+  const DUTY = { 用户: ['cs', 'sup'], 内容: ['cs', 'sup'], 资金: ['fin', 'acc'], 运营: ['ops', 'sup'], 系统: ['sup'] }, OWN = { AdmFriend: ['sup'], AdmInvite: ['ops', 'sup'], AdmAudit: ['cs', 'sup'] };
+  window.Adm = {
+    id: () => { Page.store.load(); const v = Page.store.get('adm', 'cs'); return STAFF[v] ? v : 'cs'; }, // 每次重新读，别的标签页换了身份马上算数
+    set: v => Page.store.set('adm', v),
+    get name() { return STAFF[Adm.id()][0]; },
+    get who() { return Adm.name.split('（')[0]; },
+    get sup() { return Adm.id() === 'sup'; },
+    head: () => h('a.adm-me', { href: LOGS }, K.img(STAFF[Adm.id()][1], 32), Adm.name)
+  };
+  /* 当前身份平时管不管这一页。原型照常显示，只在演示面板里说明 */
+  const offDuty = f => { const g = MENU.find(([, l]) => l.some(x => x[0] === (SUB[f] || f))), who = OWN[f] || (g && DUTY[g[0]]); return who && !who.includes(Adm.id()) ? '这一页平时由' + who.map(k => STAFF[k][0]).join('、') + '处理。原型照常显示，方便看设计。' : ''; };
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
   const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image', 1], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
@@ -138,10 +152,10 @@
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || Page.store.get('friend', {}).brand === 'b').map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
-  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, h('a.adm-me', { href: LOGS }, K.img(o.img || 'koi', 32), o.role || '系统管理员')), h('div.adm-body', {}, o.body)];
+  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, o.body)];
 
   /* ---------- 演示面板 ----------
    * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
@@ -154,10 +168,11 @@
     const S = Page.store, look = (k, v) => { S.set(k, v); Page.look(); p.forceUpdate(); }, own = p.demo ? p.demo() : [];
     return [h('button.k-demo-b', { type: 'button', 'aria-expanded': open, onclick: () => { open = !open; p.forceUpdate(); } }, open ? '收起' : '演示'),
       open && h('div.k-demo-p', { role: 'region', 'aria-label': '演示状态' }, h('strong', {}, '演示状态'), h('small', {}, '只用来看不同情况，不是界面的一部分'), own.filter(Boolean).map(r => pick(...r)),
+        /\/admin\/(?!AdmLogin)/.test(location.pathname) && [pick('我的身份', Object.keys(STAFF).map(k => [k, STAFF[k][0]]), Adm.id(), v => { Adm.set(v); p.forceUpdate(); }), offDuty(location.pathname.split('/').pop().replace('.html', '')) && h('small', {}, offDuty(location.pathname.split('/').pop().replace('.html', '')))],
         /\/admin\/(?!AdmLogin)/.test(location.pathname) && pick('登录状态', [['', '正常'], ['out', '登录过期'], ['no', '不能看这一页']], Page.mem.get('gate', ''), v => { Page.mem.set('gate', v); p.forceUpdate(); }),
         pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
         pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
-        window.Friend && pick('示例品牌', [['', '甲（默认）'], ['b', '乙']], Friend.brand() ? 'b' : '', v => { Friend.setBrand(v); p.forceUpdate(); }),
+        (window.Friend || /\/admin\//.test(location.pathname)) && pick('示例品牌', [['', '甲（默认）'], ['b', '乙']], Page.sample.id(), v => { Page.sample.set(v); p.forceUpdate(); }),
         pick('设计提案', [[false, '隐藏'], [true, '显示']], !!Feat.get('proposal'), v => { Feat.set('proposal', v); p.forceUpdate(); }),
         Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
   };

@@ -1,9 +1,11 @@
 // 通讯录：好友、新的朋友、群聊、分组。?make=1 直接打开发起群聊。总数和在线数只算好友，搜索时不变
+const SEL = Page.sample.of(Page.mem); // 勾选的人按示例品牌分开
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { v: p.c || 'lin', q: '', view: p.c ? 'main' : 'list', wide: innerWidth }; if (p.make) setTimeout(() => this.make()); addEventListener('resize', () => this.setState({ wide: innerWidth })); }
+  constructor(p) { super(p); this.state = { v: p.c && Chats.who(p.c) ? p.c : 'lin', q: '', view: p.c ? 'main' : 'list', wide: innerWidth }; if (p.make) setTimeout(() => this.make()); addEventListener('resize', () => this.setState({ wide: innerWidth })); }
   demo() { const see = Page.mem.get('seeOn', true); if (this.state.v === 'new') return Friend.reqDemo(this); return [['好友在线状态', [[true, '可以看'], [false, '不可见']], see, v => { Page.mem.set('seeOn', v); this.forceUpdate(); }], ['群发助手', [[true, '开启'], [false, '关闭']], Feat.get('broadcast'), v => { Feat.set('broadcast', v); this.forceUpdate(); }]]; }
-  make() { this.setState({ sel: Page.mem.get('pick', []), pq: '' }); this.open('make'); }
+  moved() { if (!/^(new|grp|tag)$/.test(this.state.v) && !Chats.who(this.state.v)) this.setState({ v: 'lin' }); }
+  make() { this.setState({ sel: SEL.get('pick', []), pq: '' }); this.open('make'); }
   go(v) { this.setState({ v, view: 'main' }); }
   view() {
     const S = this.state, one = S.wide < 900, q = S.q.trim(), L = Chats.P.filter(p => !q || (p.n + p.note + p.acc).includes(q) || p.letter === q.toUpperCase()), ks = [...new Set(L.map(p => p.letter))], see = Page.mem.get('seeOn', true), left = Friend.left();
@@ -25,9 +27,9 @@ class Component extends Page {
     const g = Tags.get(), nm = (title, val, fn) => this.ask('nm', { title, input: true, val, ph: '分组名称，最多 10 个字', ok: '保存', need: '请填写分组名称', toast: '已保存', bad: v => (v.slice(0, 10) !== val && Tags.all().includes(v.slice(0, 10)) ? '已经有这个分组了' : ''), fn: v => { fn(v.trim().slice(0, 10)); this.forceUpdate(); } });
     return [h('h1', {}, '好友分组'), K.cells(Tags.all().map(t => ({ t: t + '（' + g[t].length + '）', s: g[t].map(k => Chats.who(k).n).join('、') || '还没有人', right: K.ops([{ t: '成员', go: () => { this.setState({ sel: g[t], pq: '' }); this.open('mem', { t }); } }, { t: '改名', go: () => nm('改名', t, v => Tags.rename(t, v)) }, { t: '删除', red: 1, go: () => this.ask('d', { title: '删除「' + t + '」分组？', text: '只删分组，好友还在', ok: '删除', danger: true, toast: '已删除', fn: () => { Tags.drop(t); this.forceUpdate(); } }) }]) }))), K.btns(K.btn('新建分组', () => nm('新建分组', '', v => Tags.put({ ...g, [v]: [] })), 'tint')), K.note('分组只有你自己看得到，App 里也能用。')];
   }
-  pick(why) { const S = this.state, L = Chats.recent().filter(p => (p.n + p.note + p.acc).includes((S.pq || '').trim())); return [K.search(S.pq || '', pq => this.setState({ pq }), '搜好友'), K.pickList(this, L, S.sel, sel => { this.setState({ sel }); if (why) Page.mem.set('pick', sel); })]; }
+  pick(why) { const S = this.state, L = Chats.recent().filter(p => (p.n + p.note + p.acc).includes((S.pq || '').trim())); return [K.search(S.pq || '', pq => this.setState({ pq }), '搜好友'), K.pickList(this, L, S.sel, sel => { this.setState({ sel }); if (why) SEL.set('pick', sel); })]; }
   layers = {
-    make() { const S = this.state, n = S.sel.length; return K.drawer(this, { title: '发起群聊', body: [K.note('最近新增的好友排在前面。', h('button.k-link', { type: 'button', onclick: () => { this.forceUpdate(); this.say('已刷新，勾选还在'); } }, '刷新')), this.pick(1)], foot: K.btn(!n ? '先选人' : n === 1 ? '发消息' : '建群（' + n + ' 人）', () => { Page.mem.set('pick', undefined); location.href = 'WebChat.html?c=' + (n === 1 ? S.sel[0] : Chats.create(S.sel)); }, 'primary', { disabled: !n }) }); },
+    make() { const S = this.state, n = S.sel.length; return K.drawer(this, { title: '发起群聊', body: [K.note('最近新增的好友排在前面。', h('button.k-link', { type: 'button', onclick: () => { this.forceUpdate(); this.say('已刷新，勾选还在'); } }, '刷新')), this.pick(1)], foot: K.btn(!n ? '先选人' : n === 1 ? '发消息' : '建群（' + n + ' 人）', () => { SEL.set('pick', undefined); location.href = 'WebChat.html?c=' + (n === 1 ? S.sel[0] : Chats.create(S.sel)); }, 'primary', { disabled: !n }) }); },
     mem({ t }) { return K.drawer(this, { title: t, body: this.pick(), foot: K.btn('保存（' + this.state.sel.length + ' 人）', () => { Tags.put({ ...Tags.get(), [t]: this.state.sel }); this.close(); this.say('已保存'); }) }); },
     tag({ k }) { const on = Tags.of(k); return K.sheet(this, { title: '分组', body: K.cells(Tags.all().map(t => ({ t, sel: on.includes(t), go: () => { Tags.toggle(k, t); this.forceUpdate(); } }))), foot: K.btn('完成', () => this.close()) }); }
   };

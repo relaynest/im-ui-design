@@ -7,7 +7,7 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S = this.state, brand = 'var(--brand)';
-    return { brand, x: () => {}, bad: !S.d, st: S.d ? '已补入账' : '异常', fix: () => S.d ? this.say('已经补过了，不能重复') : this.ask('fix', { title: '给李文博补入账 2,000.00 元？', text: '先核对银行流水号 B771204418820。确认后马上存入用户零钱。', input: true, ph: '核对说明', need: '请写核对说明', ok: '补入账', toast: '已存入，并通知用户', fn: () => this.setState({ d: true }) }), ev: [['14:15:03', '用户提交充值，上传了转账截图'], ['14:21:40', '财务找不到对应附言，标为待查'], ['次日 02:00', '对账时记为「还没查清的来款」']].concat(S.d ? [['刚刚', '陈立补入账，已存入用户零钱']] : []).map(([t, x]) => ({ t, x })) };
+    return { brand, x: () => {}, bad: !S.d, st: S.d ? '已补入账' : '异常', fix: () => S.d ? this.say('已经补过了，不能重复') : this.ask('fix', { title: '给李文博补入账 2,000.00 元？', text: '先核对银行流水号 B771204418820。确认后马上存入用户零钱。', input: true, ph: '核对说明', need: '请写核对说明', ok: '补入账', toast: '已存入，并通知用户', fn: () => this.setState({ d: true }) }), ev: [['14:15:03', '用户提交充值，上传了转账截图'], ['14:21:40', '财务找不到对应附言，标为待查'], ['次日 02:00', '对账时记为「还没查清的来款」']].concat(S.d ? [['刚刚', Adm.who + '补入账，已存入用户零钱']] : []).map(([t, x]) => ({ t, x })) };
   }
 }
 

@@ -21,6 +21,7 @@
  *
  * 演示数据：Page.store 存在浏览器本地，各页面、各标签页共用（例如用户端提现，后台能看到）。
  *           Page.mem 只在当前标签页有效（草稿、免打扰、未读）。总览页可以恢复初始数据。
+ *           群、好友、申请、授权按示例品牌分开存，见 Page.sample。
  *
  * 状态写法：this.state、this.setState(对象或函数)，状态变了页面自动更新。
  */
@@ -33,16 +34,30 @@
 
   /* ---------- 演示数据 ---------- */
   const box = (area, key) => {
-    let data = {}, st = null;
-    const load = () => { try { st = window[area]; data = JSON.parse(st.getItem(key) || '{}') || {}; } catch (e) { /* 浏览器不让存就只留在内存里 */ } };
+    let data = {}, st = null, raw;
+    const load = () => { try { st = window[area]; const now = st.getItem(key) || '{}'; if (now === raw) return; data = JSON.parse(now) || {}; raw = now; } catch (e) { /* 浏览器不让存就只留在内存里 */ } };
     load();
     return {
       get: (k, d) => (k in data ? data[k] : d),
-      set(k, v) { load(); if (v === undefined) delete data[k]; else data[k] = v; try { st.setItem(key, JSON.stringify(data)); } catch (e) { /* 同上 */ } },
-      reset() { data = {}; try { st.removeItem(key); } catch (e) { /* 同上 */ } }, load
+      set(k, v) { load(); if (v === undefined) delete data[k]; else data[k] = v; try { st.setItem(key, raw = JSON.stringify(data)); } catch (e) { /* 同上 */ } },
+      reset() { data = {}; raw = undefined; try { st.removeItem(key); } catch (e) { /* 同上 */ } }, load
     };
   };
   const store = box('localStorage', 'im-ui-demo'), mem = box('sessionStorage', 'im-ui-demo');
+
+  /* 示例品牌：甲（''）和乙（'b'）各存各的，切回来接着上次的进度。当前是哪个只存一处，所有标签页跟着变。
+   *   Page.sample.id() / set(v)          当前品牌 / 切换
+   *   Page.sample.of(Page.store)         同 Page.store 的 get、set，只是按品牌分开；Page.mem 也一样
+   *   Page.sample.run(id, fn)            在指定品牌里做一件事：付款、上传这类过一会儿才有结果的，回到发起时的品牌 */
+  let fixed = null;
+  const sample = {
+    id: () => { if (fixed !== null) return fixed; store.load(); return store.get('sample', '') === 'b' ? 'b' : ''; },
+    set(v) { store.set('sample', v === 'b' ? 'b' : ''); sampled(); },
+    of: b => { const at = k => k + '@' + (sample.id() || 'a'); return { get: (k, d) => b.get(at(k), d), set: (k, v) => b.set(at(k), v) }; },
+    run(id, fn) { const was = fixed; fixed = id || ''; try { return fn(); } finally { fixed = was; } }
+  };
+  /* 品牌换了：没关的弹窗属于上一个品牌，一律关掉，免得确认到另一个品牌里。别的标签页整页重新打开 */
+  const sampled = () => { if (!page || page.at === sample.id()) return; page.at = sample.id(); page.stack = []; page.setState(s => ({ u: { ...(s.u || {}), d: null }, bulk: null, ...(Array.isArray(s.sel) && { sel: [] }) })); if (page.moved) page.moved(); };
 
   const q0 = new URLSearchParams(location.search);
   /* 网页版字号：整体放大。放大后能用的地方变小，高度（--zoom）和断点（data-w、data-h）都按能用的尺寸算，输入栏才不会被挤出屏幕 */
@@ -370,6 +385,7 @@
         if (d.toast) this.say(d.toast.replace('%s', v));
       };
       if (window.K && K.nav) r.nav = K.nav(this);
+      if (window.Adm) r.me = Adm.head();
       const o = d && d.opts, sheet = o && !web;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',
@@ -391,7 +407,7 @@
   Page.mount = function (Component) {
     const props = { ...JSON.parse(document.documentElement.dataset.props || '{}'), ...Object.fromEntries(new URLSearchParams(location.search)) };
     const tpl = document.getElementById('view');
-    page = new Component(props);
+    page = new Component(props); page.at = sample.id();
     Page.now = page;
     page.tree = mountList(kids(tpl), page.renderVals(), document.body, tpl);
     const host = document.querySelector('.phone, .shell') || document.body;
@@ -403,7 +419,7 @@
     document.addEventListener('focusin', note); document.addEventListener('pointerdown', note, true); document.addEventListener('keydown', onKey);
     // 手机键盘弹出后屏幕变矮，正在填的那一格和它下面的说明要看得见
     addEventListener('resize', () => { const a = document.activeElement; if (inApp && a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) (a.closest('.k-field') || a).scrollIntoView({ block: 'nearest' }); });
-    addEventListener('storage', () => { store.load(); applyLook(); page.forceUpdate(); });
+    addEventListener('storage', () => { store.load(); applyLook(); if (page.at !== sample.id()) return location.reload(); page.forceUpdate(); });
     if (page.componentDidMount) page.componentDidMount();
     page.flush();
     addEventListener('pagehide', e => { if (!e.persisted && page.componentWillUnmount) page.componentWillUnmount(); });
@@ -411,6 +427,7 @@
 
   Page.store = store;
   Page.mem = mem;
+  Page.sample = sample;
   Page.look = applyLook;
   Page.size = size; // 放大字号后实际能用的宽高
   Page.render = (el, nodes) => patch(el, list(nodes)); // 不建页面，直接把 h() 结构放进某个节点，组件预览用

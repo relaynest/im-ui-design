@@ -87,9 +87,9 @@ all('[data-f]').forEach(b => { b.onclick = () => {
 }; });
 const pro = document.getElementById('pro'), feat = () => Page.store.get('feat', {}), fresh = () => all('iframe[src]').forEach(f => { f.src = f.dataset.src; });
 pro.onclick = () => { Page.store.set('feat', { ...feat(), proposal: !feat().proposal }); look(); fresh(); };
-const sample = document.getElementById('sample'), fr = () => Page.store.get('friend', {});
-sample.onclick = () => { Page.store.set('friend', { ...fr(), brand: fr().brand === 'b' ? '' : 'b' }); look(); fresh(); };
-const look = () => { sample.textContent = '示例品牌：' + (fr().brand === 'b' ? '乙' : '甲'); pro.textContent = feat().proposal ? '隐藏提案入口' : '显示提案入口'; theme.textContent = Page.store.get('theme', 'light') === 'dark' ? '浅色' : '深色'; Page.look(); };
+const sample = document.getElementById('sample'), isB = () => Page.sample.id() === 'b';
+sample.onclick = () => { Page.sample.set(isB() ? '' : 'b'); look(); fresh(); };
+const look = () => { sample.textContent = '示例品牌：' + (isB() ? '乙' : '甲'); pro.textContent = feat().proposal ? '隐藏提案入口' : '显示提案入口'; theme.textContent = Page.store.get('theme', 'light') === 'dark' ? '浅色' : '深色'; Page.look(); };
 theme.onclick = () => { Page.store.set('theme', Page.store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); look(); all('iframe[src]').forEach(f => { f.src = f.dataset.src; }); };
 document.getElementById('reset').onclick = e => { Page.reset(); look(); all('iframe[src]').forEach(f => { f.src = f.dataset.src; }); e.target.textContent = '已恢复'; setTimeout(() => { e.target.textContent = '恢复示例数据'; }, 1500); };
 look();

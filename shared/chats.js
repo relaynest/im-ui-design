@@ -3,6 +3,8 @@
  *
  * 每个会话有自己的 key（mom、family …）。草稿、免打扰、置顶、未读、发出的消息、查找词
  * 都按 key 分开存在 Page.mem 里，切换聊天、刷新页面都不会丢，也不会串到别的聊天。
+ * 群本身的东西（新群、成员和角色、移出、群名公告、群开关、是否退群）存在 Page.store，各标签页一致。
+ * 两类都按示例品牌分开：甲、乙各一份，见 page.js 的 Page.sample。
  *
  *   Chats.get('mom')            合并后的会话
  *   Chats.set('mom', { … })     改这个会话的状态
@@ -15,6 +17,7 @@
  *   st 状态：sending 发送中、fail 失败、up 上传中、wait 等待确认、pause 已暂停；why 失败原因
  */
 (function () {
+  const S1 = Page.sample.of(Page.mem), S2 = Page.sample.of(Page.store); // 本标签页的聊天状态、各标签页共用的群资料
   const av = n => '../assets/avatars/' + n + '.svg', PIC = '../assets/illustrations/bridge-willow.svg';
   /* 联系人：added 是加好友的天数，越小越新；on 是否在线 */
   const P = [
@@ -29,7 +32,7 @@
     { k: 'daliu', n: '大刘', i: av('bamboo'), letter: 'D', acc: 'liu_dashan', id: '80015527', tel: '13500000031' }, { k: 'meng', n: '小孟', i: av('dog'), letter: 'X', acc: 'meng_hike', id: '80017302', tel: '13500000032', noFind: 1 },
     { k: 'mx', n: '孟晓', i: av('persimmon'), letter: 'M', acc: 'mengxiao', id: '80012096', tel: '13500000033' }, { k: 'jie2', n: '小杰', i: av('dog'), letter: 'X', acc: 'xiaojie_new', id: '80019944', same: 1 }
   ].map(p => ({ note: '', added: 0, on: true, tags: [], ...p }));
-  const plus = () => Page.store.get('friend', {}).added || [], friends = () => { const a = plus(); return a.length ? P.concat(MORE.filter(p => a.includes(p.k))) : P; };
+  const plus = () => S2.get('friend', {}).added || [], friends = () => { const a = plus(); return a.length ? P.concat(MORE.filter(p => a.includes(p.k))) : P; };
   const who = k => friends().find(p => p.k === k);
   /* 群成员 [名字, 头像, 角色, 联系人 key] */
   const M = {
@@ -40,7 +43,7 @@
   const g = (nm, i) => ({ nm, av: av(i) });
   const TR = (fen, s, st, x) => ({ kind: 'tr', fen, s, st, ...x });
   const FILE = { n: '元旦排班表.xlsx', size: '28 KB' };
-  const made = () => Page.mem.get('made', []); // 这次演示里新建的群
+  const made = () => S2.get('made', []); // 这次演示里新建的群
   const BASE = [
     { k: 'mom', p: 'mom', time: '10:24', text: '[语音] 6″', u: 2, top: 1, l: [
       { id: 1, note: '上午 9:40' }, { id: 2, t: '09:40', sec: 18, read: 1, words: '晚上回来吃饭吧？你爸买了条鲈鱼，清蒸还是红烧？' }, { id: 3, t: '09:41', me: 1, text: '清蒸！我六点半到家', rd: 1 }, { id: 4, t: '10:18', photo: PIC, alt: '河边的石桥和垂柳' },
@@ -57,7 +60,10 @@
     { k: 'zhou', p: 'zhou', time: '星期六', text: '装备清单发你了', l: [{ id: 1, note: '星期六 20:10' }, { id: 2, t: '星期六', file: { n: '装备清单.docx', size: '86 KB' } }, { id: 3, t: '星期六', text: '装备清单发你了' }] },
     { k: 'dad', p: 'dad', hide: 1, time: '12月24日', text: '下周三去接你姑姑', l: [{ id: 1, note: '12月24日 19:05' }, { id: 2, t: '12月24日', text: '下周三去接你姑姑' }, { id: 3, t: '12月24日', me: 1, text: '好的爸' }] }
   ];
-  const mem = () => Page.mem.get('conv', {});
+  const mem = () => S1.get('conv', {});
+  /* 群资料：这几项改了，群里每个人、每个标签页都一样 */
+  const SHARED = ['gone', 'n', 'notice', 'quiet', 'join', 'lockName', 'hideM', 'nick'], pub = k => S2.get('gset', {})[k] || {}, isG = k => !!(made().concat(BASE).find(x => x.k === k) || {}).g;
+  const kicked = k => S2.get('kick', {})[k] || [];
   const brief = m => m.note || (m.text ? (m.at || '') + m.text : m.photo ? '[图片]' : m.video ? '[视频] ' + m.video.n : m.sec ? '[语音] ' + m.sec + '″' : m.packet ? '[红包] ' + m.packet : m.file ? '[文件] ' + m.file.n : m.merge ? '[聊天记录]' : m.jie ? '[接龙]' : m.card ? (m.card.kind === 'tr' ? '[转账] ¥ ' + K.yuan(m.card.fen) : '[名片] ' + m.card.n) : '');
   function base(k) {
     const b = made().concat(BASE).find(x => x.k === k); if (b) return b;
@@ -71,11 +77,18 @@
     get P() { return friends(); }, people: () => MORE.filter(p => !plus().includes(p.k)), person: k => who(k) || MORE.find(p => p.k === k),
     FILE, PIC, who, brief, av, hits, snip,
     get(k) {
-      const b = base(k), s = mem()[b.k] || {}, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
+      const b = base(k), s = { ...mem()[b.k], ...pub(b.k) }, p = b.p && who(b.p), l = (b.l || []).concat(s.add || []).filter(m => !(s.del || []).includes(m.id)).map(m => (s.ed && s.ed[m.id] ? { ...m, ...s.ed[m.id] } : m));
       const last = s.add && s.add.length ? l[l.length - 1] : null;
-      return { bg: Page.store.get('bg', ''), ...b, ...(b.g && { g: b.g - Page.mem.get('kick', []).filter(x => x.startsWith(b.k)).length }), n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
+      return { bg: Page.store.get('bg', ''), ...b, ...(b.g && { g: b.g - kicked(b.k).length }), n: b.n || p.n, i: b.i || p.i, person: p, ...s, l: s.clear ? l.filter(m => m.id > s.clear) : l, ...(last && last.id >= 1000 ? { text: (last.nm ? last.nm + '：' : '') + brief(last), time: '刚刚' } : {}) };
     },
-    set(k, o) { const a = mem(); Page.mem.set('conv', { ...a, [k]: { ...a[k], ...(typeof o === 'function' ? o(Chats.get(k)) : o) } }); },
+    /* 有没有这个聊天：新群只在建它的示例品牌里有，不是好友的人不能直接打开 */
+    has: k => made().concat(BASE).some(x => x.k === k) || !!who(k),
+    set(k, o) {
+      if (typeof o === 'function') o = o(Chats.get(k));
+      const a = mem(), g = isG(k), one = {}, all = {}; Object.keys(o).forEach(x => { (g && SHARED.includes(x) ? all : one)[x] = o[x]; });
+      if (Object.keys(all).length) S2.set('gset', { ...S2.get('gset', {}), [k]: { ...pub(k), ...all } });
+      if (Object.keys(one).length) S1.set('conv', { ...a, [k]: { ...a[k], ...one } });
+    },
     add(k, m) { const s = mem()[k] || {}, id = 1000 + Date.now() % 1e9 + (s.add || []).length; Chats.set(k, { add: (s.add || []).concat({ id, t: '刚刚', me: 1, ...m }), hide: 0, at: s.at, last: Date.now() }); return id; },
     edit(k, id, o) { const s = mem()[k] || {}; Chats.set(k, { ed: { ...s.ed, [id]: { ...(s.ed || {})[id], ...o } } }); },
     del(k, ids) { const s = mem()[k] || {}; Chats.set(k, { del: (s.del || []).concat(ids) }); },
@@ -89,33 +102,40 @@
     /* 最近新增的好友排前面 */
     recent: () => friends().slice().sort((a, b) => a.added - b.added),
     online: () => friends().filter(p => p.on).length,
-    /* 群成员：身份、人数、菜单都从这里取。改过的身份存在 mem 的 rank，我自己的身份看 role；一个群只有一位群主 */
+    /* 群成员：身份、人数、菜单都从这里取。改过的身份存在 rank，我自己的身份看 role；一个群只有一位群主 */
     members(k) {
-      const me = Chats.role(k), rank = Page.mem.get('rank', {})[k] || {}, moved = Object.values(rank).includes('群主'), kick = Page.mem.get('kick', []), at = { 群主: 0, 管理员: 1 };
+      const me = Chats.role(k), rank = S2.get('rank', {})[k] || {}, moved = Object.values(rank).includes('群主'), kick = kicked(k), at = { 群主: 0, 管理员: 1 };
       const g = made().find(b => b.k === k), L = g ? [{ n: '我', i: av('koi'), role: '', p: 'me', u: 'me' }].concat(g.who.map(who).filter(Boolean).map(p => ({ n: p.n, i: p.i, role: '', p: p.k, u: p.k }))) : M[k] || [], fr = plus();
-      return L.map(m => (!m.p && fr.includes(m.u) ? { ...m, p: m.u } : m)).filter(m => !kick.includes(k + m.n)).map(m => {
+      return L.map(m => (!m.p && fr.includes(m.u) ? { ...m, p: m.u } : m)).filter(m => !kick.includes(m.n)).map(m => {
         let r = m.p === 'me' ? { owner: '群主', admin: '管理员', member: '' }[me] : m.n in rank ? rank[m.n] : m.role;
         if (m.p !== 'me' && r === '群主' && (me === 'owner' || (moved && rank[m.n] !== '群主'))) r = '';
         return { ...m, role: r };
       }).sort((a, b) => (at[a.role] ?? 2) - (at[b.role] ?? 2));
     },
+    /* 列表里看得到的成员：群里隐藏了成员时，普通成员只看得到群主、管理员和自己 */
+    hidden: k => !!Chats.get(k).hideM && Chats.role(k) === 'member',
+    visible: k => Chats.members(k).filter(m => !Chats.hidden(k) || m.role || m.u === 'me'),
+    kick: (k, n) => S2.set('kick', { ...S2.get('kick', {}), [k]: kicked(k).filter(x => x !== n).concat(n) }),
+    back: (k, n) => S2.set('kick', { ...S2.get('kick', {}), [k]: kicked(k).filter(x => x !== n) }),
     owner: k => Chats.members(k).find(m => m.role === '群主') || Chats.members(k)[0],
     admins: k => Chats.members(k).filter(m => m.role === '管理员').length,
-    setRank(k, n, r) { const a = Page.mem.get('rank', {}); Page.mem.set('rank', { ...a, [k]: { ...a[k], [n]: r } }); },
+    setRank(k, n, r) { const a = S2.get('rank', {}); S2.set('rank', { ...a, [k]: { ...a[k], [n]: r } }); },
     /* 转让群主：对方当群主，我变成普通成员 */
-    handOver(k, n) { Chats.setRank(k, n, '群主'); Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: 'member' }); },
+    handOver(k, n) { Chats.setRank(k, n, '群主'); S2.set('role', { ...S2.get('role', {}), [k]: 'member' }); },
     /* 我在群里的身份：owner 群主 / admin 管理员 / member 普通成员 */
-    role: k => Page.mem.get('role', {})[k] || (made().some(b => b.k === k) ? 'owner' : 'member'),
+    role: k => S2.get('role', {})[k] || (made().some(b => b.k === k) ? 'owner' : 'member'),
     /* 建群：我是群主。能不能互相加好友按当前品牌的默认来，以后改默认不影响已有的群 */
     create(who_) {
       const k = 'new' + (made().length + 1), ban = Friend.def(); Friend.setBan(k, ban);
-      Page.mem.set('made', [{ k, n: who_.slice(0, 3).map(x => who(x).n).join('、') + (who_.length > 3 ? '等' : '') + '的群', i: av('mountain'), g: who_.length + 1, on: 1, who: who_, time: '刚刚', text: '你创建了群聊', l: [{ id: 1, note: '你创建了群聊' }].concat(ban ? { id: 2, note: '这个群默认不能互相加好友，可以在群管理里打开' } : []) }].concat(made()));
+      S2.set('made', [{ k, n: who_.slice(0, 3).map(x => who(x).n).join('、') + (who_.length > 3 ? '等' : '') + '的群', i: av('mountain'), g: who_.length + 1, on: 1, who: who_, time: '刚刚', text: '你创建了群聊', l: [{ id: 1, note: '你创建了群聊' }].concat(ban ? { id: 2, note: '这个群默认不能互相加好友，可以在群管理里打开' } : []) }].concat(made()));
       return k;
     },
-    setRole(k, r) { const a = Page.mem.get('rank', {}); if (r === 'owner' && a[k]) Page.mem.set('rank', { ...a, [k]: Object.fromEntries(Object.entries(a[k]).map(([n, v]) => [n, v === '群主' ? '' : v])) }); Page.mem.set('role', { ...Page.mem.get('role', {}), [k]: r }); },
-    applied: k => Object.keys(Page.mem.get('apply', {})[k] || {}).length, // 已处理的入群申请
-    ban: k => Page.mem.get('ban', {})[k] || {},
-    setBan(k, n, v) { const a = Page.mem.get('ban', {}), b = { ...a[k] }; if (v) b[n] = v; else delete b[n]; Page.mem.set('ban', { ...a, [k]: b }); }
+    setRole(k, r) { const a = S2.get('rank', {}); if (r === 'owner' && a[k]) S2.set('rank', { ...a, [k]: Object.fromEntries(Object.entries(a[k]).map(([n, v]) => [n, v === '群主' ? '' : v])) }); S2.set('role', { ...S2.get('role', {}), [k]: r }); },
+    /* 入群申请的处理结果 { 名字: ok / no } */
+    joins: k => S2.get('apply', {})[k] || {}, applied: k => Object.keys(Chats.joins(k)).length,
+    answer: (k, n, v) => S2.set('apply', { ...S2.get('apply', {}), [k]: { ...Chats.joins(k), [n]: v } }),
+    ban: k => S2.get('ban', {})[k] || {},
+    setBan(k, n, v) { const a = S2.get('ban', {}), b = { ...a[k] }; if (v) b[n] = v; else delete b[n]; S2.set('ban', { ...a, [k]: b }); }
   };
   /* 连接状态和发送结果，演示面板切换 */
   Chats.net = () => Page.mem.get('net', 'ok');
@@ -128,13 +148,14 @@
     const id = Chats.add(k, { ...m, st: 'sending' }); Chats.settle(page, k, id); return id;
   };
   /* 每条消息只由最近一次操作推进：重试、继续、刷新后恢复都沿用原来的消息标识，所以只会有一个气泡 */
+  const later = (fn, ms) => { const b = Page.sample.id(); setTimeout(() => Page.sample.run(b, fn), ms); }; // 等结果的时候换了示例品牌，结果仍记到原来那个
   const run = {}, turn = id => (run[id] = (run[id] || 0) + 1), one = (k, id) => Chats.get(k).l.find(x => x.id === id);
   Chats.settle = (page, k, id) => {
     const off = Chats.net() !== 'ok', out = off ? 'net' : Page.mem.get('out', 'ok'), t = turn(id);
     Chats.edit(k, id, { st: 'sending', why: '' }); page.forceUpdate();
-    setTimeout(() => { if (run[id] !== t) return; Chats.edit(k, id, out === 'ok' ? { st: '', why: '' } : { st: 'fail', why: out }); page.forceUpdate(); }, off ? 900 : 450);
+    later(() => { if (run[id] !== t) return; Chats.edit(k, id, out === 'ok' ? { st: '', why: '' } : { st: 'fail', why: out }); page.forceUpdate(); }, off ? 900 : 450);
   };
-  const confirm = (page, k, id) => { const t = turn(id); setTimeout(() => { if (run[id] === t && one(k, id)) Page.mem.get('out', 'ok') === 'ok' ? Chats.settle(page, k, id) : (Chats.edit(k, id, { st: 'fail', why: Page.mem.get('out') }), page.forceUpdate()); }, 700); };
+  const confirm = (page, k, id) => { const t = turn(id); later(() => { if (run[id] === t && one(k, id)) Page.mem.get('out', 'ok') === 'ok' ? Chats.settle(page, k, id) : (Chats.edit(k, id, { st: 'fail', why: Page.mem.get('out') }), page.forceUpdate()); }, 700); };
   /* 视频大小（MB）和后台的上限比。续传开不开，不影响能不能发 */
   Chats.tooBig = v => parseFloat(v.size) > Feat.get('videoMax');
   /* 发文件：上传中 → 等待确认 → 发送中 → 已发送。开了「大视频续传」，视频断了从原来的进度接着传，否则重传 */
@@ -149,9 +170,9 @@
       if (Chats.net() !== 'ok') { Chats.edit(k, id, { st: keep ? 'pause' : 'fail', why: 'net' }); return page.forceUpdate(); }
       const pc = Math.min(100, (c.pc || 0) + (big ? 6 : 20));
       Chats.edit(k, id, pc < 100 ? { pc } : { pc, st: 'wait' }); page.forceUpdate();
-      pc < 100 ? setTimeout(tick, 260) : confirm(page, k, id);
+      pc < 100 ? later(tick, 260) : confirm(page, k, id);
     };
-    Chats.edit(k, id, { st: 'up', why: '', pc: keep || c0.pc >= 100 ? c0.pc || 0 : 0 }); page.forceUpdate(); setTimeout(tick, 260);
+    Chats.edit(k, id, { st: 'up', why: '', pc: keep || c0.pc >= 100 ? c0.pc || 0 : 0 }); page.forceUpdate(); later(tick, 260);
     return id;
   };
   /* 刷新或换页面后，把没走完的消息接上：传完了的继续确认，发送中的重新查结果。
@@ -166,13 +187,13 @@
     page.forceUpdate();
   };
   /* 好友分组：一个好友可以在多个分组里，App 和网页版共用 */
-  const tag = () => Page.mem.get('tags', null) || P.reduce((o, p) => { p.tags.forEach(t => (o[t] = o[t] || []).push(p.k)); return o; }, { 家人: [], 同事: [], 徒步: [], 朋友: [], 便民: [] });
+  const tag = () => S1.get('tags', null) || P.reduce((o, p) => { p.tags.forEach(t => (o[t] = o[t] || []).push(p.k)); return o; }, { 家人: [], 同事: [], 徒步: [], 朋友: [], 便民: [] });
   window.Tags = {
     get: tag, all: () => Object.keys(tag()), of: k => Object.keys(tag()).filter(t => tag()[t].includes(k)),
-    put: o => Page.mem.set('tags', o),
-    toggle(k, t) { const a = tag(); Page.mem.set('tags', { ...a, [t]: a[t].includes(k) ? a[t].filter(x => x !== k) : a[t].concat(k) }); },
-    rename(a, b) { Page.mem.set('tags', Object.fromEntries(Object.entries(tag()).map(([k, v]) => [k === a ? b : k, v]))); },
-    drop(t) { const a = { ...tag() }; delete a[t]; Page.mem.set('tags', a); }
+    put: o => S1.set('tags', o),
+    toggle(k, t) { const a = tag(); S1.set('tags', { ...a, [t]: a[t].includes(k) ? a[t].filter(x => x !== k) : a[t].concat(k) }); },
+    rename(a, b) { S1.set('tags', Object.fromEntries(Object.entries(tag()).map(([k, v]) => [k === a ? b : k, v]))); },
+    drop(t) { const a = { ...tag() }; delete a[t]; S1.set('tags', a); }
   };
   window.Chats = Chats;
 })();

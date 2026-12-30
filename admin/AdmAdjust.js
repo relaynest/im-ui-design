@@ -22,7 +22,7 @@ class Component extends Page {
       pages: [{ t: '上一页', n: Math.max(1, pg - 1) }, ...Array.from({ length: pn }, (_, i) => ({ t: String(i + 1), n: i + 1 })), { t: '下一页', n: Math.min(pn, pg + 1) }].map(p => ({ t: p.t, a: /\d/.test(p.t) ? '第 ' + p.t + ' 页' : p.t, bg: p.t === String(pg) ? brand : 'var(--surface-pressed)', c: p.t === String(pg) ? 'var(--ink-on-brand)' : 'var(--ink)', go: to(p.n) })), ...Object.fromEntries(['who', 'dir', 'amt', 'why', 'memo'].flatMap(k => [[k, S[k]], ['on_' + k, e => this.setState({ [k]: e.target.value, e: '' })]])), e: S.e, sub: () => {
       const n = K.fen(S.amt) / 100, e = !S.who.trim() ? '请填写用户账号' : !n ? K.moneyErr(S.amt) : S.memo.trim().length < 5 ? '请写清楚说明，至少 5 个字' : '';
       if (e) return this.setState({ e });
-      this.ask('sub', { title: '确认这次调账？', text: '给「' + S.who + '」' + S.dir + ' ' + n.toFixed(2) + ' 元，原因：' + S.why, ok: '确认调账', danger: S.dir === '减钱', toast: '已生效，并通知用户', fn: () => { add(['刚刚', S.who, { t: S.dir, c: S.dir === '加钱' ? 'green' : 'red' }, n.toFixed(2), S.why + '：' + S.memo, '陈立', { t: '已生效', c: 'green' }]); this.setState({ who: '', amt: '', memo: '' }); } });
+      this.ask('sub', { title: '确认这次调账？', text: '给「' + S.who + '」' + S.dir + ' ' + n.toFixed(2) + ' 元，原因：' + S.why, ok: '确认调账', danger: S.dir === '减钱', toast: '已生效，并通知用户', fn: () => { add(['刚刚', S.who, { t: S.dir, c: S.dir === '加钱' ? 'green' : 'red' }, n.toFixed(2), S.why + '：' + S.memo, Adm.who, { t: '已生效', c: 'green' }]); this.setState({ who: '', amt: '', memo: '' }); } });
     } };
   }
 }

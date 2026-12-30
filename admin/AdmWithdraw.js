@@ -58,7 +58,7 @@ class Component extends Page {
       e ? this.setState({ e }) : this.put(c, { st: 'p' }, '已通过：' + c.n + '，转到「待打款」');
     };
     const paid = () => { const e = this.stop(c).replace('不能通过', '不能打款') || (!b.no.trim() ? '请填写付款流水号' : !b.slip ? '请上传付款回单' : ''); e ? this.setState({ e }) : this.open('paid', { id: c.id }); };
-    return K.admin({ title: '提现打款', role: '陈立（财务主管）', img: 'moon', body: [
+    return K.admin({ title: '提现打款', body: [
       h('div.k-toolbar', {}, h('div.po-tabs', { role: 'tablist' }, [['a', '待审核'], ['p', '待打款'], ['z', '已结束']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': S.st === k, onclick: () => this.go({ st: k, k: 0 }) }, t + '（' + n(k) + '）'))), h('span.k-grow'), h('span', { style: 'color:var(--ink-label)' }, '这一栏合计 ' + K.yuan(L.reduce((a, r) => a + r.fen, 0)) + ' 元')),
       h('div.adm-split', {}, h('section.adm-q', {}, L.map(r => h('button', { type: 'button', key: r.k, 'aria-current': r === c, onclick: () => r !== c && this.go({ k: r.k }) }, K.img(av(r.i), 40), h('span', {}, r.n, h('small', {}, r.at)), h('span.r', {}, K.yuan(r.fen), h('small', { class: r.tip && r.st === 'a' ? 'red' : null }, r.frz ? '零钱已冻结' : r.st === 'a' ? (r.codeName ? '姓名不一致' : P.KIND[r.m][0]) : P.WD[r.st][0])))), !L.length && h('p.k-empty', {}, '都处理完了')),
         h('div.adm-d', { key: c ? c.id : 'none' }, S.msg && K.tip(S.msg, 'ok'), c && [
