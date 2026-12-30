@@ -1,0 +1,1986 @@
+{
+ "About": {
+  "title": "关于",
+  "file": "app/About.html",
+  "sameAs": null,
+  "links": [
+   "Settings",
+   "Agreement"
+  ]
+ },
+ "AddCard": {
+  "title": "添加银行卡",
+  "file": "app/AddCard.html",
+  "sameAs": null,
+  "links": [
+   "Cards"
+  ]
+ },
+ "AddFriend": {
+  "title": "添加朋友",
+  "file": "app/AddFriend.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "Scan",
+   "PhoneContacts",
+   "FaceGroup"
+  ]
+ },
+ "AdmAccounts": {
+  "title": "收付款账户",
+  "file": "admin/AdmAccounts.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmAdjust": {
+  "title": "人工调账",
+  "file": "admin/AdmAdjust.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmTrade"
+  ]
+ },
+ "AdmFeedback": {
+  "title": "反馈和申诉",
+  "file": "admin/AdmFeedback.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmFreeze": {
+  "title": "冻结审批",
+  "file": "admin/AdmFreeze.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmUser"
+  ]
+ },
+ "AdmFunds": {
+  "title": "资金对账",
+  "file": "admin/AdmFunds.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmTrade"
+  ]
+ },
+ "AdmGroup": {
+  "title": "群详情",
+  "file": "admin/AdmGroup.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmGroups": {
+  "title": "群组管理",
+  "file": "admin/AdmGroups.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmGroup"
+  ]
+ },
+ "AdmHome": {
+  "title": "数据概览",
+  "file": "admin/AdmHome.html",
+  "sameAs": null,
+  "links": [
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmInvite": {
+  "title": "邀请码",
+  "file": "admin/AdmInvite.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmKyc": {
+  "title": "实名审核",
+  "file": "admin/AdmKyc.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmLogin": {
+  "title": "登录",
+  "file": "admin/AdmLogin.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome"
+  ]
+ },
+ "AdmLogs": {
+  "title": "操作日志",
+  "file": "admin/AdmLogs.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmSettings"
+  ]
+ },
+ "AdmMoments": {
+  "title": "动态审核",
+  "file": "admin/AdmMoments.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmNotice": {
+  "title": "系统通知",
+  "file": "admin/AdmNotice.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmPacket": {
+  "title": "红包领取明细",
+  "file": "admin/AdmPacket.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmPackets": {
+  "title": "红包管理",
+  "file": "admin/AdmPackets.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmPacket"
+  ]
+ },
+ "AdmPayout": {
+  "title": "提现 · 第二步打款",
+  "file": "admin/AdmPayout.html",
+  "sameAs": "AdmWithdraw",
+  "links": []
+ },
+ "AdmReports": {
+  "title": "举报处理",
+  "file": "admin/AdmReports.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmRisk": {
+  "title": "风控规则",
+  "file": "admin/AdmRisk.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmRoles": {
+  "title": "角色权限",
+  "file": "admin/AdmRoles.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmServices": {
+  "title": "服务号",
+  "file": "admin/AdmServices.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmSettings": {
+  "title": "参数设置（含注册方式）",
+  "file": "admin/AdmSettings.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs"
+  ]
+ },
+ "AdmTopup": {
+  "title": "充值确认",
+  "file": "admin/AdmTopup.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmUser"
+  ]
+ },
+ "AdmTrade": {
+  "title": "交易详情",
+  "file": "admin/AdmTrade.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmUser"
+  ]
+ },
+ "AdmTrades": {
+  "title": "交易流水",
+  "file": "admin/AdmTrades.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmTrade"
+  ]
+ },
+ "AdmUser": {
+  "title": "用户详情",
+  "file": "admin/AdmUser.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmUsers": {
+  "title": "用户管理",
+  "file": "admin/AdmUsers.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmUser"
+  ]
+ },
+ "AdmVersion": {
+  "title": "版本更新",
+  "file": "admin/AdmVersion.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "AdmWithdraw": {
+  "title": "提现 · 第一步审核",
+  "file": "admin/AdmWithdraw.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmWords",
+   "AdmTopup",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings",
+   "AdmUser"
+  ]
+ },
+ "AdmWords": {
+  "title": "敏感词",
+  "file": "admin/AdmWords.html",
+  "sameAs": null,
+  "links": [
+   "AdmHome",
+   "AdmUsers",
+   "AdmKyc",
+   "AdmGroups",
+   "AdmInvite",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmMoments",
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmAdjust",
+   "AdmFunds",
+   "AdmAccounts",
+   "AdmTrades",
+   "AdmPackets",
+   "AdmFreeze",
+   "AdmRisk",
+   "AdmNotice",
+   "AdmServices",
+   "AdmVersion",
+   "AdmRoles",
+   "AdmLogs",
+   "AdmSettings"
+  ]
+ },
+ "Agreement": {
+  "title": "协议",
+  "file": "app/Agreement.html",
+  "sameAs": null,
+  "links": [
+   "Settings"
+  ]
+ },
+ "Balance": {
+  "title": "零钱",
+  "file": "app/Balance.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "Bills",
+   "TopUp",
+   "Withdraw",
+   "Help"
+  ]
+ },
+ "BillDetail": {
+  "title": "账单详情",
+  "file": "app/BillDetail.html",
+  "sameAs": null,
+  "links": [
+   "Bills",
+   "Search",
+   "Help"
+  ]
+ },
+ "Bills": {
+  "title": "账单",
+  "file": "app/Bills.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "BillDetail"
+  ]
+ },
+ "Blacklist": {
+  "title": "黑名单",
+  "file": "app/Blacklist.html",
+  "sameAs": null,
+  "links": [
+   "Privacy"
+  ]
+ },
+ "Call": {
+  "title": "视频通话",
+  "file": "app/Call.html",
+  "sameAs": null,
+  "links": [
+   "Chat"
+  ]
+ },
+ "Cards": {
+  "title": "银行卡",
+  "file": "app/Cards.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "AddCard"
+  ]
+ },
+ "ChangePhone": {
+  "title": "换手机号",
+  "file": "app/ChangePhone.html",
+  "sameAs": null,
+  "links": [
+   "Security"
+  ]
+ },
+ "ChangePwd": {
+  "title": "登录密码",
+  "file": "app/ChangePwd.html",
+  "sameAs": null,
+  "links": [
+   "Security",
+   "Recover"
+  ]
+ },
+ "Chat": {
+  "title": "单聊",
+  "file": "app/Chat.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "Call",
+   "ChatInfo",
+   "Forward",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
+   "FriendCard",
+   "SendLocation",
+   "SendPacket",
+   "Transfer"
+  ]
+ },
+ "ChatInfo": {
+  "title": "聊天设置",
+  "file": "app/ChatInfo.html",
+  "sameAs": null,
+  "links": [
+   "Chat",
+   "FriendCard",
+   "NewGroup",
+   "Search",
+   "Media",
+   "Remark",
+   "Report"
+  ]
+ },
+ "ChatMore": {
+  "title": "单聊 · 更多功能",
+  "file": "app/ChatMore.html",
+  "sameAs": "Chat",
+  "links": []
+ },
+ "ChatPacket": {
+  "title": "单聊 · 拆红包",
+  "file": "app/ChatPacket.html",
+  "sameAs": "Chat",
+  "links": []
+ },
+ "ChatVoice": {
+  "title": "单聊 · 按住说话",
+  "file": "app/ChatVoice.html",
+  "sameAs": "Chat",
+  "links": []
+ },
+ "CloseAccount": {
+  "title": "注销账号",
+  "file": "app/CloseAccount.html",
+  "sameAs": null,
+  "links": [
+   "Security",
+   "Withdraw"
+  ]
+ },
+ "Code": {
+  "title": "输入验证码",
+  "file": "app/Code.html",
+  "sameAs": null,
+  "links": [
+   "Login",
+   "Main"
+  ]
+ },
+ "Contacts": {
+  "title": "通讯录",
+  "file": "app/Contacts.html",
+  "sameAs": null,
+  "links": [
+   "AddFriend",
+   "Main",
+   "Discover",
+   "Me",
+   "Chat",
+   "FriendCard",
+   "NewFriends",
+   "Group",
+   "Tags",
+   "Services"
+  ]
+ },
+ "Devices": {
+  "title": "登录过的设备",
+  "file": "app/Devices.html",
+  "sameAs": null,
+  "links": [
+   "Security"
+  ]
+ },
+ "Discover": {
+  "title": "发现",
+  "file": "app/Discover.html",
+  "sameAs": null,
+  "links": [
+   "Search",
+   "Moments",
+   "Scan",
+   "Services",
+   "Main",
+   "Contacts",
+   "Me"
+  ]
+ },
+ "Elder": {
+  "title": "大字版 · 消息",
+  "file": "app/Elder.html",
+  "sameAs": null,
+  "links": [
+   "Call",
+   "Contacts",
+   "ElderChat",
+   "Me"
+  ]
+ },
+ "ElderChat": {
+  "title": "大字版 · 聊天",
+  "file": "app/ElderChat.html",
+  "sameAs": null,
+  "links": [
+   "Elder",
+   "Call"
+  ]
+ },
+ "EmptyStates": {
+  "title": "空白、断网等（6 种）",
+  "file": "app/EmptyStates.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "AddFriend",
+   "Scan",
+   "Settings",
+   "LoginPwd",
+   "Recover",
+   "SendPacket",
+   "Wallet",
+   "Help",
+   "About"
+  ]
+ },
+ "FaceCheck": {
+  "title": "刷脸确认",
+  "file": "app/FaceCheck.html",
+  "sameAs": null,
+  "links": [
+   "PaySettings",
+   "SetPin"
+  ]
+ },
+ "FaceGroup": {
+  "title": "面对面建群",
+  "file": "app/FaceGroup.html",
+  "sameAs": null,
+  "links": [
+   "AddFriend",
+   "Group"
+  ]
+ },
+ "Favorites": {
+  "title": "收藏",
+  "file": "app/Favorites.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "NoteEdit"
+  ]
+ },
+ "FileView": {
+  "title": "文件",
+  "file": "app/FileView.html",
+  "sameAs": null,
+  "links": [
+   "Media",
+   "Forward"
+  ]
+ },
+ "ForgotPin": {
+  "title": "忘记支付密码",
+  "file": "app/ForgotPin.html",
+  "sameAs": null,
+  "links": [
+   "PaySettings",
+   "FaceCheck",
+   "SetPin"
+  ]
+ },
+ "Forward": {
+  "title": "转发",
+  "file": "app/Forward.html",
+  "sameAs": null,
+  "links": [
+   "Chat"
+  ]
+ },
+ "FreezeWallet": {
+  "title": "冻结零钱",
+  "file": "app/FreezeWallet.html",
+  "sameAs": null,
+  "links": [
+   "PaySettings",
+   "FaceCheck"
+  ]
+ },
+ "FriendCard": {
+  "title": "好友资料",
+  "file": "app/FriendCard.html",
+  "sameAs": null,
+  "links": [
+   "Contacts",
+   "Chat",
+   "VoiceCall",
+   "Call",
+   "Remark",
+   "Moments"
+  ]
+ },
+ "Group": {
+  "title": "群聊",
+  "file": "app/Group.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "GroupInfo",
+   "GroupNotice",
+   "Forward",
+   "PacketDetail",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
+   "FriendCard",
+   "Call",
+   "SendLocation",
+   "SendPacket",
+   "Transfer"
+  ]
+ },
+ "GroupAdmin": {
+  "title": "群管理",
+  "file": "app/GroupAdmin.html",
+  "sameAs": null,
+  "links": [
+   "GroupInfo",
+   "Members",
+   "Main"
+  ]
+ },
+ "GroupInfo": {
+  "title": "群设置",
+  "file": "app/GroupInfo.html",
+  "sameAs": null,
+  "links": [
+   "Group",
+   "FriendCard",
+   "NewGroup",
+   "Members",
+   "GroupNotice",
+   "GroupQR",
+   "GroupAdmin",
+   "Main"
+  ]
+ },
+ "GroupNotice": {
+  "title": "群公告",
+  "file": "app/GroupNotice.html",
+  "sameAs": null,
+  "links": [
+   "Group"
+  ]
+ },
+ "GroupQR": {
+  "title": "群二维码",
+  "file": "app/GroupQR.html",
+  "sameAs": null,
+  "links": [
+   "GroupInfo"
+  ]
+ },
+ "Help": {
+  "title": "帮助与反馈",
+  "file": "app/Help.html",
+  "sameAs": null,
+  "links": [
+   "Settings"
+  ]
+ },
+ "Incoming": {
+  "title": "来电",
+  "file": "app/Incoming.html",
+  "sameAs": null,
+  "links": [
+   "Chat",
+   "VoiceCall",
+   "Call"
+  ]
+ },
+ "Invite": {
+  "title": "邀请朋友",
+  "file": "app/Invite.html",
+  "sameAs": null,
+  "links": [
+   "Me"
+  ]
+ },
+ "Login": {
+  "title": "手机号登录",
+  "file": "app/Login.html",
+  "sameAs": null,
+  "links": [
+   "Code",
+   "LoginPwd",
+   "RegisterSms",
+   "Agreement"
+  ]
+ },
+ "LoginPwd": {
+  "title": "密码登录",
+  "file": "app/LoginPwd.html",
+  "sameAs": null,
+  "links": [
+   "Register",
+   "Recover",
+   "Login",
+   "Agreement",
+   "Main"
+  ]
+ },
+ "Logo": {
+  "title": "Logo",
+  "file": "app/Logo.html",
+  "sameAs": null,
+  "links": []
+ },
+ "Main": {
+  "title": "消息",
+  "file": "app/Main.html",
+  "sameAs": null,
+  "links": [
+   "Scan",
+   "Search",
+   "Contacts",
+   "Discover",
+   "Me",
+   "Chat",
+   "Group",
+   "NewGroup",
+   "AddFriend",
+   "PayCode"
+  ]
+ },
+ "Me": {
+  "title": "我",
+  "file": "app/Me.html",
+  "sameAs": null,
+  "links": [
+   "MyInfo",
+   "MyQR",
+   "PayCode",
+   "Wallet",
+   "MyMoments",
+   "Invite",
+   "Favorites",
+   "Stickers",
+   "Elder",
+   "Security",
+   "Settings",
+   "Main",
+   "Contacts",
+   "Discover"
+  ]
+ },
+ "Media": {
+  "title": "照片视频和文件",
+  "file": "app/Media.html",
+  "sameAs": null,
+  "links": [
+   "ChatInfo",
+   "Viewer",
+   "FileView"
+  ]
+ },
+ "Members": {
+  "title": "群成员",
+  "file": "app/Members.html",
+  "sameAs": null,
+  "links": [
+   "GroupInfo",
+   "NewGroup",
+   "FriendCard"
+  ]
+ },
+ "MomentDetail": {
+  "title": "动态详情",
+  "file": "app/MomentDetail.html",
+  "sameAs": null,
+  "links": [
+   "Moments",
+   "Viewer"
+  ]
+ },
+ "Moments": {
+  "title": "朋友动态",
+  "file": "app/Moments.html",
+  "sameAs": null,
+  "links": [
+   "Discover",
+   "PostMoment",
+   "MomentDetail"
+  ]
+ },
+ "MyInfo": {
+  "title": "个人信息",
+  "file": "app/MyInfo.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "MyQR"
+  ]
+ },
+ "MyMoments": {
+  "title": "我的动态",
+  "file": "app/MyMoments.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "PostMoment"
+  ]
+ },
+ "MyQR": {
+  "title": "我的二维码",
+  "file": "app/MyQR.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "Scan"
+  ]
+ },
+ "NewFriends": {
+  "title": "新的朋友",
+  "file": "app/NewFriends.html",
+  "sameAs": null,
+  "links": [
+   "Contacts",
+   "AddFriend",
+   "FriendCard"
+  ]
+ },
+ "NewGroup": {
+  "title": "发起群聊",
+  "file": "app/NewGroup.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "Group"
+  ]
+ },
+ "NoteEdit": {
+  "title": "新建笔记",
+  "file": "app/NoteEdit.html",
+  "sameAs": null,
+  "links": [
+   "Favorites"
+  ]
+ },
+ "Notify": {
+  "title": "消息通知",
+  "file": "app/Notify.html",
+  "sameAs": null,
+  "links": [
+   "Settings",
+   "Members"
+  ]
+ },
+ "PacketDetail": {
+  "title": "红包详情",
+  "file": "app/PacketDetail.html",
+  "sameAs": null,
+  "links": [
+   "Group",
+   "Bills",
+   "Balance"
+  ]
+ },
+ "PayCode": {
+  "title": "付款码",
+  "file": "app/PayCode.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "ReceiveCode"
+  ]
+ },
+ "PaySettings": {
+  "title": "支付安全",
+  "file": "app/PaySettings.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "RealName",
+   "SetPin",
+   "ForgotPin",
+   "FreezeWallet"
+  ]
+ },
+ "PayStates": {
+  "title": "付款异常（7 种）",
+  "file": "app/PayStates.html",
+  "sameAs": null,
+  "links": [
+   "Transfer",
+   "TopUp",
+   "TransferPin",
+   "ForgotPin",
+   "ServiceChat",
+   "Chat",
+   "PaySettings",
+   "RealName",
+   "Wallet"
+  ]
+ },
+ "PhoneContacts": {
+  "title": "手机联系人",
+  "file": "app/PhoneContacts.html",
+  "sameAs": null,
+  "links": [
+   "AddFriend"
+  ]
+ },
+ "PostMoment": {
+  "title": "发动态",
+  "file": "app/PostMoment.html",
+  "sameAs": null,
+  "links": [
+   "Moments",
+   "Forward"
+  ]
+ },
+ "Privacy": {
+  "title": "隐私",
+  "file": "app/Privacy.html",
+  "sameAs": null,
+  "links": [
+   "Settings",
+   "Forward",
+   "Blacklist"
+  ]
+ },
+ "RealName": {
+  "title": "实名认证",
+  "file": "app/RealName.html",
+  "sameAs": null,
+  "links": [
+   "PaySettings",
+   "FaceCheck"
+  ]
+ },
+ "ReceiveCode": {
+  "title": "收款码",
+  "file": "app/ReceiveCode.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "PayCode",
+   "Bills"
+  ]
+ },
+ "ReceiveTransfer": {
+  "title": "收款",
+  "file": "app/ReceiveTransfer.html",
+  "sameAs": null,
+  "links": [
+   "Chat"
+  ]
+ },
+ "Recover": {
+  "title": "找回账号",
+  "file": "app/Recover.html",
+  "sameAs": null,
+  "links": [
+   "LoginPwd",
+   "FaceCheck",
+   "Help",
+   "Main"
+  ]
+ },
+ "Register": {
+  "title": "注册 · 版本 1（不用短信）",
+  "file": "app/Register.html",
+  "sameAs": null,
+  "links": [
+   "Agreement",
+   "SetProfile",
+   "Login",
+   "LoginPwd"
+  ]
+ },
+ "RegisterSms": {
+  "title": "注册 · 版本 2（短信验证码）",
+  "file": "app/RegisterSms.html",
+  "sameAs": "Register",
+  "links": []
+ },
+ "Remark": {
+  "title": "备注和标签",
+  "file": "app/Remark.html",
+  "sameAs": null,
+  "links": [
+   "FriendCard"
+  ]
+ },
+ "Report": {
+  "title": "投诉",
+  "file": "app/Report.html",
+  "sameAs": null,
+  "links": [
+   "ChatInfo",
+   "Chat"
+  ]
+ },
+ "Scan": {
+  "title": "扫一扫",
+  "file": "app/Scan.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "MyQR"
+  ]
+ },
+ "Search": {
+  "title": "搜索",
+  "file": "app/Search.html",
+  "sameAs": null,
+  "links": [
+   "Main",
+   "FriendCard",
+   "Group",
+   "Chat",
+   "FileView"
+  ]
+ },
+ "Security": {
+  "title": "账号与安全",
+  "file": "app/Security.html",
+  "sameAs": null,
+  "links": [
+   "Settings",
+   "ChangePhone",
+   "ChangePwd",
+   "Forward",
+   "Devices",
+   "CloseAccount",
+   "LoginPwd"
+  ]
+ },
+ "SendLocation": {
+  "title": "发送位置",
+  "file": "app/SendLocation.html",
+  "sameAs": null,
+  "links": [
+   "Chat"
+  ]
+ },
+ "SendPacket": {
+  "title": "发红包",
+  "file": "app/SendPacket.html",
+  "sameAs": null,
+  "links": [
+   "Group",
+   "PacketDetail",
+   "NewGroup",
+   "ForgotPin",
+   "TopUp"
+  ]
+ },
+ "ServiceChat": {
+  "title": "支付助手",
+  "file": "app/ServiceChat.html",
+  "sameAs": null,
+  "links": [
+   "Services",
+   "ReceiveTransfer",
+   "BillDetail"
+  ]
+ },
+ "Services": {
+  "title": "服务号",
+  "file": "app/Services.html",
+  "sameAs": null,
+  "links": [
+   "Contacts",
+   "ServiceChat",
+   "Help"
+  ]
+ },
+ "SetPin": {
+  "title": "设置支付密码",
+  "file": "app/SetPin.html",
+  "sameAs": null,
+  "links": [
+   "PaySettings"
+  ]
+ },
+ "SetProfile": {
+  "title": "设置资料",
+  "file": "app/SetProfile.html",
+  "sameAs": null,
+  "links": [
+   "Code",
+   "Main"
+  ]
+ },
+ "Settings": {
+  "title": "设置",
+  "file": "app/Settings.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "Security",
+   "Privacy",
+   "PaySettings",
+   "Notify",
+   "Elder",
+   "Storage",
+   "Help",
+   "About",
+   "LoginPwd",
+   "Login"
+  ]
+ },
+ "Spec": {
+  "title": "颜色与组件",
+  "file": "app/Spec.html",
+  "sameAs": null,
+  "links": []
+ },
+ "Stickers": {
+  "title": "表情",
+  "file": "app/Stickers.html",
+  "sameAs": null,
+  "links": [
+   "Me"
+  ]
+ },
+ "Storage": {
+  "title": "存储空间",
+  "file": "app/Storage.html",
+  "sameAs": null,
+  "links": [
+   "Settings",
+   "Media"
+  ]
+ },
+ "Tags": {
+  "title": "标签",
+  "file": "app/Tags.html",
+  "sameAs": null,
+  "links": [
+   "Contacts"
+  ]
+ },
+ "TopUp": {
+  "title": "充值",
+  "file": "app/TopUp.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "TopUpPay"
+  ]
+ },
+ "TopUpPay": {
+  "title": "充值 · 转账和上传凭证",
+  "file": "app/TopUpPay.html",
+  "sameAs": null,
+  "links": [
+   "TopUp",
+   "TopUpPin"
+  ]
+ },
+ "TopUpPin": {
+  "title": "充值 · 进度",
+  "file": "app/TopUpPin.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "Help"
+  ]
+ },
+ "Transfer": {
+  "title": "转账",
+  "file": "app/Transfer.html",
+  "sameAs": null,
+  "links": [
+   "Chat",
+   "ForgotPin",
+   "TopUp"
+  ]
+ },
+ "TransferDone": {
+  "title": "转账 · 完成",
+  "file": "app/TransferDone.html",
+  "sameAs": "Transfer",
+  "links": []
+ },
+ "TransferPin": {
+  "title": "转账 · 支付密码",
+  "file": "app/TransferPin.html",
+  "sameAs": "Transfer",
+  "links": []
+ },
+ "Viewer": {
+  "title": "看图片",
+  "file": "app/Viewer.html",
+  "sameAs": null,
+  "links": [
+   "Media",
+   "Forward"
+  ]
+ },
+ "VoiceCall": {
+  "title": "语音通话",
+  "file": "app/VoiceCall.html",
+  "sameAs": null,
+  "links": [
+   "Chat"
+  ]
+ },
+ "Wallet": {
+  "title": "钱包",
+  "file": "app/Wallet.html",
+  "sameAs": null,
+  "links": [
+   "Me",
+   "Bills",
+   "Balance",
+   "TopUp",
+   "Withdraw",
+   "PayCode",
+   "Transfer",
+   "SendPacket",
+   "Cards",
+   "PaySettings",
+   "BillDetail"
+  ]
+ },
+ "WebBills": {
+  "title": "账单",
+  "file": "web/WebBills.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebWallet",
+   "WebLogin"
+  ]
+ },
+ "WebCall": {
+  "title": "多人视频通话",
+  "file": "web/WebCall.html",
+  "sameAs": null,
+  "links": [
+   "WebChat",
+   "WebContacts"
+  ]
+ },
+ "WebChat": {
+  "title": "聊天",
+  "file": "web/WebChat.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebContacts",
+   "WebMoments",
+   "WebWallet",
+   "WebLogin",
+   "WebVoice",
+   "WebCall"
+  ]
+ },
+ "WebContacts": {
+  "title": "通讯录",
+  "file": "web/WebContacts.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebChat",
+   "WebMoments",
+   "WebWallet",
+   "WebLogin",
+   "WebVoice",
+   "WebCall"
+  ]
+ },
+ "WebLogin": {
+  "title": "登录",
+  "file": "web/WebLogin.html",
+  "sameAs": null,
+  "links": [
+   "WebChat",
+   "WebRegister"
+  ]
+ },
+ "WebMoments": {
+  "title": "动态",
+  "file": "web/WebMoments.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebChat",
+   "WebContacts",
+   "WebWallet",
+   "WebLogin"
+  ]
+ },
+ "WebPay": {
+  "title": "付款确认",
+  "file": "web/WebPay.html",
+  "sameAs": "WebChat",
+  "links": []
+ },
+ "WebRegister": {
+  "title": "注册 · 版本 1（不用短信）",
+  "file": "web/WebRegister.html",
+  "sameAs": null,
+  "links": [
+   "WebLogin",
+   "WebChat",
+   "Login",
+   "LoginPwd"
+  ]
+ },
+ "WebRegisterSms": {
+  "title": "注册 · 版本 2（短信验证码）",
+  "file": "web/WebRegisterSms.html",
+  "sameAs": "WebRegister",
+  "links": []
+ },
+ "WebSettings": {
+  "title": "设置",
+  "file": "web/WebSettings.html",
+  "sameAs": null,
+  "links": [
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebWallet",
+   "WebLogin"
+  ]
+ },
+ "WebStates": {
+  "title": "异常状态（5 种）",
+  "file": "web/WebStates.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebWallet",
+   "WebLogin"
+  ]
+ },
+ "WebVoice": {
+  "title": "语音通话",
+  "file": "web/WebVoice.html",
+  "sameAs": null,
+  "links": [
+   "WebCall",
+   "WebChat"
+  ]
+ },
+ "WebWallet": {
+  "title": "钱包",
+  "file": "web/WebWallet.html",
+  "sameAs": null,
+  "links": [
+   "WebSettings",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebLogin",
+   "WebPay",
+   "WebBills"
+  ]
+ },
+ "Withdraw": {
+  "title": "提现",
+  "file": "app/Withdraw.html",
+  "sameAs": null,
+  "links": [
+   "Wallet",
+   "Cards",
+   "WithdrawDone"
+  ]
+ },
+ "WithdrawDone": {
+  "title": "提现进度",
+  "file": "app/WithdrawDone.html",
+  "sameAs": null,
+  "links": [
+   "Wallet"
+  ]
+ }
+}

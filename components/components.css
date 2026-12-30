@@ -1,0 +1,139 @@
+/*
+ * 公共组件样式。数值取自页面源码，全部引用 tokens/tokens.css 的变量。
+ * 预览：直接打开 components/index.html，可切换浅色、长辈模式和深色参考。
+ */
+.im { font-family: var(--font); color: var(--ink) }
+.im button { font-family: inherit; cursor: pointer }
+.im svg { flex-shrink: 0 }
+
+/* ---------- 顶栏 ---------- */
+.navbar { display: flex; align-items: center; height: var(--size-navbar); box-sizing: border-box; padding: 44px 4px 0; background: var(--surface-bar); border-bottom: 1px solid var(--divider) }
+.navbar h1 { flex: 1; margin: 0; font: var(--text-nav-title); text-align: center }
+.navbar .slot { display: flex; width: 88px }
+.navbar .slot:last-child { justify-content: flex-end }
+.icon-btn { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center }
+
+/* ---------- 底栏 ---------- */
+.tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--size-tabbar); box-sizing: border-box; padding-bottom: 20px; border-top: 1px solid var(--divider); background: var(--surface-bar) }
+.tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: var(--text-tab); color: var(--ink-muted); text-decoration: none }
+.tabbar a[aria-current] { font-weight: 500; color: var(--brand-text) }
+.tabbar .badge { position: absolute; top: 6px; left: calc(50% + 5px) }
+[data-mode="elder"] .tabbar { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 104px }
+[data-mode="elder"] .tabbar a { gap: 4px; font-size: 19px }
+[data-mode="elder"] .tabbar a[aria-current] { font-weight: 600 }
+
+/* ---------- 搜索框 ---------- */
+.search { display: flex; align-items: center; gap: 8px; height: var(--size-search); padding: 0 12px; border-radius: var(--radius-search); background: var(--surface-pressed); color: var(--ink-muted); font-size: 15px }
+
+/* ---------- 会话列表 ---------- */
+.conv { display: flex; align-items: center; gap: 12px; height: var(--size-row-conversation); padding-left: 16px; background: var(--surface-bar); color: var(--ink); text-decoration: none }
+.conv.pinned { background: var(--surface-page) }
+.conv > img, .conv > .group-avatar { width: var(--size-avatar-list); height: var(--size-avatar-list); border-radius: var(--radius-avatar-48); flex-shrink: 0 }
+.group-avatar { box-sizing: border-box; padding: 2px; overflow: hidden; background: var(--divider); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px }
+.group-avatar img { width: 100%; border-radius: 4px; display: block }
+.conv-main { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding-right: 16px; border-bottom: 1px solid var(--divider-list); display: flex; flex-direction: column; justify-content: center; gap: 5px }
+.conv-line { display: flex; align-items: center; gap: 6px }
+.conv-name { font: var(--text-list-name); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.conv-time { margin-left: auto; font: var(--text-time, var(--text-caption)); color: var(--ink-muted); white-space: nowrap }
+.conv-text { flex: 1; min-width: 0; font: var(--text-summary); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.conv-tag { font: var(--text-summary); color: var(--danger-text); white-space: nowrap }
+[data-mode="elder"] .conv { gap: 14px }
+
+/* ---------- 未读数 ---------- */
+.badge { min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: var(--radius-badge); background: var(--danger); color: var(--ink-on-brand); font-size: 12px; font-weight: 500; line-height: 20px; text-align: center }
+.badge.muted { background: var(--badge-muted); color: var(--badge-muted-ink) }
+[data-mode="elder"] .conv .badge { min-width: 32px; height: 32px; border-radius: 16px; font-size: 20px; line-height: 32px }
+
+/* ---------- 聊天 ---------- */
+.chat { background: var(--surface-chat); padding: 14px 12px; display: flex; flex-direction: column; gap: 14px }
+.note { text-align: center; font: var(--text-caption); color: var(--ink-muted) }
+.msg { display: flex; gap: 10px; align-items: flex-start }
+.msg.me { flex-direction: row-reverse }
+.msg > img { width: var(--size-avatar-chat); height: var(--size-avatar-chat); border-radius: var(--radius-avatar-40); flex-shrink: 0 }
+.msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 262px }
+.msg.me .msg-body { align-items: flex-end }
+[data-mode="elder"] .chat { padding: 18px 16px; gap: 18px }
+[data-mode="elder"] .msg > img { display: none } /* 大字版单聊不显示头像，气泡更宽 */
+[data-mode="elder"] .msg-body { max-width: 320px }
+
+/* 文字气泡 */
+.bubble { padding: 9px 13px; border-radius: var(--radius-bubble-other); background: var(--bubble-other); font: var(--text-chat-body); white-space: pre-wrap; overflow-wrap: anywhere }
+.me .bubble { border-radius: var(--radius-bubble-self); background: var(--bubble-self); color: var(--bubble-self-ink) }
+[data-mode="elder"] .bubble { padding: 13px 18px }
+.quote { padding: 5px 10px; border-radius: 8px; background: var(--quote-bg); color: var(--ink-label); font: var(--text-caption) }
+
+/* 语音条：宽度 = min(210, 78 + 秒数 × 4) px，用 --sec 传秒数 */
+.voice { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: min(210px, calc(78px + var(--sec) * 4px)); height: 42px; padding: 0 13px; border: 0; border-radius: var(--radius-bubble-other); background: var(--bubble-other); color: inherit; font-size: 16px }
+.voice svg { color: var(--brand-text) }
+.voice.playing svg { color: var(--danger) }
+.me .voice { flex-direction: row-reverse; border-radius: var(--radius-bubble-self); background: var(--bubble-self); color: var(--bubble-self-ink) }
+.me .voice svg { transform: scaleX(-1) }
+.voice-row { display: flex; align-items: center; gap: 6px }
+.unplayed { width: 8px; height: 8px; border-radius: 4px; background: var(--danger) }
+.text-btn { height: 44px; padding: 0 8px; border: 0; background: none; color: var(--brand-text); font-size: 14px }
+
+/* 图片 */
+.photo { display: block; width: 216px; height: 147px; border-radius: var(--radius-message-card) }
+
+/* 红包、转账、文件、名片共用一种卡片 */
+.card { width: 236px; padding: 0; border: 0; border-radius: var(--radius-message-card); overflow: hidden; text-align: left; background: var(--surface-card); color: var(--ink) }
+.card-main { display: flex; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 8px 14px }
+.card-title { font-size: 17px; font-weight: 500; line-height: 24px }
+.card-sub { font-size: 13px; line-height: 18px }
+.card-foot { height: 26px; padding: 0 14px; background: var(--card-foot); color: var(--card-foot-ink); font-size: 12px; line-height: 26px }
+.card.packet { background: var(--packet); color: var(--ink-on-brand) }
+.card.packet.opened { background: var(--packet-opened) }
+.card.packet .card-title { font-size: 16px; line-height: normal }
+.fu { width: 38px; height: 38px; box-sizing: border-box; border: 2px solid var(--packet-gold); border-radius: 7px; color: var(--packet-gold); display: grid; place-items: center; flex-shrink: 0; font-size: 21px; font-weight: 600 }
+.card.transfer { background: var(--transfer); color: var(--ink-on-brand) }
+
+/* ---------- 聊天输入栏 ---------- */
+.composer { display: flex; align-items: flex-end; padding: 6px 4px 26px; background: var(--surface-bar); border-top: 1px solid var(--divider) }
+.composer input, .composer .hold { flex: 1; min-width: 0; height: var(--size-input-chat); box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border-input); border-radius: var(--radius-input); background: var(--surface-card); color: var(--ink); font: 400 17px var(--font) }
+.composer .hold { font-size: 16px; font-weight: 500 }
+.composer .send { height: 44px; margin: 0 6px 0 2px; padding: 0 15px; border: 0; border-radius: 11px; background: var(--brand); color: var(--ink-on-brand); font-size: 16px; font-weight: 500 }
+
+/* ---------- 表单输入框 ---------- */
+.field { display: block; width: 100%; height: var(--size-input-form); box-sizing: border-box; padding: 0 13px; border: 1px solid var(--border-input); border-radius: var(--radius-input); background: var(--surface-card); color: var(--ink); font: 400 17px var(--font) }
+.field::placeholder, .composer input::placeholder { color: var(--ink-muted); opacity: 1 }
+.field-error { font-size: 14px; color: var(--danger-text) }
+
+/* ---------- 按钮 ---------- */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: var(--size-button-large); box-sizing: border-box; padding: 0 18px; border: 0; border-radius: var(--radius-button); font: var(--text-button) }
+.btn.primary { background: var(--brand); color: var(--ink-on-brand) }
+.btn.secondary { background: var(--brand-tint); color: var(--brand-press) }
+.btn.plain { background: var(--surface-pressed); color: var(--ink) }
+.btn.danger { background: var(--danger); color: var(--ink-on-brand) }
+[data-theme="dark"] .btn.secondary { color: var(--brand-text) }
+[data-mode="elder"] .btn { height: 84px; border-radius: 22px }
+
+/* ---------- 设置行和开关 ---------- */
+.cells { border-radius: var(--radius-card); background: var(--surface-card); overflow: hidden }
+.cell { display: flex; align-items: center; height: var(--size-row-cell); margin-left: 16px; padding-right: 12px; border-bottom: 1px solid var(--divider-card); font: var(--text-cell) }
+.cell:last-child { border-bottom: 0 }
+.cell > span:first-child { flex: 1 }
+.cell .value { font-size: 15px; color: var(--ink-muted); margin-right: 6px }
+.cell svg { color: var(--ink-faint) }
+.switch { width: 52px; height: 32px; box-sizing: border-box; padding: 3px; border: 0; border-radius: 16px; background: var(--switch-off); display: flex }
+.switch::after { content: ""; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF }
+.switch[aria-checked="true"] { background: var(--brand); justify-content: flex-end }
+
+/* ---------- 状态标签 ---------- */
+.tag { display: inline-block; padding: 2px 9px; border-radius: var(--radius-tag); font-size: 13px; line-height: 20px; white-space: nowrap }
+.tag.ok { background: var(--success-tint); color: var(--success-tint-ink) }
+.tag.wait { background: var(--tag-ext-bg); color: var(--tag-ext-ink) }
+.tag.bad { background: var(--danger-tint); color: var(--danger-tint-ink) }
+.tag.none { background: var(--surface-pressed); color: var(--ink-label) }
+
+/* ---------- 弹窗、底部选单、提示 ---------- */
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--mask) }
+.overlay.bottom { align-items: flex-end }
+.dialog { width: 318px; box-sizing: border-box; padding: 22px; border-radius: var(--radius-dialog); background: var(--surface-bar); display: flex; flex-direction: column; gap: 12px; text-align: center }
+.dialog h2 { margin: 0; font: var(--text-dialog-title) }
+.dialog p { margin: 0; font: var(--text-body); color: var(--ink-label) }
+.dialog-actions { display: flex; gap: 10px }
+.dialog-actions .btn { flex: 1; height: var(--size-button-dialog); border-radius: var(--radius-dialog-button); font-size: 16px }
+.sheet { width: 100%; padding: 20px 20px 34px; border-radius: var(--radius-sheet) }
+.sheet .option { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 4px; border: 0; border-top: 1px solid var(--divider-card); background: none; color: var(--ink); font-size: 17px; text-align: left; width: 100% }
+.sheet .option.red { color: var(--danger-text) }
+.toast { width: max-content; max-width: 300px; box-sizing: border-box; padding: 12px 18px; border-radius: 12px; background: #24231F; color: #FBFAF6; font-size: 15px; line-height: 22px; text-align: center }

@@ -1,0 +1,25 @@
+/* 网页版和管理后台：画板 1440 宽，自适应撑满窗口 */
+@import "../assets/fonts/noto-sans-sc.css";
+body { margin: 0 }
+a { color: #27508C }
+a:hover { color: #1B3A68 }
+button, input, select, textarea { font-family: inherit }
+
+/* 表格 */
+.t { border-collapse: separate; border-spacing: 0; overflow: clip; width: 100% }
+.t tbody tr:last-child > * { border-bottom: 0 !important }
+.t tbody tr:hover > * { background: #F8F6F0 }
+
+/* 侧栏菜单悬停 */
+.nav:hover { background: rgba(39,80,140,.08) }
+
+/* 窄窗口：侧栏变成顶部横条 */
+@media (max-width: 860px) {
+  .shell { flex-direction: column !important; height: auto !important; min-height: 100vh }
+  .rail { width: auto !important; flex-direction: row !important; overflow-x: auto }
+  .grow { display: none !important }
+  .side { width: auto !important; border-right: 0 !important }
+  .pane { min-height: 640px }
+  .opt { display: none !important }
+  .g { grid-template-columns: minmax(0,1fr) !important }
+}

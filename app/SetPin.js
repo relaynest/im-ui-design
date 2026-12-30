@@ -1,0 +1,14 @@
+// 设置支付密码：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
+const ACTS = {};
+class Component extends Page {
+  constructor(p) { super(p); this.state = { n: p.start === 'new' ? 1 : 0, c: '' }; }
+  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
+  vals() {
+    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const add = t => { if (t === ' ') return; const c = t === '⌫' ? S.c.slice(0, -1) : (S.c + t).slice(0, 6); if (c.length < 6) return this.setState({ c, e: '' }); if (S.n === 0) return this.setState({ n: 1, c: '', e: '' }); if (S.n === 1) return /^(\d)\1{5}$/.test(c) || '0123456789 9876543210'.includes(c) ? this.setState({ c: '', e: '太简单了，不要用连续或重复的数字' }) : this.setState({ n: 2, a: c, c: '', e: '' }); return c === S.a ? this.setState({ d: true, c: '' }) : this.setState({ n: 1, a: '', c: '', e: '两次不一样，请重新设置' }); };
+const keys = [...'123456789 0⌫'].map(t => ({ t: t === '⌫' ? '删除' : t, a: t === ' ' ? '空' : t, bg: t === ' ' ? 'transparent' : t === '⌫' ? '#D3CFC4' : '#FFFFFF', go: () => add(t) }));
+return { brand, keys, err: S.e, done: S.d, t: ['输入现在的支付密码', '设置新的支付密码', '再输入一次'][S.n], s: ['确认是你本人', '6 位数字，不要用生日', '确认没有输错'][S.n], dots: [0, 1, 2, 3, 4, 5].map(i => i < S.c.length ? '●' : '') };
+  }
+}
+
+Page.mount(Component);

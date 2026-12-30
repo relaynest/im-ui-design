@@ -1,0 +1,6 @@
+/* 规范展示页 */
+@import "../assets/fonts/noto-sans-sc.css";
+body { margin: 0 }
+a { color: #27508C }
+a:hover { color: #1B3A68 }
+button { font-family: inherit }

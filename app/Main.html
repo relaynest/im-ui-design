@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>消息</title>
+<link rel="icon" href="../assets/logo/logo.svg">
+<link rel="stylesheet" href="../shared/app.css">
+</head>
+<body>
+<template id="view">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FBFAF6; color: #24231F; font-family: 'PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans SC',sans-serif">
+<div style="height: 44px; flex-shrink: 0"></div>
+<div style="display: flex; align-items: center; justify-content: space-between; height: 52px; flex-shrink: 0; padding: 0 8px 0 20px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600">消息</h1>
+<div style="display: flex">
+<a href="Scan.html" aria-label="扫一扫" style="width: 44px; height: 44px; border: 0; background: none; color: #24231F; display: grid; place-items: center"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"></path></svg></a>
+<button aria-label="更多操作" data-on-click="toggleMenu" style="width: 44px; height: 44px; border: 0; background: none; color: #24231F; display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"></circle><path d="M12 8v8M8 12h8"></path></svg></button>
+</div>
+</div>
+<div style="padding: 2px 16px 0; flex-shrink: 0">
+<a href="Search.html" style="display: flex; align-items: center; gap: 8px; height: 40px; font-size: 15px; text-decoration: none; padding: 0 12px; border-radius: 10px; background: #EFEDE6; color: #68655E">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+搜索联系人、群聊、聊天记录</a>
+</div>
+<div style="display: flex; gap: 4px; padding: 0 8px; flex-shrink: 0">
+<template data-for="f in filters">
+<button data-on-click="f.pick" style="height: 44px; padding: 0 12px; border: 0; background: none; font-size: 15px; font-weight: {{ f.weight }}; color: {{ f.color }}">{{ f.label }}</button>
+</template>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none">
+<template data-for="r in rows">
+<template data-if="r.link"><a href="{{ r.link }}" data-on-contextmenu="r.hold" style="display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 0 0 16px; text-decoration: none; color: #24231F; background: {{ r.bg }}">
+<template data-if="r.img"><img alt="" src="{{ r.img }}" style="width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0"></template>
+<template data-if="r.group"><span style="width: 48px; height: 48px; box-sizing: border-box; padding: 2px; border-radius: 10px; overflow: hidden; background: #E5E2DB; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; flex-shrink: 0"><template data-for="g in r.group"><img alt="" src="{{ g }}" style="width: 21px; height: 21px; border-radius: 4px"></template></span></template>
+<template data-if="r.file"><span style="width: 48px; height: 48px; border-radius: 10px; background: {{ brand }}; color: #FFFFFF; display: grid; place-items: center; flex-shrink: 0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14h6M12.5 11.5L15 14l-2.500 2.500"></path></svg></span></template>
+<span style="flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding-right: 16px; border-bottom: 1px solid #E8E5DD; display: flex; flex-direction: column; justify-content: center; gap: 5px">
+<span style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 17px; font-weight: 500; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span>
+<template data-if="r.muted"><svg role="img" aria-label="免打扰" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#68655E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M6 9a6 6 0 0 1 10-4.500M18 10c0 4 1.500 6 2 7H8M4 17c1-1.500 2-3.500 2-7M10 20.500h4M3 3l18 18"></path></svg></template>
+<span style="margin-left: auto; font-size: 13px; color: #68655E; white-space: nowrap">{{ r.time }}</span>
+</span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; color: #68655E">
+<template data-if="r.tag"><span style="color: #B93527; white-space: nowrap">{{ r.tag }}</span></template>
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.text }}</span>
+<template data-if="r.badge"><span style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: {{ r.badgeBg }}; color: {{ r.badgeFg }}; font-size: 12px; font-weight: 500; line-height: 20px; text-align: center">{{ r.badge }}</span></template>
+</span>
+</span>
+</a></template><template data-if="r.plain"><button data-on-click="r.tap" data-on-contextmenu="r.hold" style="width: 100%; border: 0; text-align: left; font-family: inherit; display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 0 0 16px; text-decoration: none; color: #24231F; background: {{ r.bg }}">
+<template data-if="r.img"><img alt="" src="{{ r.img }}" style="width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0"></template>
+<template data-if="r.group"><span style="width: 48px; height: 48px; box-sizing: border-box; padding: 2px; border-radius: 10px; overflow: hidden; background: #E5E2DB; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; flex-shrink: 0"><template data-for="g in r.group"><img alt="" src="{{ g }}" style="width: 21px; height: 21px; border-radius: 4px"></template></span></template>
+<template data-if="r.file"><span style="width: 48px; height: 48px; border-radius: 10px; background: {{ brand }}; color: #FFFFFF; display: grid; place-items: center; flex-shrink: 0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14h6M12.5 11.5L15 14l-2.500 2.500"></path></svg></span></template>
+<span style="flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding-right: 16px; border-bottom: 1px solid #E8E5DD; display: flex; flex-direction: column; justify-content: center; gap: 5px">
+<span style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 17px; font-weight: 500; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span>
+<template data-if="r.muted"><svg role="img" aria-label="免打扰" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#68655E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M6 9a6 6 0 0 1 10-4.500M18 10c0 4 1.500 6 2 7H8M4 17c1-1.500 2-3.500 2-7M10 20.500h4M3 3l18 18"></path></svg></template>
+<span style="margin-left: auto; font-size: 13px; color: #68655E; white-space: nowrap">{{ r.time }}</span>
+</span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; color: #68655E">
+<template data-if="r.tag"><span style="color: #B93527; white-space: nowrap">{{ r.tag }}</span></template>
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.text }}</span>
+<template data-if="r.badge"><span style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: {{ r.badgeBg }}; color: {{ r.badgeFg }}; font-size: 12px; font-weight: 500; line-height: 20px; text-align: center">{{ r.badge }}</span></template>
+</span>
+</span>
+</button></template>
+</template><template data-if="none"><p style="margin: 0; padding: 90px 20px; text-align: center; color: #57544D">这里没有消息</p></template>
+</div>
+<nav aria-label="主导航" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 78px; flex-shrink: 0; box-sizing: border-box; padding-bottom: 20px; border-top: 1px solid #E5E2DB; background: #FBFAF6">
+<a href="Main.html" aria-current="page" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; text-decoration: none; color: {{ brand }}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.500c-5.200 0-9.300 3.500-9.300 8 0 2.500 1.300 4.700 3.300 6.200L5.300 21l4-1.900c.9.200 1.800.3 2.700.3 5.200 0 9.300-3.500 9.300-7.900s-4.100-8-9.300-8z"></path></svg>消息<span style="position: absolute; top: 4px; left: 54px; min-width: 18px; height: 18px; border-radius: 9px; background: #C23B2A; color: #FFFFFF; font-size: 12px; line-height: 18px; text-align: center">{{ total }}</span></a>
+<a href="Contacts.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; text-decoration: none; color: #68655E"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="15" height="18" rx="2.500"></rect><circle cx="12.500" cy="10" r="2.500"></circle><path d="M8.500 16.500c.6-1.800 2-2.700 4-2.700s3.400.9 4 2.700M3 8h3M3 12h3M3 16h3"></path></svg>通讯录</a>
+<a href="Discover.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; text-decoration: none; color: #68655E"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z"></path></svg>发现</a>
+<a href="Me.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; text-decoration: none; color: #68655E"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><circle cx="12" cy="8" r="4.300"></circle><path d="M4 20.500c.7-4.300 3.700-6.500 8-6.500s7.300 2.200 8 6.500"></path></svg>我</a>
+</nav>
+<template data-if="menu">
+<button aria-label="关闭菜单" data-on-click="toggleMenu" style="position: absolute; inset: 0; border: 0; background: rgba(36,35,31,.16)"></button>
+<div style="position: absolute; top: 96px; right: 12px; width: 168px; padding: 6px 0; border-radius: 14px; background: #FFFFFF; box-shadow: 0 10px 32px rgba(36,35,31,.2)">
+<template data-for="a in actions"><a href="{{ a.h }}" style="display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 18px; font-size: 16px; color: #24231F; text-decoration: none"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{ brand }}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.d }}"></path></svg>{{ a.label }}</a></template>
+</div>
+</template>
+<template data-if="u.open"><div style="position: absolute; inset: 0; z-index: 30; display: flex; align-items: {{ u.al }}; justify-content: center; background: rgba(36,35,31,.5)"><div role="dialog" aria-label="{{ u.title }}" style="width: {{ u.w }}; max-width: 100%; max-height: 88%; overflow-y: auto; box-sizing: border-box; padding: {{ u.pad }}; border-radius: {{ u.rad }}; background: #FBFAF6; color: #24231F; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; text-align: {{ u.ta }}">{{ u.title }}</h2><template data-if="u.text"><p style="margin: 0; font-size: 15px; line-height: 23px; color: #57544D; text-align: {{ u.ta }}">{{ u.text }}</p></template><template data-if="u.hasSel"><select aria-label="原因" value="{{ u.sel }}" data-on-change="u.onSel" style="height: 46px; padding: 0 10px; border: 1px solid #D8D4CA; border-radius: 11px; background: #FFFFFF; color: #24231F; font-size: 16px"><template data-for="o in u.sels"><option value="{{ o }}">{{ o }}</option></template></select></template><template data-if="u.input"><input aria-label="{{ u.title }}" value="{{ u.val }}" data-on-change="u.onVal" placeholder="{{ u.ph }}" style="height: 48px; box-sizing: border-box; padding: 0 13px; border: 1px solid #D8D4CA; border-radius: 11px; background: #FFFFFF; color: #24231F; font-size: 17px"></template><template data-if="u.err"><span role="alert" style="font-size: 14px; color: #B93527">{{ u.err }}</span></template><template data-if="u.hasOpts"><div style="display: flex; flex-direction: column"><template data-for="o in u.opts"><button data-on-click="o.go" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 4px; border: 0; border-top: 1px solid #EFEDE6; background: none; color: {{ o.c }}; font-size: 17px; text-align: left"><span>{{ o.t }}</span><span aria-hidden="true">{{ o.m }}</span></button></template></div></template><div style="display: flex; gap: 10px"><button data-on-click="u.close" style="flex: 1; height: 48px; border: 0; border-radius: 12px; background: #EFEDE6; color: #24231F; font-size: 16px; font-weight: 500">{{ u.no }}</button><template data-if="u.showOk"><button data-on-click="u.yes" style="flex: 1; height: 48px; border: 0; border-radius: 12px; background: {{ u.okBg }}; color: #FFFFFF; font-size: 16px; font-weight: 500">{{ u.ok }}</button></template><template data-if="u.showGo"><a href="{{ u.goHref }}" style="flex: 1; height: 48px; border-radius: 12px; background: {{ u.okBg }}; color: #FFFFFF; font-size: 16px; font-weight: 500; line-height: 48px; text-align: center; text-decoration: none">{{ u.ok }}</a></template></div></div></div></template>
+<template data-if="u.toast"><div role="status" style="position: absolute; left: 50%; bottom: 110px; z-index: 31; transform: translateX(-50%); width: max-content; max-width: 300px; box-sizing: border-box; padding: 12px 18px; border-radius: 12px; background: #24231F; color: #FBFAF6; font-size: 15px; line-height: 22px; text-align: center">{{ u.toast }}</div></template>
+</div>
+</template>
+<script src="../shared/page.js"></script>
+<script src="Main.js"></script>
+</body>
+</html>

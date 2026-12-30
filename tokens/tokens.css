@@ -1,0 +1,170 @@
+/* 设计变量。改动时和 tokens.json 保持一致 */
+:root {
+
+  /* 品牌 */
+  --brand: #27508C; /* 主按钮、选中、开关打开、链接 */
+  --brand-text: #27508C; /* 蓝色文字：链接、选中的筛选和底栏 */
+  --brand-press: #1B3A68; /* 链接悬停；浅蓝底上的文字；后台侧栏底色 */
+  --brand-tint: #DCE6F3; /* 次按钮、选中会话、文件图标底 */
+  --ink-on-brand: #FFFFFF; /* 主色和红色上的文字 */
+
+  /* 背景 */
+  --surface-bar: #FBFAF6; /* 暖白。页面底、顶栏、底栏、输入栏、会话列表、弹窗 */
+  --surface-page: #F4F2EC; /* 米灰。设置类分组页的底；置顶会话整行 */
+  --surface-chat: #F4F2EC; /* 米灰。聊天背景 */
+  --surface-card: #FFFFFF; /* 白卡片、输入框 */
+  --surface-pressed: #EFEDE6; /* 搜索框、灰色按钮、更多功能图标底 */
+  --mask: rgba(36,35,31,0.5); /* 弹窗后面的遮罩 */
+
+  /* 聊天 */
+  --bubble-self: #DCE6F3; /* 自己的气泡，淡蓝 */
+  --bubble-self-ink: #24231F; /* 自己气泡上的文字 */
+  --bubble-other: #FFFFFF; /* 对方的气泡 */
+  --quote-bg: #E9E6DE; /* 气泡下方的引用块 */
+
+  /* 文字 */
+  --ink: #24231F; /* 标题、正文 */
+  --ink-label: #57544D; /* 说明文字、表单标签 */
+  --ink-muted: #68655E; /* 时间、摘要、未选中的底栏 */
+  --ink-faint: #8A867C; /* 右箭头图标，不用于文字 */
+
+  /* 线条 */
+  --divider: #E5E2DB; /* 顶栏下边、底栏上边、分栏 */
+  --divider-list: #E8E5DD; /* 会话列表行分割线 */
+  --divider-card: #EFEDE6; /* 白卡片里的行分割线 */
+  --border-input: #D8D4CA; /* 输入框、下拉框、按住说话 */
+
+  /* 状态 */
+  --danger: #C23B2A; /* 未读红点、删除按钮 */
+  --danger-text: #B93527; /* [有人@我]、[草稿]、报错文字、退出登录 */
+  --danger-tint: #F8E1DC; /* 「已封号、已拒绝」标签底 */
+  --danger-tint-ink: #9E2C1F; /* 同上标签文字 */
+  --success-tint-ink: #1F5A3C; /* 「正常、已认证」标签文字 */
+  --success-tint: #DDEBE1; /* 「正常、已认证」标签底 */
+  --warning: #B87A1E; /* 待处理的大图标底 */
+  --tag-ext-bg: #F6E7CC; /* 「待审核、示例数据」标签底 */
+  --tag-ext-ink: #6F4A0C; /* 同上标签文字 */
+  --badge-muted: #E5E2DB; /* 免打扰会话的未读数底 */
+  --badge-muted-ink: #57544D; /* 免打扰会话的未读数 */
+  --switch-off: #C9C5BA; /* 开关关闭 */
+
+  /* 红包和转账 */
+  --packet: #C23B2A; /* 红包卡片和拆红包页 */
+  --packet-opened: #A5574A; /* 已领取的红包卡片 */
+  --packet-gold: #FBE9D0; /* 「福」字框、「启」按钮、横线 */
+  --packet-gold-ink: #B02F20; /* 「启」字 */
+  --packet-cloud: #D0503C; /* 拆红包页底部的云纹线 */
+  --transfer: #27508C; /* 转账卡片 */
+  --card-foot: #FBFAF6; /* 红包、转账卡片底部一条 */
+  --card-foot-ink: #68655E; /* 底部一条的文字 */
+
+  /* 字体 */
+  --font: 'PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans SC',sans-serif;
+  --text-page-title: 600 24px/normal var(--font); /* 消息、通讯录、发现等一级页标题 */
+  --text-nav-title: 600 17px/normal var(--font); /* 二级页顶栏标题 */
+  --text-dialog-title: 600 18px/26px var(--font); /* 弹窗标题 */
+  --text-list-name: 500 17px/22px var(--font); /* 会话名、联系人名 */
+  --text-chat-body: 400 17px/24px var(--font); /* App 聊天正文 */
+  --text-chat-body-web: 400 16px/25px var(--font); /* 网页版聊天正文 */
+  --text-cell: 400 17px/normal var(--font); /* 设置行、表单行 */
+  --text-button: 500 17px/normal var(--font); /* 大按钮 */
+  --text-body: 400 15px/23px var(--font); /* 说明文字 */
+  --text-summary: 400 14px/20px var(--font); /* 会话摘要 */
+  --text-caption: 400 13px/18px var(--font); /* 时间、昵称、系统提示 */
+  --text-tab: 400 12px/normal var(--font); /* 底栏文字，选中 500；未读数 */
+  --text-admin-title: 600 21px/normal var(--font); /* 后台页面标题 */
+  --text-admin-body: 400 15px/normal var(--font); /* 后台表格、筛选 */
+  --text-amount: 600 46px/normal var(--font); /* 零钱、红包金额 */
+
+  /* 圆角 */
+  --radius-badge: 10px;
+  --radius-tag: 7px;
+  --radius-avatar-40: 9px;
+  --radius-avatar-48: 10px;
+  --radius-search: 10px;
+  --radius-input: 11px;
+  --radius-message-card: 12px;
+  --radius-dialog-button: 12px;
+  --radius-button: 13px;
+  --radius-card: 16px;
+  --radius-dialog: 18px;
+  --radius-sheet: 22px 22px 0 0;
+  --radius-bubble-other: 4px 14px 14px 14px;
+  --radius-bubble-self: 14px 4px 14px 14px;
+  --radius-elder-avatar: 14px;
+
+  /* 阴影 */
+  --shadow-menu: 0 10px 32px rgba(36,35,31,.2);
+  --shadow-packet-open: 0 6px 18px rgba(80,14,6,.35);
+
+  /* 尺寸 */
+  --size-status-bar: 44px;
+  --size-navbar: 92px;
+  --size-tabbar: 78px;
+  --size-row-conversation: 72px;
+  --size-row-cell: 54px;
+  --size-touch: 44px;
+  --size-avatar-list: 48px;
+  --size-avatar-chat: 40px;
+  --size-search: 40px;
+  --size-input-chat: 44px;
+  --size-input-form: 48px;
+  --size-button-large: 54px;
+  --size-button-dialog: 48px;
+  --size-web-rail: 76px;
+  --size-admin-rail: 212px;
+  --size-web-topbar: 68px;
+}
+
+/* 深色：现有项目的深色配色，画布没有深色页面。没列出的变量没有设计过深色值，沿用浅色 */
+[data-theme="dark"] {
+  --brand: #4473B8;
+  --brand-text: #8FAEDA;
+  --brand-press: #3A68AB;
+  --brand-tint: #1F2A3A;
+  --ink-on-brand: #FFFFFF;
+  --surface-bar: #1A1916;
+  --surface-page: #141310;
+  --surface-chat: #141310;
+  --surface-card: #201F1B;
+  --surface-pressed: #2D2B26;
+  --mask: rgba(0,0,0,0.6);
+  --bubble-self: #2A4468;
+  --bubble-self-ink: #EEF3F9;
+  --bubble-other: #2D2B26;
+  --quote-bg: #262420;
+  --ink: #ECE9E1;
+  --ink-label: #CFCABD;
+  --ink-muted: #A8A398;
+  --ink-faint: #6B675D;
+  --divider: #34312B;
+  --divider-list: #34312B;
+  --divider-card: #34312B;
+  --border-input: #34312B;
+  --danger: #C23B2A;
+  --danger-text: #F08B7D;
+  --danger-tint: #3A1C17;
+  --danger-tint-ink: #F0B0A4;
+  --warning: #E0A04A;
+  --tag-ext-bg: #3A2C14;
+  --tag-ext-ink: #E9C48F;
+  --badge-muted: #34312B;
+  --badge-muted-ink: #A8A398;
+  --packet: #C23B2A;
+  --transfer: #27508C;
+  --card-foot: #2D2B26;
+  --card-foot-ink: #A8A398;
+}
+
+/* 长辈模式：颜色不变，只放大字号和尺寸。值取自「大字版 · 消息」「大字版 · 聊天」 */
+[data-mode="elder"] {
+  --text-nav-title: 600 26px/normal var(--font); /* 聊天页标题 */
+  --text-list-name: 600 25px/34px var(--font); /* 联系人名 */
+  --text-chat-body: 400 25px/37px var(--font); /* 聊天正文 */
+  --text-summary: 400 20px/32px var(--font); /* 消息摘要 */
+  --text-time: 400 17px/normal var(--font); /* 时间 */
+  --text-button: 600 27px/normal var(--font); /* 按住说话 */
+  --size-row-conversation: 102px;
+  --size-avatar-list: 68px;
+  --radius-avatar-48: 14px;
+}

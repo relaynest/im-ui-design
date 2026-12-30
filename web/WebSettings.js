@@ -1,0 +1,16 @@
+// 设置：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
+const ACTS = {"a0": {"title": "让其他电脑都退出？", "text": "这台电脑不受影响", "ok": "退出", "toast": "其他电脑已退出", "danger": true}};
+class Component extends Page {
+  get centerDialog() { return true; }
+  constructor(p) { super(p); this.state = { i: 0, a: true, b: true, d: true, e: true, f: true }; }
+  
+  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
+  vals() {
+    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : '#C9C5BA', at: S[k] ? 'flex-end' : 'flex-start' });
+const M = ['消息提醒', '我的账号', '安全与设备', '显示', '快捷键'];
+    return { brand, x: () => {}, cur: M[S.i], p0: S.i === 0, p1: S.i === 1, p2: S.i === 2, p3: S.i === 3, p4: S.i === 4, menu: M.map((t, i) => ({ t, w: i === S.i ? 600 : 400, bg: i === S.i ? '#DCE6F3' : 'transparent', go: () => this.setState({ i }) })), a: sw('a', '桌面提醒'), b: sw('b', '提醒里显示消息内容'), c: sw('c', '提示音'), d: sw('d', '手机在线时不提醒'), e: sw('e', '自动锁定'), f: sw('f', '退出时清除记录') };
+  }
+}
+
+Page.mount(Component);

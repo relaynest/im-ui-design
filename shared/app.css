@@ -1,0 +1,12 @@
+/* App 页面：画板 390 × 844 */
+@import "../assets/fonts/noto-sans-sc.css";
+body { margin: 0 }
+a { color: #27508C }
+a:hover { color: #1B3A68 }
+button { font-family: inherit }
+
+/* 只为电脑上预览方便：把手机画板放在中间。不属于设计稿 */
+@media (min-width: 431px) {
+  html { background: #E5E2DB }
+  body { width: 390px; margin: 24px auto }
+}

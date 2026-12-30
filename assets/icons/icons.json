@@ -1,0 +1,831 @@
+[
+ {
+  "name": "back",
+  "file": "assets/icons/back.svg",
+  "usedIn": [
+   "About",
+   "AddCard",
+   "AddFriend",
+   "Agreement",
+   "Balance",
+   "BillDetail",
+   "Bills",
+   "Blacklist",
+   "Cards",
+   "ChangePhone",
+   "ChangePwd",
+   "ChatInfo",
+   "CloseAccount",
+   "Code",
+   "Devices",
+   "ElderChat",
+   "EmptyStates",
+   "FaceCheck",
+   "FaceGroup",
+   "Favorites",
+   "FileView",
+   "ForgotPin",
+   "Forward",
+   "FreezeWallet",
+   "FriendCard",
+   "Group",
+   "GroupAdmin",
+   "GroupInfo",
+   "GroupNotice",
+   "GroupQR",
+   "Help",
+   "Invite",
+   "Media",
+   "Members",
+   "MomentDetail",
+   "Moments",
+   "MyInfo",
+   "MyMoments",
+   "MyQR",
+   "NewFriends",
+   "NewGroup",
+   "NoteEdit",
+   "Notify",
+   "PacketDetail",
+   "PayCode",
+   "PaySettings",
+   "PayStates",
+   "PhoneContacts",
+   "PostMoment",
+   "Privacy",
+   "RealName",
+   "ReceiveCode",
+   "ReceiveTransfer",
+   "Recover",
+   "Register",
+   "Remark",
+   "Report",
+   "Scan",
+   "Security",
+   "SendLocation",
+   "SendPacket",
+   "ServiceChat",
+   "Services",
+   "SetPin",
+   "SetProfile",
+   "Settings",
+   "Stickers",
+   "Storage",
+   "Tags",
+   "TopUp",
+   "TopUpPay",
+   "TopUpPin",
+   "Transfer",
+   "Viewer",
+   "Wallet",
+   "Withdraw",
+   "WithdrawDone"
+  ]
+ },
+ {
+  "name": "bank-card",
+  "file": "assets/icons/bank-card.svg",
+  "usedIn": [
+   "Bills",
+   "Services",
+   "TopUp",
+   "Wallet",
+   "Withdraw"
+  ]
+ },
+ {
+  "name": "bill",
+  "file": "assets/icons/bill.svg",
+  "usedIn": [
+   "Wallet"
+  ]
+ },
+ {
+  "name": "bolt",
+  "file": "assets/icons/bolt.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "camera",
+  "file": "assets/icons/camera.svg",
+  "usedIn": [
+   "Moments"
+  ]
+ },
+ {
+  "name": "camera-switch",
+  "file": "assets/icons/camera-switch.svg",
+  "usedIn": [
+   "Call"
+  ]
+ },
+ {
+  "name": "chat-bubble",
+  "file": "assets/icons/chat-bubble.svg",
+  "usedIn": [
+   "Elder",
+   "FriendCard",
+   "Moments",
+   "Services",
+   "WebBills",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebSettings",
+   "WebStates",
+   "WebWallet"
+  ]
+ },
+ {
+  "name": "check",
+  "file": "assets/icons/check.svg",
+  "usedIn": [
+   "ChangePhone",
+   "ChangePwd",
+   "Forward",
+   "LoginPwd",
+   "Recover",
+   "Register",
+   "Report",
+   "SendPacket",
+   "SetPin",
+   "Transfer",
+   "WebRegister"
+  ]
+ },
+ {
+  "name": "check-small",
+  "file": "assets/icons/check-small.svg",
+  "usedIn": [
+   "NewGroup"
+  ]
+ },
+ {
+  "name": "chevron-down",
+  "file": "assets/icons/chevron-down.svg",
+  "usedIn": [
+   "Bills"
+  ]
+ },
+ {
+  "name": "chevron-right",
+  "file": "assets/icons/chevron-right.svg",
+  "usedIn": [
+   "About",
+   "AddFriend",
+   "AdmHome",
+   "BillDetail",
+   "ChatInfo",
+   "Devices",
+   "Discover",
+   "ForgotPin",
+   "FriendCard",
+   "Group",
+   "GroupAdmin",
+   "GroupInfo",
+   "GroupNotice",
+   "Help",
+   "Invite",
+   "Me",
+   "Media",
+   "Members",
+   "MyInfo",
+   "NewFriends",
+   "Notify",
+   "PaySettings",
+   "PostMoment",
+   "Privacy",
+   "ReceiveCode",
+   "Report",
+   "Security",
+   "SendPacket",
+   "Services",
+   "Settings",
+   "Stickers",
+   "Storage",
+   "Tags",
+   "WebChat",
+   "Withdraw"
+  ]
+ },
+ {
+  "name": "clock",
+  "file": "assets/icons/clock.svg",
+  "usedIn": [
+   "PayStates",
+   "ReceiveTransfer"
+  ]
+ },
+ {
+  "name": "close",
+  "file": "assets/icons/close.svg",
+  "usedIn": [
+   "SendPacket",
+   "Transfer",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "close-small",
+  "file": "assets/icons/close-small.svg",
+  "usedIn": [
+   "Chat",
+   "Group"
+  ]
+ },
+ {
+  "name": "coin-yuan",
+  "file": "assets/icons/coin-yuan.svg",
+  "usedIn": [
+   "Balance"
+  ]
+ },
+ {
+  "name": "contacts-book",
+  "file": "assets/icons/contacts-book.svg",
+  "usedIn": [
+   "WebBills",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebSettings",
+   "WebStates",
+   "WebWallet"
+  ]
+ },
+ {
+  "name": "download",
+  "file": "assets/icons/download.svg",
+  "usedIn": [
+   "EmptyStates"
+  ]
+ },
+ {
+  "name": "emoji",
+  "file": "assets/icons/emoji.svg",
+  "usedIn": [
+   "Chat",
+   "Group"
+  ]
+ },
+ {
+  "name": "emoji-line",
+  "file": "assets/icons/emoji-line.svg",
+  "usedIn": [
+   "Me",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "exclamation",
+  "file": "assets/icons/exclamation.svg",
+  "usedIn": [
+   "EmptyStates",
+   "PayStates"
+  ]
+ },
+ {
+  "name": "file",
+  "file": "assets/icons/file.svg",
+  "usedIn": [
+   "Favorites",
+   "FileView",
+   "Media",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "file-transfer",
+  "file": "assets/icons/file-transfer.svg",
+  "usedIn": [
+   "Main"
+  ]
+ },
+ {
+  "name": "grid",
+  "file": "assets/icons/grid.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "group",
+  "file": "assets/icons/group.svg",
+  "usedIn": [
+   "Contacts"
+  ]
+ },
+ {
+  "name": "group-add",
+  "file": "assets/icons/group-add.svg",
+  "usedIn": [
+   "AddFriend"
+  ]
+ },
+ {
+  "name": "hang-up",
+  "file": "assets/icons/hang-up.svg",
+  "usedIn": [
+   "Call"
+  ]
+ },
+ {
+  "name": "hang-up-large",
+  "file": "assets/icons/hang-up-large.svg",
+  "usedIn": [
+   "Incoming",
+   "VoiceCall"
+  ]
+ },
+ {
+  "name": "heart",
+  "file": "assets/icons/heart.svg",
+  "usedIn": [
+   "Moments"
+  ]
+ },
+ {
+  "name": "hospital",
+  "file": "assets/icons/hospital.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "id-card",
+  "file": "assets/icons/id-card.svg",
+  "usedIn": [
+   "RealName"
+  ]
+ },
+ {
+  "name": "id-card-back",
+  "file": "assets/icons/id-card-back.svg",
+  "usedIn": [
+   "RealName"
+  ]
+ },
+ {
+  "name": "image",
+  "file": "assets/icons/image.svg",
+  "usedIn": [
+   "Me",
+   "Scan",
+   "WebBills",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebSettings",
+   "WebStates",
+   "WebWallet"
+  ]
+ },
+ {
+  "name": "keyboard",
+  "file": "assets/icons/keyboard.svg",
+  "usedIn": [
+   "Chat",
+   "Group"
+  ]
+ },
+ {
+  "name": "location",
+  "file": "assets/icons/location.svg",
+  "usedIn": [
+   "PostMoment"
+  ]
+ },
+ {
+  "name": "lock",
+  "file": "assets/icons/lock.svg",
+  "usedIn": [
+   "PostMoment"
+  ]
+ },
+ {
+  "name": "lock-keyhole",
+  "file": "assets/icons/lock-keyhole.svg",
+  "usedIn": [
+   "FreezeWallet",
+   "Me"
+  ]
+ },
+ {
+  "name": "megaphone",
+  "file": "assets/icons/megaphone.svg",
+  "usedIn": [
+   "AdmNotice",
+   "Discover",
+   "Group",
+   "Services"
+  ]
+ },
+ {
+  "name": "mic",
+  "file": "assets/icons/mic.svg",
+  "usedIn": [
+   "Call",
+   "ElderChat",
+   "VoiceCall",
+   "WebCall",
+   "WebVoice"
+  ]
+ },
+ {
+  "name": "mic-off",
+  "file": "assets/icons/mic-off.svg",
+  "usedIn": [
+   "WebCall"
+  ]
+ },
+ {
+  "name": "minimize",
+  "file": "assets/icons/minimize.svg",
+  "usedIn": [
+   "Call",
+   "VoiceCall"
+  ]
+ },
+ {
+  "name": "minus",
+  "file": "assets/icons/minus.svg",
+  "usedIn": [
+   "GroupInfo"
+  ]
+ },
+ {
+  "name": "more",
+  "file": "assets/icons/more.svg",
+  "usedIn": [
+   "Group",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "more-dots",
+  "file": "assets/icons/more-dots.svg",
+  "usedIn": [
+   "Chat"
+  ]
+ },
+ {
+  "name": "mute-bell",
+  "file": "assets/icons/mute-bell.svg",
+  "usedIn": [
+   "Main"
+  ]
+ },
+ {
+  "name": "package",
+  "file": "assets/icons/package.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "pay-card",
+  "file": "assets/icons/pay-card.svg",
+  "usedIn": [
+   "Main"
+  ]
+ },
+ {
+  "name": "phone-call",
+  "file": "assets/icons/phone-call.svg",
+  "usedIn": [
+   "Elder",
+   "FriendCard",
+   "Incoming",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "phone-device",
+  "file": "assets/icons/phone-device.svg",
+  "usedIn": [
+   "AddFriend",
+   "Devices",
+   "PhoneContacts",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "phone-topup",
+  "file": "assets/icons/phone-topup.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "plus",
+  "file": "assets/icons/plus.svg",
+  "usedIn": [
+   "Cards",
+   "ChatInfo",
+   "GroupInfo",
+   "PostMoment",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "plus-circle",
+  "file": "assets/icons/plus-circle.svg",
+  "usedIn": [
+   "Chat",
+   "Group"
+  ]
+ },
+ {
+  "name": "qr-code",
+  "file": "assets/icons/qr-code.svg",
+  "usedIn": [
+   "Me",
+   "Wallet"
+  ]
+ },
+ {
+  "name": "red-packet",
+  "file": "assets/icons/red-packet.svg",
+  "usedIn": [
+   "Wallet",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "return",
+  "file": "assets/icons/return.svg",
+  "usedIn": [
+   "ReceiveTransfer"
+  ]
+ },
+ {
+  "name": "scan",
+  "file": "assets/icons/scan.svg",
+  "usedIn": [
+   "AddFriend",
+   "Discover",
+   "Main"
+  ]
+ },
+ {
+  "name": "screen-share",
+  "file": "assets/icons/screen-share.svg",
+  "usedIn": [
+   "WebCall"
+  ]
+ },
+ {
+  "name": "search",
+  "file": "assets/icons/search.svg",
+  "usedIn": [
+   "AddFriend",
+   "Contacts",
+   "Discover",
+   "Forward",
+   "Search",
+   "WebChat",
+   "WebContacts"
+  ]
+ },
+ {
+  "name": "settings",
+  "file": "assets/icons/settings.svg",
+  "usedIn": [
+   "Me",
+   "WebBills",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebSettings",
+   "WebStates",
+   "WebWallet"
+  ]
+ },
+ {
+  "name": "shield-check",
+  "file": "assets/icons/shield-check.svg",
+  "usedIn": [
+   "AddCard",
+   "Discover",
+   "PayCode",
+   "PaySettings",
+   "Wallet"
+  ]
+ },
+ {
+  "name": "sliders",
+  "file": "assets/icons/sliders.svg",
+  "usedIn": [
+   "Elder"
+  ]
+ },
+ {
+  "name": "speaker",
+  "file": "assets/icons/speaker.svg",
+  "usedIn": [
+   "Call",
+   "ElderChat",
+   "VoiceCall",
+   "WebVoice"
+  ]
+ },
+ {
+  "name": "star",
+  "file": "assets/icons/star.svg",
+  "usedIn": [
+   "Me"
+  ]
+ },
+ {
+  "name": "tab-contacts",
+  "file": "assets/icons/tab-contacts.svg",
+  "usedIn": [
+   "Discover",
+   "Main",
+   "Me"
+  ]
+ },
+ {
+  "name": "tab-contacts-active",
+  "file": "assets/icons/tab-contacts-active.svg",
+  "usedIn": [
+   "Contacts"
+  ]
+ },
+ {
+  "name": "tab-discover",
+  "file": "assets/icons/tab-discover.svg",
+  "usedIn": [
+   "Contacts",
+   "Main",
+   "Me"
+  ]
+ },
+ {
+  "name": "tab-discover-active",
+  "file": "assets/icons/tab-discover-active.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "tab-me",
+  "file": "assets/icons/tab-me.svg",
+  "usedIn": [
+   "Contacts",
+   "Discover",
+   "Main"
+  ]
+ },
+ {
+  "name": "tab-me-active",
+  "file": "assets/icons/tab-me-active.svg",
+  "usedIn": [
+   "Me"
+  ]
+ },
+ {
+  "name": "tab-message",
+  "file": "assets/icons/tab-message.svg",
+  "usedIn": [
+   "Contacts",
+   "Discover",
+   "Main",
+   "Me"
+  ]
+ },
+ {
+  "name": "tab-message-active",
+  "file": "assets/icons/tab-message-active.svg",
+  "usedIn": [
+   "Main"
+  ]
+ },
+ {
+  "name": "tag",
+  "file": "assets/icons/tag.svg",
+  "usedIn": [
+   "Contacts"
+  ]
+ },
+ {
+  "name": "taxi",
+  "file": "assets/icons/taxi.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "text-size",
+  "file": "assets/icons/text-size.svg",
+  "usedIn": [
+   "Me"
+  ]
+ },
+ {
+  "name": "torch",
+  "file": "assets/icons/torch.svg",
+  "usedIn": [
+   "Scan"
+  ]
+ },
+ {
+  "name": "train",
+  "file": "assets/icons/train.svg",
+  "usedIn": [
+   "Discover"
+  ]
+ },
+ {
+  "name": "transfer",
+  "file": "assets/icons/transfer.svg",
+  "usedIn": [
+   "Wallet",
+   "WebChat"
+  ]
+ },
+ {
+  "name": "upload",
+  "file": "assets/icons/upload.svg",
+  "usedIn": [
+   "TopUpPay"
+  ]
+ },
+ {
+  "name": "user",
+  "file": "assets/icons/user.svg",
+  "usedIn": [
+   "Elder",
+   "PostMoment"
+  ]
+ },
+ {
+  "name": "user-add",
+  "file": "assets/icons/user-add.svg",
+  "usedIn": [
+   "Contacts",
+   "Me",
+   "WebCall",
+   "WebContacts"
+  ]
+ },
+ {
+  "name": "video",
+  "file": "assets/icons/video.svg",
+  "usedIn": [
+   "Call",
+   "Elder",
+   "ElderChat",
+   "FriendCard",
+   "Incoming",
+   "WebCall",
+   "WebChat",
+   "WebVoice"
+  ]
+ },
+ {
+  "name": "video-rounded",
+  "file": "assets/icons/video-rounded.svg",
+  "usedIn": [
+   "Chat"
+  ]
+ },
+ {
+  "name": "voice-wave",
+  "file": "assets/icons/voice-wave.svg",
+  "usedIn": [
+   "Chat",
+   "Group"
+  ]
+ },
+ {
+  "name": "wallet",
+  "file": "assets/icons/wallet.svg",
+  "usedIn": [
+   "WebBills",
+   "WebChat",
+   "WebContacts",
+   "WebMoments",
+   "WebSettings",
+   "WebStates",
+   "WebWallet"
+  ]
+ },
+ {
+  "name": "warning",
+  "file": "assets/icons/warning.svg",
+  "usedIn": [
+   "TopUpPay"
+  ]
+ },
+ {
+  "name": "wifi-off",
+  "file": "assets/icons/wifi-off.svg",
+  "usedIn": [
+   "EmptyStates",
+   "WebStates"
+  ]
+ }
+]
