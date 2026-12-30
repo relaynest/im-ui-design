@@ -46,13 +46,17 @@
 | `K.form(K.field({ label, value, on, err, hint, opts, area }))` | 表单 | 错误写在对应的框下面 |
 | `K.moneyField({ label, value, on, err })` | 金额框 | 所有金额共用：读不懂的原样留着并报错；用 `K.fen(v)` 取分，用 `K.moneyErr(v)` 取原因。整数用 `K.whole`、`K.int` |
 | `role="dialog"` | 弹窗 | 焦点、Tab 转圈、背后不可操作、Esc 和还原焦点由 `page.js` 统一处理；正在提交时给 `K.sheet` 传 `lock`，Esc 就不关 |
-| `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`）；不能付时返回原因 |
+| `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`），App、网页版、后台都从这里读；甲、乙两个示例品牌各有一份；不能付时返回原因 |
 | `PayPin.now()`、`PayPin.wrong()`、`PayPin.put('ok')` | 支付密码 | 还能试几次、锁没锁、还要等几分钟，只有这一份（`acct.js`）；每次重新读取，旧页面提交时也会停下 |
 | `Auth` 的 `sendCode()`、`smsCode()`、`badCode()`；`Sms` | 短信验证码 | 注册、登录、找回、换手机号共用（`auth.js`）；换了手机号旧验证码作废。App 短信登录分两页，号码用 `Sms` 在当前标签页里传，不写进网址 |
 | `Friend.check(k, from, to)`、`Friend.fields(k, u)` | 加好友规则 | 能不能通过群加好友，申请人和接收人都查（`friend.js`）；资料里显示什么是另一件事，只看返回的字段 |
 | `Friend.agree(id)`、`Friend.addAll(k, 名单)` | 同意申请、批量直接添加 | 提交时再查一遍；批量有单次超限、小时限频、当日额度不足、处理中 |
+| `Payout.act(单号, 看到的状态, 改成什么)` | 提现单流转 | 只允许：待审核 → 待打款或驳回，待打款 → 已打款或退回（`payout.js`）。单号或状态对不上就不改，返回最新的那张，让人重新核对；钱只退一次 |
+| `Adm.can('payout')`、`this.ask(k, { power, old })` | 后台资金权限 | 和[角色权限](../admin/AdmRoles.html)的表一致（`kit.js` 的 `POWER`）；打开和确认时都重新读。`old()` 返回一句话，表示内容已经变了，不执行 |
+| `Adm.book(名称, 行)` | 后台资金页的列表 | 处理结果存一份，各标签页一致，甲、乙分开 |
+| `Chats.visible(k)`、`Chats.hidden(k)` | 群成员可见性 | 凡是列出成员名字的地方都用它：成员列表、搜索、通话选人和邀请、已读未读、红包选人（`chats.js`）；人数照常显示 |
 | `Adm.name`、`Adm.sup` | 后台演示身份 | 只存一处（`kit.js`），页头、菜单、权限、操作记录都从这里取；提交时重新读 |
-| `Page.sample.of(Page.store)`、`Page.sample.run(id, fn)` | 示例品牌 | 甲、乙各存各的；过一会儿才有结果的操作，用 `run` 回到发起时的品牌（`page.js`） |
+| `Page.sample.of(Page.store)`、`Page.sample.later(fn, 毫秒)` | 示例品牌 | 甲、乙各存各的；过一会儿才有结果的操作用 `later`，结果记到发起时的品牌，不动现在的画面（`page.js`）。换品牌时这一页重新开始，没关的弹窗都关掉 |
 | `Feat.get('transfer')`、`data-f="transfer"` | 功能开关 | 后台关掉后，带 `data-f` 的入口自动隐藏，直接打开页面显示「暂未开放」 |
 | `K.btn(文字, 点击或网址, 样式)` | 按钮 | `primary` `tint` `plain` `danger` `text`，一屏一个主按钮 |
 | `K.tag(文字, 类型)` `K.tip(文字, 类型)` | 标签、提醒条 | `ok` 绿、`wait` 黄、`bad` 红、`info` 蓝 |
