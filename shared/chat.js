@@ -21,6 +21,7 @@
       const m = Chats.members(d.k).find(x => x.n === d.m.n) || d.m, role = Chats.role(d.k), left = Chats.ban(d.k)[m.n], ok = can(role, m);
       const act = fn => this.guard(d.k, fn);
       return K.menu(this, m.n + (m.role ? '（' + m.role + '）' : ''), [
+        m.u !== 'me' && { t: '查看资料', go: () => this.open('person', { k: d.k, m }) },
         m.p && m.p !== 'me' && { t: '发消息', go: () => { location.href = this.chatUrl(m.p); } },
         ok && !left && { t: '禁言', s: '选时长', go: () => this.open('ban', d) },
         ok && left && { t: '解除禁言', s: left === '永久' ? '永久' : '还剩 ' + left, go: () => act(() => { Chats.setBan(d.k, m.n, null); this.say('已解除，' + m.n + ' 可以发言了'); }) },
@@ -121,6 +122,8 @@
         ['下载结果', [['ok', '正常'], ['gone', '已过期'], ['deny', '没权限'], ['err', '失败']], Page.mem.get('dl', 'ok'), v => mem('dl', v)],
         c.g && ['我的身份', [['member', '普通成员'], ['admin', '管理员'], ['owner', '群主']], Chats.role(c.k), v => { Chats.setRole(c.k, v); this.forceUpdate(); }],
         c.g && ['操作时权限', [[false, '没变'], [true, '刚被取消']], !!Page.mem.get('lost'), v => mem('lost', v)],
+        c.g && ['互相加好友', [[false, '允许互加'], [true, '禁止互加']], Friend.ban(c.k), v => { Friend.setBan(c.k, v); this.forceUpdate(); }],
+        c.g && Friend.brand() && ['我的加好友授权', [[false, '没有授权'], [true, '已授权']], Friend.granted('me'), v => { Friend.grant('me', v); this.forceUpdate(); }],
         c.g && ['群里', [['', '正常'], ['all', '全员禁言'], ['me', '我被禁言']], c.quiet || '', quiet => this.upd({ quiet })],
         ['查找记录', [['', '正常'], ['err', '加载失败']], Page.mem.get('hs', ''), v => mem('hs', v)],
         ['按品牌启用', [['videoResume', '大视频续传'], ['voiceSave', '网页下载语音']].map(([k, t]) => [k, (Feat.get(k) ? '✓ ' : '') + t]), '', k => { Feat.set(k, !Feat.get(k)); this.forceUpdate(); }]];
@@ -302,6 +305,7 @@
   Object.defineProperty(ChatPage.prototype, 'more_', { get() { return { menu_: () => K.menu(this, this.menu_.title, this.menu_.items) }; } });
   K.ctx = (p, items, x, y) => h('div.k-ctxm', { onclick: () => p.close(), oncontextmenu: e => { e.preventDefault(); p.close(); } }, h('div.k-ctx', { role: 'dialog', 'aria-label': '菜单', tabindex: '-1', style: `left:${Math.max(8, Math.min(x / Page.size().z, Page.size().w - 176))}px;top:${Math.max(8, Math.min(y / Page.size().z, Page.size().h - items.length * 38 - 20))}px` }, items.map(i => h('button', { type: 'button', class: i.red ? 'red' : null, disabled: !!i.off, title: i.s || null, onclick: e => { e.stopPropagation(); p.close(); i.go(); } }, i.t))));
 
+  Object.assign(GroupLayers, Friend.layers);
   ChatPage.FACES = FACES; ChatPage.GroupLayers = GroupLayers; ChatPage.can = can;
   window.ChatPage = ChatPage;
 })();

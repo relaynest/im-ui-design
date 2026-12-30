@@ -52,7 +52,7 @@ class Component extends ChatPage {
     const sw = (k, t) => h('div.w-row', {}, h('span', {}, t), K.switch(c[k], () => this.upd({ [k]: c[k] ? 0 : 1 }), t)), row = (t, go) => h('button.w-row', { type: 'button', onclick: go }, h('span', {}, t), K.icon('chevron-right', 18));
     return [c.g && h('div', {}, h('h2', {}, '群公告'), h('button.w-notice', { type: 'button', onclick: () => this.open('notice', { k: c.k }) }, c.notice || '还没有群公告')),
       h('div', {}, h('h2', {}, c.g ? '群成员 ' + c.g + ' 人' : '聊天成员'), h('div.w-mem', {}, L.map(m => h(c.g ? 'button' : 'span', c.g ? { type: 'button', oncontextmenu: e => { e.preventDefault(); this.open('member', { k: c.k, m }); }, onclick: () => this.open('member', { k: c.k, m }) } : {}, h('img', { alt: '', src: m.i }), m.n)))),
-      h('div.w-rows', {}, c.g && row('查看和管理成员', () => this.open('members', { k: c.k })), c.g && row('邀请好友', () => this.open('invite', { k: c.k })), sw('mute', '消息免打扰'), sw('top', '置顶聊天'), row('查找聊天记录', () => this.open('history')), row('图片和文件', () => { Chats.set(c.k, { hs: { ...(c.hs || { q: '' }), cat: '图片' } }); this.open('history'); }))];
+      h('div.w-rows', {}, c.g && row('查看和管理成员', () => this.open('members', { k: c.k })), c.g && row('邀请好友', () => this.open('invite', { k: c.k })), c.g && Friend.granted('me') && row('批量添加群成员为好友', Friend.entry(this, c.k).go), sw('mute', '消息免打扰'), sw('top', '置顶聊天'), row('查找聊天记录', () => this.open('history')), row('图片和文件', () => { Chats.set(c.k, { hs: { ...(c.hs || { q: '' }), cat: '图片' } }); this.open('history'); }))];
   }
   get layers() { return { ...super.layers, ...Pay.layers, info: () => K.drawer(this, { title: '聊天资料', body: h('div.w-info', {}, this.info()) }) }; }
 

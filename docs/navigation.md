@@ -73,11 +73,11 @@
 | [协议](../app/Agreement.html) | 现有能力 | [设置](../app/Settings.html) |
 | [确认登录 · 扫码和新设备](../app/ConfirmLogin.html) | 现有能力 | [密码登录](../app/LoginPwd.html)、[设置资料](../app/SetProfile.html)、[消息](../app/Main.html)、[登录过的设备](../app/Devices.html)、[登录密码](../app/ChangePwd.html)、[扫一扫](../app/Scan.html) |
 | [消息](../app/Main.html) | 现有能力 | [扫一扫](../app/Scan.html)、[搜索](../app/Search.html)、[线路与网络](../app/NetLines.html)、[发起群聊、邀请进群](../app/NewGroup.html)、[添加朋友](../app/AddFriend.html)、[我的收款码](../app/ReceiveCode.html) |
-| [单聊](../app/Chat.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[消息](../app/Main.html) |
-| [单聊 · 按住说话](../app/ChatVoice.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[消息](../app/Main.html) |
-| [单聊 · 更多功能](../app/ChatMore.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[消息](../app/Main.html) |
-| [单聊 · 拆红包](../app/ChatPacket.html) | 按品牌启用 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[消息](../app/Main.html) |
-| [群聊](../app/Group.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[消息](../app/Main.html) |
+| [单聊](../app/Chat.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[搜索](../app/Search.html)、[消息](../app/Main.html) |
+| [单聊 · 按住说话](../app/ChatVoice.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[搜索](../app/Search.html)、[消息](../app/Main.html) |
+| [单聊 · 更多功能](../app/ChatMore.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[搜索](../app/Search.html)、[消息](../app/Main.html) |
+| [单聊 · 拆红包](../app/ChatPacket.html) | 按品牌启用 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[搜索](../app/Search.html)、[消息](../app/Main.html) |
+| [群聊](../app/Group.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发送位置](../app/SendLocation.html)、[发红包](../app/SendPacket.html)、[转账](../app/Transfer.html)、[红包详情](../app/PacketDetail.html)、[搜索](../app/Search.html)、[消息](../app/Main.html) |
 | [搜索](../app/Search.html) | 现有能力 | [好友资料](../app/FriendCard.html)、[消息](../app/Main.html) |
 | [聊天设置](../app/ChatInfo.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[发起群聊、邀请进群](../app/NewGroup.html)、[照片视频和文件](../app/Media.html)、[备注和分组](../app/Remark.html)、[投诉](../app/Report.html) |
 | [转发](../app/Forward.html) | 现有能力 | [单聊](../app/Chat.html) |
@@ -90,9 +90,9 @@
 | [视频通话](../app/Call.html) | 现有能力 | 底栏或菜单 |
 | [来电](../app/Incoming.html) | 现有能力 | [语音通话](../app/VoiceCall.html) |
 | [通讯录](../app/Contacts.html) | 现有能力 | [添加朋友](../app/AddFriend.html)、[好友资料](../app/FriendCard.html)、[新的朋友](../app/NewFriends.html)、[群聊](../app/Group.html)、[好友分组](../app/Tags.html)、[服务号](../app/Services.html) |
-| [新的朋友](../app/NewFriends.html) | 现有能力 | [通讯录](../app/Contacts.html)、[添加朋友](../app/AddFriend.html)、[好友资料](../app/FriendCard.html) |
-| [添加朋友](../app/AddFriend.html) | 现有能力 | [消息](../app/Main.html)、[扫一扫](../app/Scan.html)、[手机联系人](../app/PhoneContacts.html)、[面对面建群](../app/FaceGroup.html) |
-| [好友资料](../app/FriendCard.html) | 现有能力 | [通讯录](../app/Contacts.html)、[转发](../app/Forward.html)、[投诉](../app/Report.html)、[语音通话](../app/VoiceCall.html)、[视频通话](../app/Call.html)、[备注和分组](../app/Remark.html)、[朋友动态](../app/Moments.html) |
+| [新的朋友](../app/NewFriends.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[通讯录](../app/Contacts.html)、[添加朋友](../app/AddFriend.html) |
+| [添加朋友](../app/AddFriend.html) | 现有能力 | [消息](../app/Main.html)、[扫一扫](../app/Scan.html)、[手机联系人](../app/PhoneContacts.html)、[面对面建群](../app/FaceGroup.html)、[好友资料](../app/FriendCard.html) |
+| [好友资料](../app/FriendCard.html) | 现有能力 | [搜索](../app/Search.html)、[通讯录](../app/Contacts.html)、[转发](../app/Forward.html)、[投诉](../app/Report.html)、[语音通话](../app/VoiceCall.html)、[视频通话](../app/Call.html)、[备注和分组](../app/Remark.html)、[朋友动态](../app/Moments.html) |
 | [备注和分组](../app/Remark.html) | 现有能力 | [好友资料](../app/FriendCard.html)、[聊天设置](../app/ChatInfo.html)、[好友分组](../app/Tags.html) |
 | [好友分组](../app/Tags.html) | 现有能力 | [看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[通讯录](../app/Contacts.html) |
 | [手机联系人](../app/PhoneContacts.html) | 现有能力 | [添加朋友](../app/AddFriend.html) |
@@ -133,7 +133,7 @@
 | [红包详情](../app/PacketDetail.html) | 按品牌启用 | [群聊](../app/Group.html)、[账单](../app/Bills.html)、[零钱](../app/Balance.html) |
 | [我的收款码](../app/ReceiveCode.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单](../app/Bills.html) |
 | [账单](../app/Bills.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单详情](../app/BillDetail.html) |
-| [账单详情](../app/BillDetail.html) | 按品牌启用 | [账单](../app/Bills.html)、[搜索](../app/Search.html)、[帮助与反馈](../app/Help.html) |
+| [账单详情](../app/BillDetail.html) | 按品牌启用 | [搜索](../app/Search.html)、[帮助与反馈](../app/Help.html)、[钱包](../app/Wallet.html)、[账单](../app/Bills.html) |
 | [付款异常（9 种）](../app/PayStates.html) | 按品牌启用 | [充值](../app/TopUp.html)、[转账](../app/Transfer.html)、[转账 · 支付密码](../app/TransferPin.html)、[忘记支付密码](../app/ForgotPin.html)、[钱包](../app/Wallet.html)、[设置支付密码](../app/SetPin.html)、[单聊](../app/Chat.html)、[支付安全](../app/PaySettings.html)、[实名认证](../app/RealName.html) |
 | [支付安全](../app/PaySettings.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[实名认证](../app/RealName.html)、[设置支付密码](../app/SetPin.html)、[忘记支付密码](../app/ForgotPin.html)、[提现收款资料](../app/PayoutAccounts.html)、[冻结零钱](../app/FreezeWallet.html) |
 | [设置支付密码](../app/SetPin.html) | 按品牌启用 | [支付安全](../app/PaySettings.html) |
@@ -153,7 +153,7 @@
 | [隐私](../app/Privacy.html) | 现有能力 | [设置](../app/Settings.html)、[转发](../app/Forward.html)、[黑名单](../app/Blacklist.html) |
 | [账号与安全](../app/Security.html) | 现有能力 | [设置](../app/Settings.html)、[换手机号](../app/ChangePhone.html)、[登录密码](../app/ChangePwd.html)、[转发](../app/Forward.html)、[登录过的设备](../app/Devices.html)、[注销账号](../app/CloseAccount.html)、[密码登录](../app/LoginPwd.html) |
 | [登录过的设备](../app/Devices.html) | 现有能力 | [账号与安全](../app/Security.html) |
-| [换手机号](../app/ChangePhone.html) | 现有能力 | [账号与安全](../app/Security.html) |
+| [换手机号](../app/ChangePhone.html) | 现有能力 | [密码登录](../app/LoginPwd.html)、[设置资料](../app/SetProfile.html)、[账号与安全](../app/Security.html) |
 | [登录密码](../app/ChangePwd.html) | 现有能力 | [账号与安全](../app/Security.html)、[找回账号](../app/Recover.html) |
 | [黑名单](../app/Blacklist.html) | 现有能力 | [隐私](../app/Privacy.html) |
 | [存储空间](../app/Storage.html) | 现有能力 | [设置](../app/Settings.html)、[照片视频和文件](../app/Media.html) |
@@ -178,13 +178,13 @@
 | [登录](../web/WebLogin.html) | 现有能力 | [聊天](../web/WebChat.html)、[注册（跟随后台设置）](../web/WebRegister.html) |
 | [注册（跟随后台设置）](../web/WebRegister.html) | 现有能力 | [登录](../web/WebLogin.html)、[聊天](../web/WebChat.html) |
 | [注册 · 短信验证码](../web/WebRegisterSms.html) | 现有能力 | [登录](../web/WebLogin.html)、[聊天](../web/WebChat.html) |
-| [聊天](../web/WebChat.html) | 现有能力 | [账单](../web/WebBills.html)、[通讯录、发起群聊、好友分组](../web/WebContacts.html) |
+| [聊天](../web/WebChat.html) | 现有能力 | [账单](../web/WebBills.html)、[钱包](../web/WebWallet.html)、[通讯录、发起群聊、好友分组](../web/WebContacts.html) |
 | [通讯录、发起群聊、好友分组](../web/WebContacts.html) | 现有能力 | [聊天](../web/WebChat.html)、[账单](../web/WebBills.html)、[群发助手](../web/WebBroadcast.html)、[语音通话](../web/WebVoice.html)、[多人视频通话](../web/WebCall.html) |
 | [群发助手](../web/WebBroadcast.html) | 按品牌启用 | [通讯录、发起群聊、好友分组](../web/WebContacts.html) |
 | [语音通话](../web/WebVoice.html) | 现有能力 | [聊天](../web/WebChat.html)、[多人视频通话](../web/WebCall.html) |
 | [多人视频通话](../web/WebCall.html) | 现有能力 | [聊天](../web/WebChat.html) |
 | [异常状态（5 种）](../web/WebStates.html) | 现有能力 | [聊天](../web/WebChat.html)、[登录](../web/WebLogin.html) |
-| [发红包 · 核对付款](../web/WebPay.html) | 按品牌启用 | [聊天](../web/WebChat.html)、[账单](../web/WebBills.html)、[通讯录、发起群聊、好友分组](../web/WebContacts.html) |
+| [发红包 · 核对付款](../web/WebPay.html) | 按品牌启用 | [聊天](../web/WebChat.html)、[账单](../web/WebBills.html)、[钱包](../web/WebWallet.html)、[通讯录、发起群聊、好友分组](../web/WebContacts.html) |
 | [钱包](../web/WebWallet.html) | 按品牌启用 | [账单](../web/WebBills.html) |
 | [账单](../web/WebBills.html) | 按品牌启用 | [钱包](../web/WebWallet.html) |
 | [设置](../web/WebSettings.html) | 现有能力 | 底栏或菜单 |
@@ -197,9 +197,10 @@
 | [登录 · 验证码和二次验证](../admin/AdmLogin.html) | 现有能力 | [数据概览](../admin/AdmHome.html) |
 | [数据概览](../admin/AdmHome.html) | 现有能力 | [操作日志](../admin/AdmLogs.html)、[充值确认](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[资金对账](../admin/AdmFunds.html) |
 | [用户管理](../admin/AdmUsers.html) | 现有能力 | [操作日志](../admin/AdmLogs.html) |
-| [用户详情](../admin/AdmUser.html) | 现有能力 | [操作日志](../admin/AdmLogs.html)、[用户管理](../admin/AdmUsers.html)、[人工调账](../admin/AdmAdjust.html)、[交易流水](../admin/AdmTrades.html) |
+| [用户详情](../admin/AdmUser.html) | 现有能力 | [操作日志](../admin/AdmLogs.html)、[用户管理](../admin/AdmUsers.html)、[人工调账](../admin/AdmAdjust.html)、[交易流水](../admin/AdmTrades.html)、[群好友权限](../admin/AdmFriend.html) |
 | [新增和导入用户](../admin/AdmImport.html) | 现有能力 | [用户管理](../admin/AdmUsers.html) |
 | [封禁列表](../admin/AdmBans.html) | 现有能力 | 底栏或菜单 |
+| [群好友权限](../admin/AdmFriend.html) | 按品牌启用 | 底栏或菜单 |
 | [实名审核](../admin/AdmKyc.html) | 按品牌启用 | [操作日志](../admin/AdmLogs.html) |
 | [群组管理](../admin/AdmGroups.html) | 现有能力 | [操作日志](../admin/AdmLogs.html) |
 | [群详情](../admin/AdmGroup.html) | 现有能力 | [操作日志](../admin/AdmLogs.html)、[群组管理](../admin/AdmGroups.html)、[查询审计 · 密码重置记录](../admin/AdmAudit.html) |

@@ -1,13 +1,10 @@
-// 新的朋友：示例数据和交互。结构和样式见同名 .html，通用写法见 ../shared/page.js
-const ACTS = {};
+// 新的朋友：申请的规则在 ../shared/friend.js。通过群发来的申请，点同意时会再查一遍现在能不能加
 class Component extends Page {
   constructor(p) { super(p); this.state = {}; }
-  renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
-  vals() {
-    const S = this.state, brand = 'var(--brand)';
-    const r = k => ({ t: S[k] ? '已添加' : '同意', bg: S[k] ? 'var(--surface-pressed)' : brand, fg: S[k] ? 'var(--ink-label)' : 'var(--ink-on-brand)', go: () => this.setState({ [k]: 1 }) });
-    return { brand, a: r('a'), b: r('b') };
+  demo() { return Friend.reqDemo(this); }
+  view() {
+    return K.app({ title: '新的朋友', back: 'Contacts.html', right: K.navLink('添加', 'AddFriend.html'), body: [Friend.reqList(this),
+      K.cells(['zhang', 'he'].map(k => { const p = Chats.who(k); return { t: p.n, img: p.i, v: '已添加', go: 'FriendCard.html?c=' + k }; }), '以前的')] });
   }
 }
-
 Page.mount(Component);

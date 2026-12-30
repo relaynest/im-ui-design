@@ -145,6 +145,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
+   "Search",
    "Main"
   ]
  },
@@ -163,6 +164,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
+   "Search",
    "Main"
   ]
  },
@@ -181,6 +183,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
+   "Search",
    "Main"
   ]
  },
@@ -199,6 +202,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
+   "Search",
    "Main"
   ]
  },
@@ -217,6 +221,7 @@
    "SendPacket",
    "Transfer",
    "PacketDetail",
+   "Search",
    "Main"
   ]
  },
@@ -357,9 +362,13 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
+   "Viewer",
+   "FriendCard",
+   "BillDetail",
+   "ReceiveTransfer",
+   "FileView",
    "Contacts",
-   "AddFriend",
-   "FriendCard"
+   "AddFriend"
   ]
  },
  "AddFriend": {
@@ -371,7 +380,8 @@
    "Main",
    "Scan",
    "PhoneContacts",
-   "FaceGroup"
+   "FaceGroup",
+   "FriendCard"
   ]
  },
  "FriendCard": {
@@ -380,6 +390,7 @@
   "group": "联系人",
   "status": "现有能力",
   "links": [
+   "Search",
    "Contacts",
    "Forward",
    "Report",
@@ -850,9 +861,10 @@
   "group": "钱包",
   "status": "按品牌启用",
   "links": [
-   "Bills",
    "Search",
-   "Help"
+   "Help",
+   "Wallet",
+   "Bills"
   ]
  },
  "PayStates": {
@@ -1096,6 +1108,8 @@
   "group": "我与设置",
   "status": "现有能力",
   "links": [
+   "LoginPwd",
+   "SetProfile",
    "Security"
   ]
  },
@@ -1292,6 +1306,7 @@
   "status": "现有能力",
   "links": [
    "WebBills",
+   "WebWallet",
    "WebContacts"
   ]
  },
@@ -1354,6 +1369,7 @@
   "links": [
    "WebChat",
    "WebBills",
+   "WebWallet",
    "WebContacts"
   ]
  },
@@ -1430,7 +1446,8 @@
    "AdmLogs",
    "AdmUsers",
    "AdmAdjust",
-   "AdmTrades"
+   "AdmTrades",
+   "AdmFriend"
   ]
  },
  "AdmImport": {
@@ -1447,6 +1464,13 @@
   "file": "admin/AdmBans.html",
   "group": "用户",
   "status": "现有能力",
+  "links": []
+ },
+ "AdmFriend": {
+  "title": "群好友权限",
+  "file": "admin/AdmFriend.html",
+  "group": "用户",
+  "status": "按品牌启用",
   "links": []
  },
  "AdmKyc": {

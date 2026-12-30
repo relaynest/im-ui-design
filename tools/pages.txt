@@ -146,6 +146,7 @@ AdmUsers=用户管理
 AdmUser=用户详情
 AdmImport=新增和导入用户
 AdmBans=封禁列表
+AdmFriend=群好友权限@b
 AdmKyc=实名审核@b
 AdmGroups=群组管理
 AdmGroup=群详情

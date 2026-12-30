@@ -969,3 +969,11 @@ button.w-row { cursor: pointer }
 .k-agree a { display: inline-block; padding: 13px 4px; margin: -13px -4px }
 .phone .k-agree { line-height: 1.75 }
 .phone .k-agree input { margin-top: calc((var(--txt-14) * 1.75 - 20px) / 2) }
+
+/* ---------- 加好友 ---------- */
+.fr-top { display: flex; align-items: center; gap: 14px }
+.fr-top img { border-radius: 14px }
+.fr-top div { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.fr-top strong { font-size: var(--txt-18, 18px); font-weight: 600 }
+.fr-top span { color: var(--ink-label); font-size: var(--txt-14, 14px) }
+.fr-via { display: block }
