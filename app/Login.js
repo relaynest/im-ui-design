@@ -1,10 +1,15 @@
 // 短信登录。短信服务没启用时，引导用密码登录
 class Component extends Auth {
+  constructor(p) { super(p); const o = Sms.get(); if (o) Object.assign(this.state.f, { zone: o.zone, tel: o.tel }); } // 从验证码页返回时，号码还在
+  /* 改了号码，发到旧号码的验证码马上作废 */
+  set(k) { const put = super.set(k); return v => { if (/^(tel|zone)$/.test(k) && Sms.get() && v !== this.state.f[k]) Sms.set(undefined); put(v); }; }
   demo() { return [['短信服务', [[true, '已启用'], [false, '未启用']], Reg.get().sms, sms => { Reg.set({ sms }); this.forceUpdate(); }], ['首次打开', [['x', '看隐私弹窗']], '', () => { location.href = 'FirstLaunch.html'; }]]; }
   go() {
     const S = this.state, e = { tel: K.badPhone(S.f.tel || ''), ok: S.ok ? '' : '请先勾选同意用户协议和隐私政策' };
     if (e.tel || e.ok) return this.setState({ e });
-    location.href = 'Code.html?tel=' + encodeURIComponent(S.f.zone + ' ' + S.f.tel);
+    const o = Sms.get(); // 同一个号码一分钟内不重复发，接着用刚才那条
+    if (!o || Date.now() - o.sent >= 60e3) Sms.set({ zone: S.f.zone, tel: S.f.tel, sent: Date.now(), fresh: 1 });
+    location.href = 'Code.html';
   }
   view() {
     const c = Reg.get(), reg = c.mode === 'closed' ? K.note('暂不开放注册') : K.navLink('注册新账号', Reg.way('app') === 'sms' ? 'RegisterSms.html' : 'Register.html');

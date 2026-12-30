@@ -266,6 +266,22 @@
 /* 登录、注册 */
 .au-head { display: flex; align-items: center; gap: 14px; padding: 4px 4px 10px; flex-shrink: 0 }
 .au-head h2, .au-head h1 { margin: 0; font-size: var(--txt-26); font-weight: 600 }
+/* App 输入验证码：6 个格子和数字键盘 */
+.cd { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 28px 0; display: flex; flex-direction: column; gap: 10px; background: var(--surface-bar) }
+.cd h1 { margin: 0; font-size: var(--txt-28); font-weight: 600 }
+.cd p { margin: 0; font-size: var(--txt-16); line-height: var(--txt-24); color: var(--ink-label) }
+.cd p b { font-weight: 400; white-space: nowrap }
+.k-nav:has(+ .cd) { border-bottom: 0 }
+.cd .k-link { align-self: flex-start; padding: 0; font-size: var(--txt-15) }
+.cd .k-btn { flex-shrink: 0 }
+.cd-box { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; margin: 22px 0 14px; flex-shrink: 0 }
+.cd-box span { height: 58px; box-sizing: border-box; border: 1px solid var(--border-input); border-radius: 12px; background: var(--surface-card); display: grid; place-items: center; font-size: var(--txt-26); font-weight: 600 }
+.cd-box .on { border: 2px solid var(--brand) }
+.cd-box.bad span { border-color: var(--danger-text) }
+.cd-wait { font-size: var(--txt-15); color: var(--ink-muted) }
+.cd-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 8px 6px 26px; background: var(--divider); flex-shrink: 0 }
+.cd-keys button { height: 48px; border: 0; border-radius: 9px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: var(--txt-24); font-weight: 500; cursor: pointer }
+.cd-keys .del { background: var(--key-gray) }
 .au-row { display: flex; justify-content: space-between; gap: 12px }
 .au-get { min-height: 44px; flex-shrink: 0; padding: 0 6px; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: var(--txt-15); font-weight: 500; white-space: nowrap; cursor: pointer }
 .au-cap { width: 104px; height: 40px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--surface-pressed); cursor: pointer; flex-shrink: 0 }

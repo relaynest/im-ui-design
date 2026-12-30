@@ -20,6 +20,9 @@
   const TAKEN = ['ningyuan_88', 'xiaoyu_lin'], USED_PHONE = '13800000000', LOGIN_FAIL = 'retry_login';
   const CODES = ['8K3P', 'T5WM', '2HRX', 'J7QD'];
 
+  /* App 短信登录分两页：号码和发送时间从 Login 交给 Code，只存在当前标签页，不写进网址 */
+  const Sms = { get: () => Page.mem.get('sms', null), set: o => Page.mem.set('sms', o), mask: o => o.zone + ' ' + (o.tel.length > 7 ? o.tel.slice(0, 3) + ' ＊＊＊＊ ' + o.tel.slice(-4) : '＊＊＊＊ ' + o.tel.slice(-3)) };
+
   class Auth extends Page {
     get desk() { return !Page.inApp; }
     get centerDialog() { return this.desk; }
@@ -45,20 +48,24 @@
       const S = this.state;
       return K.field({ label, value: S.f.tel, on: this.set('tel'), ph: '输入号码', type: 'tel', err: S.e.tel, pre: h('select', { 'aria-label': '国家和地区', value: S.f.zone, onchange: e => this.set('zone')(e.target.value) }, ['+86', '+60', '+65', '+852'].map(o => h('option', { value: o }, o))) });
     }
+    /* 发验证码：检查号码、作废旧码、开始倒计时。返回有没有发出去 */
+    sendCode() {
+      const S = this.state, tel = K.badPhone(S.f.tel || ''); if (S.sec > 0) return false;
+      if (tel) { this.setState({ e: { ...S.e, tel } }); return false; }
+      const sent = Date.now(); this.setState({ sent, codeOld: false, f: { ...S.f, code: '' }, e: { ...S.e, tel: '', code: '' } }); this.count(sent); this.say(Auth.HINT); return true;
+    }
+    /* 倒计时按发出的时间算，切到后台或刷新页面都不会错 */
+    count(sent) {
+      const left = () => Math.max(0, Math.ceil(60 - (Date.now() - sent) / 1000)), tick = () => { const sec = left(); if (!sec) clearInterval(this.iv); this.setState({ sec }); };
+      clearInterval(this.iv); this.setState({ sec: left() }); this.iv = setInterval(tick, 1000);
+    }
     smsCode() {
-      const S = this.state, get = () => {
-        const tel = K.badPhone(S.f.tel || '');
-        if (S.sec > 0) return;
-        if (tel) return this.setState({ e: { ...S.e, tel } });
-        this.setState({ sec: 60, sent: Date.now(), codeOld: false, f: { ...S.f, code: '' }, e: { ...S.e, tel: '', code: '' } }); this.say('验证码已发送（示例：000000 当作输错，其他 6 位数字都能通过）');
-        clearInterval(this.iv);
-        this.iv = setInterval(() => this.setState(s => { if (s.sec <= 1) clearInterval(this.iv); return { sec: s.sec - 1 }; }), 1000);
-      };
+      const S = this.state, get = () => this.sendCode();
       return K.field({ label: this.desk ? '短信验证码' : '验证码', value: S.f.code, on: v => { v = K.whole(v); this.set('code')(v); if (/\D/.test(v)) this.setState(s => ({ e: { ...s.e, code: '验证码只能填数字' } })); }, ph: this.desk ? '6 位数字' : '6 位', type: 'tel', mode: 'numeric', max: 6, err: S.e.code, hint: '短信里的 6 位数字，5 分钟内有效', right: h('button.au-get', { type: 'button', onclick: get }, S.sec > 0 ? S.sec + ' 秒' : S.sent ? '重新获取' : '获取验证码') });
     }
     /* 短信验证码能不能用。注册、登录、找回、换手机号都用这一条 */
-    badCode() {
-      const S = this.state, v = S.f.code || '';
+    badCode(v = this.state.f.code || '') {
+      const S = this.state;
       return !S.sent ? '请先获取验证码' : !v ? '请输入 6 位短信验证码' : /\D/.test(v) ? '验证码只能填数字' : v.length !== 6 ? '验证码是 6 位数字' : S.codeOld || Date.now() - S.sent > 300e3 ? '验证码过期了，请重新获取' : v === '000000' ? '验证码不对，请重新输入' : '';
     }
     smsDemo() { return ['短信验证码', [[false, '有效'], [true, '已过期']], !!this.state.codeOld, codeOld => this.setState({ codeOld })]; }
@@ -123,7 +130,8 @@
     }
   }
 
-  window.Reg = Reg; window.Auth = Auth; window.RegisterPage = Register;
+  Auth.HINT = '验证码已发送（示例：000000 当作输错，其他 6 位数字都能通过）';
+  window.Reg = Reg; window.Auth = Auth; window.Sms = Sms; window.RegisterPage = Register;
   /* 应用 Logo，跟着主色变 */
   K.logo = (size = 64) => h('svg', { role: 'img', 'aria-label': '应用 Logo', width: size, height: size, viewBox: '0 0 96 96', style: 'flex-shrink:0', html: '<rect width="96" height="96" rx="22" fill="var(--brand)"/><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="#FBFAF6"/><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#A9C1E2"/><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#E0533F"/>' });
 })();
