@@ -54,6 +54,9 @@
 | `Payout.act(单号, 看到的状态, 改成什么)` | 提现单流转 | 只允许：待审核 → 待打款或驳回，待打款 → 已打款或退回（`payout.js`）。单号或状态对不上就不改，返回最新的那张，让人重新核对；钱只退一次 |
 | `Adm.can('payout')`、`this.ask(k, { power, old })` | 后台资金权限 | 和[角色权限](../admin/AdmRoles.html)的表一致（`kit.js` 的 `POWER`）；打开和确认时都重新读。`old()` 返回一句话，表示内容已经变了，不执行 |
 | `Adm.book(名称, 行)` | 后台资金页的列表 | 处理结果存一份，各标签页一致，甲、乙分开 |
+| `Adm.log(做了什么, 对象, 说明)`、`this.ask(k, { log })` | 后台操作日志 | 写一条，[操作日志](../admin/AdmLogs.html)马上能按日期、操作人查到；甲、乙分开，只增不改 |
+| `Recon.day(日期)`、`Recon.rec(日期)`、`Recon.confirm(日期, 说明)` | 资金对账 | 每天一份数字（`recon.js`）；同一品牌同一天只能确认一次 |
+| `Sign.go()`、`Sign.pay(单号)`、`Sign.settle(单号, 到账)` | 签到和奖励 | App 和后台同一份记录（`checkin.js`）；记录单号就是入账单号，只入账一次 |
 | `Chats.visible(k)`、`Chats.hidden(k)` | 群成员可见性 | 凡是列出成员名字的地方都用它：成员列表、搜索、通话选人和邀请、已读未读、红包选人（`chats.js`）；人数照常显示 |
 | `Adm.name`、`Adm.sup` | 后台演示身份 | 只存一处（`kit.js`），页头、菜单、权限、操作记录都从这里取；提交时重新读 |
 | `Page.sample.of(Page.store)`、`Page.sample.later(fn, 毫秒)` | 示例品牌 | 甲、乙各存各的；过一会儿才有结果的操作用 `later`，结果记到发起时的品牌，不动现在的画面（`page.js`）。换品牌时这一页重新开始，没关的弹窗都关掉 |

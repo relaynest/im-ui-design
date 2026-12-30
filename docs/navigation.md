@@ -108,7 +108,7 @@
 | [群二维码](../app/GroupQR.html) | 现有能力 | [群设置](../app/GroupInfo.html) |
 | [群管理](../app/GroupAdmin.html) | 现有能力 | [消息](../app/Main.html)、[看图片](../app/Viewer.html)、[好友资料](../app/FriendCard.html)、[账单详情](../app/BillDetail.html)、[收款](../app/ReceiveTransfer.html)、[文件](../app/FileView.html)、[群设置](../app/GroupInfo.html)、[群成员和禁言](../app/Members.html) |
 | [发现](../app/Discover.html) | 现有能力 | [搜索](../app/Search.html)、[朋友动态](../app/Moments.html)、[扫一扫](../app/Scan.html)、[服务号](../app/Services.html)、[签到](../app/CheckIn.html)、[工作台](../app/Workbench.html) |
-| [签到](../app/CheckIn.html) | 按品牌启用 | [实名认证](../app/RealName.html)、[发现](../app/Discover.html) |
+| [签到](../app/CheckIn.html) | 按品牌启用 | [实名认证](../app/RealName.html)、[发现](../app/Discover.html)、[账单详情](../app/BillDetail.html) |
 | [工作台](../app/Workbench.html) | 按品牌启用 | [发现](../app/Discover.html) |
 | [生活服务](../app/LifeServices.html) | 仅设计提案 | [发现](../app/Discover.html) |
 | [朋友动态](../app/Moments.html) | 仅设计提案 | [发现](../app/Discover.html)、[发动态](../app/PostMoment.html)、[动态详情](../app/MomentDetail.html) |
@@ -213,7 +213,7 @@
 | [提现 · 审核](../admin/AdmWithdraw.html) | 按品牌启用 | [冻结记录](../admin/AdmFreeze.html)、[用户详情](../admin/AdmUser.html) |
 | [提现 · 打款](../admin/AdmPayout.html) | 按品牌启用 | [冻结记录](../admin/AdmFreeze.html)、[用户详情](../admin/AdmUser.html) |
 | [人工调账](../admin/AdmAdjust.html) | 按品牌启用 | 底栏或菜单 |
-| [资金对账](../admin/AdmFunds.html) | 按品牌启用 | [收付款账户](../admin/AdmAccounts.html)、[交易详情](../admin/AdmTrade.html) |
+| [资金对账](../admin/AdmFunds.html) | 按品牌启用 | [收付款账户](../admin/AdmAccounts.html)、[操作日志](../admin/AdmLogs.html)、[交易详情](../admin/AdmTrade.html)、[交易流水](../admin/AdmTrades.html) |
 | [收付款账户](../admin/AdmAccounts.html) | 按品牌启用 | 底栏或菜单 |
 | [交易流水](../admin/AdmTrades.html) | 按品牌启用 | 底栏或菜单 |
 | [交易详情](../admin/AdmTrade.html) | 按品牌启用 | [交易流水](../admin/AdmTrades.html)、[用户详情](../admin/AdmUser.html) |

@@ -597,7 +597,8 @@
   "status": "按品牌启用",
   "links": [
    "RealName",
-   "Discover"
+   "Discover",
+   "BillDetail"
   ]
  },
  "Workbench": {
@@ -1587,7 +1588,9 @@
   "status": "按品牌启用",
   "links": [
    "AdmAccounts",
-   "AdmTrade"
+   "AdmLogs",
+   "AdmTrade",
+   "AdmTrades"
   ]
  },
  "AdmAccounts": {

@@ -72,7 +72,7 @@ class Component extends Page {
 }
 ```
 
-共用逻辑：`chats.js` 会话数据、`chat.js` 消息和群、`pay.js` `pay-app.js` 付款、`acct.js` 余额账单额度和支付密码锁定、`friend.js` 加好友规则和授权（聊天、加好友、钱包都按示例品牌分开存）、`auth.js` 登录注册、`payout.js` 提现、`call.js` 通话、`elder.js` 大字版、`apps.js` 工作台应用。
+共用逻辑：`chats.js` 会话数据、`chat.js` 消息和群、`pay.js` `pay-app.js` 付款、`acct.js` 余额账单额度和支付密码锁定、`checkin.js` 签到和奖励、`recon.js` 资金对账、`friend.js` 加好友规则和授权（聊天、加好友、钱包都按示例品牌分开存）、`auth.js` 登录注册、`payout.js` 提现、`call.js` 通话、`elder.js` 大字版、`apps.js` 工作台应用。
 
 网址参数（可以一起用，例如 `app/Chat.html?theme=dark&fs=1.3`）：
 
