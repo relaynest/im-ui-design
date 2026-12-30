@@ -7,7 +7,7 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const rows = R.filter(r => r.m === S.mo && (!S.ty || r.k === S.ty) && (r.n + r.o).includes(S.q)), num = r => parseFloat(r.a.replace('−', '-').replace(/[+,]/g, '')), sum = f => rows.filter(r => r.k === '红包' || r.k === '转账').map(num).filter(f).reduce((a, b) => a + Math.abs(b), 0).toFixed(2);
     const s = k => e => this.setState({ [k]: e.target.value });
     return { brand, x: () => {}, mo: S.mo, ty: S.ty, q: S.q, onMo: s('mo'), onTy: s('ty'), onQ: s('q'), cnt: rows.length, none: !rows.length, inn: sum(v => v > 0), out: sum(v => v < 0), rows: rows.map(r => ({ ...r, go: () => this.ask('b', { title: r.n + '　' + r.a + ' 元', text: '类型：' + r.k + '。时间：' + r.t + '。单号：' + r.o + '。状态：' + r.s, info: true }) })) };

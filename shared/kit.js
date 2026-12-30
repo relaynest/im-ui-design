@@ -1,0 +1,150 @@
+/*
+ * 共用组件。每个函数返回一段 h() 结构，样式在 kit.css，颜色全部来自 tokens.css。
+ * App 页面和电脑页面（网页版、后台）用同一套写法，尺寸由 kit.css 按 body 所在目录区分。
+ */
+(function () {
+  'use strict';
+  const K = {}, h = window.h, ICONS = window.ICONS || {};
+  const arr = x => (Array.isArray(x) ? x : [x]);
+
+  /* ---------- 基础 ---------- */
+  K.icon = (name, size = 22, cls) => { const [a, html] = ICONS[name] || ICONS.file; return h('svg', { ...a, width: size, height: size, class: cls || null, 'aria-hidden': 'true', html }); };
+  K.img = (src, size = 48, alt = '') => h('img.k-avatar', { src: src.includes('/') ? src : '../assets/avatars/' + src + '.svg', alt, style: `width:${size}px;height:${size}px` });
+  // kind：primary 主按钮 / tint 浅蓝 / plain 灰 / danger 红 / text 文字按钮
+  K.btn = (t, go, kind = 'primary', x = {}) => typeof go === 'string'
+    ? h('a.k-btn.' + kind, { href: go, ...x }, t) : h('button.k-btn.' + kind, { type: 'button', onclick: x.disabled ? null : go, ...x }, t);
+  K.btns = (...b) => h('div.k-btns', {}, b);
+  K.tag = (t, kind = 'none') => h('span.k-tag.' + kind, {}, t); // ok 绿 / wait 黄 / bad 红 / info 蓝 / none 灰
+  K.note = (...t) => h('p.k-note', {}, t);
+  K.err = t => t && h('span.k-err', { role: 'alert' }, t);
+  K.title = (t, right) => h('div.k-title', {}, h('span', {}, t), right);
+  K.switch = (on, go, label) => h('button.k-switch', { type: 'button', role: 'switch', 'aria-checked': !!on, 'aria-label': label, onclick: go });
+  K.badge = (n, muted) => n ? h('span.k-badge' + (muted ? '.muted' : ''), {}, String(n)) : null;
+  K.bar = p => h('span.k-bar', { role: 'progressbar', 'aria-valuenow': Math.round(p), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${p}%` }));
+  // 提醒条：kind = info / wait / bad / ok
+  K.tip = (t, kind = 'info', right) => h('div.k-tip.' + kind, { role: kind === 'bad' ? 'alert' : 'status' }, h('span', {}, t), right);
+
+  /* ---------- 列表行 ----------
+   * { t 标题, s 第二行, v 右侧文字, img 头像, icon 图标, go 函数或网址, sw 开关值, red, sel 勾选, right 右侧自定义, off 不可点 } */
+  K.cell = c => {
+    const inner = [
+      'sel' in c ? h('span.k-check', { 'aria-hidden': 'true', class: c.sel ? 'on' : null }, c.sel ? K.icon('check-small', 16) : null) : null,
+      c.img ? K.img(c.img, c.size || 42) : c.icon ? h('span.k-cell-ic', {}, K.icon(c.icon, 22)) : null,
+      h('span.k-cell-main', {}, h('span.k-cell-t', { class: c.red ? 'red' : null }, c.t, c.tag), c.s && h('span.k-cell-s', { class: c.bad ? 'red' : null }, c.s)),
+      c.v != null && c.v !== '' ? h('span.k-cell-v', {}, c.v) : null, c.right || null,
+      'sw' in c ? K.switch(c.sw, c.go, c.label || String(c.t)) : null,
+      c.go && !('sw' in c) && !('sel' in c) && !c.red && !c.noArrow ? K.icon('chevron-right', 18, 'k-arrow') : null
+    ];
+    const a = { key: c.key, class: [c.s ? 'two' : '', c.off ? 'off' : ''].join(' ').trim() || null };
+    if ('sw' in c || !c.go) return h('div.k-cell', a, inner);
+    return typeof c.go === 'string' ? h('a.k-cell', { ...a, href: c.go }, inner)
+      : h('button.k-cell', { ...a, type: 'button', onclick: c.off ? null : c.go, 'aria-disabled': c.off ? 'true' : null, 'aria-pressed': 'sel' in c ? !!c.sel : null, oncontextmenu: c.menu ? e => { e.preventDefault(); c.menu(e); } : null }, inner);
+  };
+  K.cells = (rows, title, note) => h('div.k-group', {}, title && h('div.k-group-t', {}, title), h('section.k-cells', {}, rows.filter(Boolean).map(r => (r.tag && r.a ? r : K.cell(r)))), note && K.note(note));
+  K.kv = rows => h('section.k-cells.k-kv', {}, rows.filter(Boolean).map(([k, v, bad]) => h('div', {}, h('span', {}, k), h('span', { class: bad ? 'red' : null }, v))));
+  K.card = (...c) => h('section.k-card', {}, c);
+
+  /* ---------- 表单 ----------
+   * { label, value, on(v), ph, type, err, hint, right, opts 下拉, area 多行, off 不能改 } */
+  K.field = f => {
+    const a = { 'aria-label': f.label, value: f.value ?? '', placeholder: f.ph || '', disabled: !!f.off, 'aria-invalid': f.err ? 'true' : null };
+    const set = e => f.on && f.on(e.target.value);
+    const ctl = f.opts ? h('select', { ...a, placeholder: null, onchange: set }, f.opts.map(o => h('option', { value: arr(o)[0] }, arr(o)[1] ?? o)))
+      : f.area ? h('textarea', { ...a, rows: f.area === true ? 3 : f.area, oninput: set })
+      : h('input', { ...a, type: f.type || 'text', inputmode: f.mode, maxlength: f.max, autocomplete: 'off', oninput: set, onkeydown: f.enter ? e => { if (e.key === 'Enter' && !e.isComposing) f.enter(); } : null });
+    return h('div.k-field', { class: f.err ? 'bad' : null }, h('label', {}, h('span.k-field-l', {}, f.label), h('span.k-field-c', {}, f.pre, ctl, f.right)), f.err ? K.err(f.err) : f.hint ? h('span.k-hint', {}, f.hint) : null);
+  };
+  K.form = (...f) => h('section.k-form', {}, f);
+  K.seg = (list, cur, go) => h('div.k-seg', { role: 'tablist' }, list.map((t, i) => h('button', { type: 'button', role: 'tab', 'aria-selected': cur === i, onclick: () => go(i) }, t)));
+  // 一排筛选：选中的为主色
+  K.chips = (list, cur, go) => h('div.k-chips', { role: 'tablist' }, list.map(t => { const [v, l] = Array.isArray(t) ? t : [t, t]; return h('button', { type: 'button', role: 'tab', 'aria-selected': cur === v, onclick: () => go(v) }, l); }));
+  K.search = (v, on, ph = '搜索') => h('label.k-search', {}, K.icon('search', 17), h('input', { 'aria-label': ph, value: v, placeholder: ph, oninput: e => on(e.target.value) }), v ? h('button', { type: 'button', 'aria-label': '清空', onclick: e => { e.preventDefault(); on(''); } }, K.icon('close-small', 16)) : null);
+  K.agree = (on, go, ...t) => h('label.k-agree', {}, h('input', { type: 'checkbox', checked: on, onchange: e => go(e.target.checked) }), h('span', {}, t));
+
+  /* 整块状态：空、失败、结果。kind 决定圆底颜色：info 蓝 / wait 黄 / bad 红 / ok 绿 / gray 灰 */
+  K.state = s => h('div.k-state', { role: 'status' }, h('span.k-state-ic.' + (s.kind || 'gray'), {}, s.busy ? h('i.k-spin') : K.icon(s.icon || 'exclamation', 34)), h('strong', {}, s.t), s.s && h('span', {}, s.s), s.more, s.btns && h('div.k-state-b', {}, s.btns));
+  K.steps = l => h('section.k-card.k-steps', {}, l.map(s => h('div', { class: s.bad ? 'bad' : s.on ? 'on' : null }, h('i'), h('div', {}, h('span', {}, s.t), s.s && h('small', {}, s.s)))));
+  K.busy = t => h('div.k-busy', { role: 'status' }, h('i.k-spin'), t);
+
+  /* 六位支付密码：电脑直接打字，手机用下方键盘 */
+  K.pin = (v, on, err) => {
+    const put = x => { const n = (v + x).replace(/\D/g, '').slice(0, 6); on(n); };
+    return h('div.k-pin', {}, h('input', { type: 'password', inputmode: Page.inApp ? 'none' : 'numeric', 'aria-label': '六位支付密码', autocomplete: 'off', maxlength: 6, value: v, oninput: e => on(e.target.value.replace(/\D/g, '').slice(0, 6)) }),
+      h('div.k-dots', { 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5].map(i => h('span', { class: i === v.length ? 'cur' : null }, v[i] ? '●' : ''))), K.err(err),
+      Page.inApp && h('div.k-keys', {}, [...'123456789'].concat(['', '0', '⌫']).map(k => k ? h('button', { type: 'button', 'aria-label': k === '⌫' ? '删除' : k, class: k === '⌫' ? 'del' : null, onclick: () => k === '⌫' ? on(v.slice(0, -1)) : put(k) }, k === '⌫' ? '删除' : k) : h('span'))));
+  };
+
+  /* ---------- 弹层 ---------- */
+  const X = p => h('button.k-x', { type: 'button', 'aria-label': '关闭', onclick: () => p.close() }, K.icon('close', 22));
+  const wrap = (p, o, cls, inner) => h('div.k-mask.' + cls, { onclick: e => { if (e.target === e.currentTarget && !o.lock) p.close(); } }, h('div.k-pop', { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title, tabindex: '-1', style: o.w ? `width:${o.w}px` : null }, inner));
+  // 弹窗：App 从底部弹出，电脑在中间。lock = 点外面不关
+  K.sheet = (p, o) => wrap(p, o, Page.inApp && !o.center ? 'bottom' : 'center', [h('header', {}, h('h2', {}, o.title), o.lock && !o.x ? null : X(p)), h('div.k-pop-b', {}, o.body), o.foot && h('footer', {}, o.foot)]);
+  // 抽屉：电脑从右侧滑出；App 是整页
+  K.drawer = (p, o) => Page.inApp ? K.page(p, o) : wrap(p, o, 'right', [h('header', {}, o.back && h('button.k-x', { type: 'button', 'aria-label': '返回', onclick: () => p.close() }, K.icon('back', 22)), h('h2', {}, o.title), X(p)), h('div.k-pop-b', {}, o.body), o.foot && h('footer', {}, o.foot)]);
+  // App 整页弹层
+  K.page = (p, o) => h('div.k-page', { role: 'dialog', 'aria-label': o.title, tabindex: '-1' }, K.navbar(o.title, () => p.close(), o.right), o.head, h('div.k-body', {}, o.body), o.foot && h('div.k-foot', {}, o.foot));
+  // 长按、右键菜单
+  K.menu = (p, title, items) => K.sheet(p, { title, w: 340, body: h('div.k-menu', {}, items.filter(Boolean).map(i => h('button', { type: 'button', class: i.red ? 'red' : null, disabled: !!i.off, onclick: () => { p.close(); i.go(); } }, h('span', {}, i.t), i.s && h('small', {}, i.s)))) });
+
+  /* ---------- App 页面 ---------- */
+  K.navbar = (title, back, right) => h('header.k-nav', {}, back ? (typeof back === 'string' ? h('a.k-nav-b', { href: back, 'aria-label': '返回' }, K.icon('back', 24)) : h('button.k-nav-b', { type: 'button', 'aria-label': '返回', onclick: back }, K.icon('back', 24))) : h('span.k-nav-b'), h('h1', {}, title), h('span.k-nav-r', {}, right));
+  K.app = o => [K.navbar(o.title, o.back, o.right), o.head, h('div.k-body', { ref: o.ref }, o.body), o.foot && h('div.k-foot', {}, o.foot)];
+  K.navLink = (t, go) => typeof go === 'string' ? h('a.k-link', { href: go }, t) : h('button.k-link', { type: 'button', onclick: go }, t);
+
+  /* ---------- 表格（后台、网页版） ----------
+   * cols: ['名称', { t:'金额', al:'right', w:'12%' }]，rows: [[单元格…]]，单元格可以是文字、{ t, c 标签颜色, i 头像 } 或 h() */
+  K.table = (cols, rows, o = {}) => h('div.k-table', {}, h('table.t', { 'aria-label': o.label || '列表', style: `min-width:${o.min || 760}px` },
+    h('thead', {}, h('tr', {}, cols.map(c => h('th', { scope: 'col', style: (c.w ? `width:${c.w};` : '') + (c.al ? `text-align:${c.al}` : '') || null }, c.t ?? c)))),
+    h('tbody', {}, rows.map(r => h('tr', { key: r.key, class: r.bad ? 'bad' : null }, (r.c || r).map((c, i) => h('td', { style: cols[i] && cols[i].al ? `text-align:${cols[i].al}` : null }, c == null || c === '' ? '—' : c.a ? c : c.t != null ? h('span.k-tc', {}, c.i && K.img(c.i, 34), c.c ? K.tag(c.t, c.c) : c.t) : c)))))),
+    !rows.length && h('p.k-empty', {}, o.empty || '没有符合条件的内容'));
+  K.ops = l => h('span.k-ops', {}, l.filter(Boolean).map(o => typeof o.go === 'string' ? h('a', { href: o.go }, o.t) : h('button', { type: 'button', class: o.red ? 'red' : null, disabled: !!o.off, title: o.off || null, onclick: o.go }, o.t)));
+  K.toolbar = (...c) => h('div.k-toolbar', {}, c);
+  K.select = (label, v, opts, on) => h('select.k-select', { 'aria-label': label, value: v, onchange: e => on(e.target.value) }, opts.map(o => h('option', { value: arr(o)[0] }, arr(o)[1] ?? o)));
+  K.input = (label, v, on, x = {}) => h('input.k-input', { 'aria-label': label, value: v, placeholder: x.ph || label, oninput: e => on(e.target.value), ...x, ph: null });
+
+  /* ---------- 后台菜单和页面框架 ---------- */
+  const MENU = [
+    ['', [['AdmHome', '数据概览']]],
+    ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
+    ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6], ['AdmWords', '敏感词']]],
+    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 9], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则'], ['AdmLimits', '红包和转账额度']]],
+    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号'], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
+    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
+  ];
+  const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
+  K.MENU = MENU;
+  const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
+  let menuOpen = false;
+  K.nav = p => {
+    const file = location.pathname.split('/').pop().replace('.html', ''), cur = SUB[file] || file;
+    if (!/\/admin\//.test(location.pathname)) return null;
+    return [h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.map(([k, t, n]) => h('a', { href: k + '.html', 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+  };
+  K.admin = o => h('main.adm-main', {}, h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, h('a.adm-me', { href: 'AdmLogs.html' }, K.img(o.img || 'koi', 32), o.role || '系统管理员')), h('div.adm-body', {}, o.body));
+
+  /* ---------- 演示面板 ----------
+   * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
+   * 网址加 ?clean=1 可隐藏；总览里的缩略图不显示。 */
+  let open = innerWidth >= 1000 && Page.inApp;
+  const quiet = /[?&]clean=1/.test(location.search) || window.top !== window;
+  const pick = (label, opts, cur, go) => h('div.k-demo-r', {}, h('span', {}, label), h('div', {}, opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h('button', { type: 'button', 'aria-pressed': v === cur, onclick: () => go(v) }, t); })));
+  K.demo = p => {
+    if (quiet) return null;
+    const S = Page.store, look = (k, v) => { S.set(k, v); Page.look(); p.forceUpdate(); }, own = p.demo ? p.demo() : [];
+    return [h('button.k-demo-b', { type: 'button', 'aria-expanded': open, onclick: () => { open = !open; p.forceUpdate(); } }, open ? '收起' : '演示'),
+      open && h('div.k-demo-p', { role: 'region', 'aria-label': '演示状态' }, h('strong', {}, '演示状态'), h('small', {}, '只用来看不同情况，不是界面的一部分'), own.filter(Boolean).map(r => pick(...r)),
+        pick('外观', [['light', '浅色'], ['dark', '深色']], S.get('theme', 'light'), v => look('theme', v)),
+        pick('主色', [['', '青花蓝'], ['teal', '孔雀绿'], ['violet', '藤紫']], S.get('brand', ''), v => look('brand', v)),
+        Page.inApp && pick('字号', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], S.get('fs', 1), v => look('fs', v)))];
+  };
+
+  /* 金额：分 → 1,234.56 */
+  K.yuan = fen => (fen / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  K.bytes = s => new TextEncoder().encode(s).length;
+  /* 账号和密码规则，注册、改密码、后台新增用户共用 */
+  K.badAccount = a => (!a ? '请输入账号' : !/^[A-Za-z0-9_.-]{4,40}$/.test(a) ? '账号为 4 到 40 位，可用字母、数字、下划线、短横线和点' : '');
+  K.badPassword = p => { const n = K.bytes(p); return !p ? '请输入密码' : n < 8 ? '密码太短，至少 8 个字符' : n > 64 ? '密码太长，最多 64 个英文字符，一个汉字算 3 个' : ''; };
+  K.badPhone = t => (/^\d{7,11}$/.test(t) ? '' : '请输入正确的手机号');
+  window.K = K;
+})();

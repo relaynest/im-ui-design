@@ -5,8 +5,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { s: [2, 3] }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const all = L.map(([n, i], k) => { const on = S.s.includes(k); return { n, i, on, bg: on ? brand : '#FFFFFF', bd: on ? '0' : '2px solid #C9C5BA', go: () => this.setState({ s: on ? S.s.filter(x => x !== k) : S.s.concat(k) }) }; });
+    const S = this.state, brand = 'var(--brand)';
+    const all = L.map(([n, i], k) => { const on = S.s.includes(k); return { n, i, on, bg: on ? brand : 'var(--surface-card)', bd: on ? '0' : '2px solid var(--switch-off)', go: () => this.setState({ s: on ? S.s.filter(x => x !== k) : S.s.concat(k) }) }; });
     return { brand, all, picked: S.s.slice(0, 5).map(k => all[k]), btn: S.s.length ? '建群（' + S.s.length + ' 人）' : '先选人' };
   }
 }

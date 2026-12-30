@@ -7,12 +7,12 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const v = S.v, q = S.q.trim(), L = PP.filter(p => !q || p.n.includes(q) || p.k === q.toUpperCase()), ks = [...new Set(L.map(p => p.k))], left = 2 - (S.r.length);
     return { brand, q: S.q, onQ: e => this.setState({ q: e.target.value }), none: !L.length, p: PP.find(p => p.n === v) || PP[3], isP: v !== 'new' && v !== 'grp', isN: v === 'new', isG: v === 'grp',
-      tops: [['新的朋友', 'new', left], ['群聊', 'grp', 2]].map(([t, k, n]) => ({ t, n, bg: v === k ? '#DCE6F3' : 'transparent', nb: k === 'new' && n ? '#C23B2A' : '#EFEDE6', nc: k === 'new' && n ? '#FFFFFF' : '#57544D', go: () => this.setState({ v: k }) })),
-      gs: ks.map(k => ({ k, l: L.filter(p => p.k === k).map(p => ({ ...p, bg: v === p.n ? '#DCE6F3' : 'transparent', go: () => this.setState({ v: p.n }) })) })),
-      rq: [['安然', '../assets/avatars/persimmon.svg', '我是安然，大学同学'], ['小杰', '../assets/avatars/dog.svg', '表哥，我换号了']].map(([n, i, s]) => { const ok = S.r.includes(n); return { n, i, s, b: ok ? '已添加' : '同意', bg: ok ? '#EFEDE6' : brand, fg: ok ? '#57544D' : '#FFFFFF', go: () => !ok && this.setState({ r: S.r.concat(n) }) }; }) };
+      tops: [['新的朋友', 'new', left], ['群聊', 'grp', 2]].map(([t, k, n]) => ({ t, n, bg: v === k ? 'var(--brand-tint)' : 'transparent', nb: k === 'new' && n ? 'var(--danger)' : 'var(--surface-pressed)', nc: k === 'new' && n ? '#FFFFFF' : '#57544D', go: () => this.setState({ v: k }) })),
+      gs: ks.map(k => ({ k, l: L.filter(p => p.k === k).map(p => ({ ...p, bg: v === p.n ? 'var(--brand-tint)' : 'transparent', go: () => this.setState({ v: p.n }) })) })),
+      rq: [['安然', '../assets/avatars/persimmon.svg', '我是安然，大学同学'], ['小杰', '../assets/avatars/dog.svg', '表哥，我换号了']].map(([n, i, s]) => { const ok = S.r.includes(n); return { n, i, s, b: ok ? '已添加' : '同意', bg: ok ? 'var(--surface-pressed)' : brand, fg: ok ? 'var(--ink-label)' : 'var(--ink-on-brand)', go: () => !ok && this.setState({ r: S.r.concat(n) }) }; }) };
   }
 }
 

@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { t: 0, ...(p.demo || {}) }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const F = {}; ['tel', 'acc', 'code', 'pw', 'pw2', 'inv'].forEach(k => { F[k] = S[k] || ''; F['on_' + k] = e => this.setState({ [k]: e.target.value, e: '' }); });
     const sms = (this.props.start ?? 'free') === 'sms', acc = !sms && S.t === 1;
     const submit = () => {
@@ -13,7 +13,7 @@ class Component extends Page {
       this.setState(e2 ? { e: e2 } : { e: '', done: true });
     };
     const get = () => { if (S.sec > 0) return; if (!/^\d{7,11}$/.test(F.tel)) return this.setState({ e: '请输入正确的手机号' }); this.setState({ sec: 60, e: '' }); clearInterval(this.iv); this.iv = setInterval(() => this.setState(s => { if (s.sec <= 1) clearInterval(this.iv); return { sec: s.sec - 1 }; }), 1000); };
-    return { brand, ...F, lh: sms ? 'Login.html' : 'LoginPwd.html', sms, free: !sms, isTel: !acc, isAcc: acc, get, getT: S.sec > 0 ? S.sec + ' 秒' : S.sec === 0 ? '重新获取' : '获取验证码', err: S.e, ok: !!S.ok, onOk: e => this.setState({ ok: e.target.checked, e: '' }), submit, done: S.done, who: acc ? F.acc : F.tel, seg: ["手机号", "账号"].map((t, i) => ({ t, on: i === S.t, bg: i === S.t ? '#FFFFFF' : 'transparent', go: () => this.setState({ t: i, e: '' }) })) };
+    return { brand, ...F, lh: sms ? 'Login.html' : 'LoginPwd.html', sms, free: !sms, isTel: !acc, isAcc: acc, get, getT: S.sec > 0 ? S.sec + ' 秒' : S.sec === 0 ? '重新获取' : '获取验证码', err: S.e, ok: !!S.ok, onOk: e => this.setState({ ok: e.target.checked, e: '' }), submit, done: S.done, who: acc ? F.acc : F.tel, seg: ["手机号", "账号"].map((t, i) => ({ t, on: i === S.t, bg: i === S.t ? 'var(--surface-card)' : 'transparent', go: () => this.setState({ t: i, e: '' }) })) };
   }
 }
 

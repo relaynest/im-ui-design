@@ -25,15 +25,15 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S0 = this.state, up = (n, c) => this.setState(s => ({ rows: s.rows.map(r => r.name === n ? { ...r, ...c } : r) }));
-    const f = this.state.f, brand = this.props.brand ?? '#27508C';
+    const f = this.state.f, brand = 'var(--brand)';
     const ok = { '全部': () => true, '未读': r => r.n, '@我': r => r.at, '群聊': r => r.group };
     return {
       brand, menu: this.state.menu,
       toggleMenu: () => this.setState({ menu: !this.state.menu }),
-      filters: Object.keys(ok).map(label => ({ label, weight: label === f ? 600 : 400, color: label === f ? brand : '#68655E', pick: () => this.setState({ f: label }) })),
+      filters: Object.keys(ok).map(label => ({ label, weight: label === f ? 600 : 400, color: label === f ? 'var(--brand-text)' : 'var(--ink-muted)', pick: () => this.setState({ f: label }) })),
       none: !S0.rows.some(ok[f]), total: String(S0.rows.reduce((a, r) => a + (r.muted ? 0 : r.n || 0), 0) || ''), rows: S0.rows.filter(ok[f]).map(r => ({ ...r, link: r.href || '', plain: !r.href,
         tap: () => { up(r.name, { n: 0 }); this.say('示例里只做了前两个聊天，其他聊天版式一样'); },
-        hold: e => { if (e && e.preventDefault) e.preventDefault(); this.ask('row', { title: r.name, opts: [r.n ? '标为已读' : '标为未读', r.pin ? '取消置顶' : '置顶', r.muted ? '取消免打扰' : '免打扰', '删除聊天'], red: ['删除聊天'], fn: v => v.includes('读') ? up(r.name, { n: r.n ? 0 : 1 }) : v.includes('置顶') ? this.setState(s => { const x = { ...r, pin: r.pin ? 0 : 1 }, o = s.rows.filter(y => y.name !== r.name); return { rows: x.pin ? [x, ...o] : [...o.filter(y => y.pin), x, ...o.filter(y => !y.pin)] }; }) : v.includes('免打扰') ? up(r.name, { muted: r.muted ? 0 : 1 }) : this.ask('del', { title: '删除和「' + r.name + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, toast: '已删除', fn: () => this.setState(s => ({ rows: s.rows.filter(y => y.name !== r.name) })) }) }); }, bg: r.pin ? '#F4F2EC' : '#FBFAF6', badge: r.n ? String(r.n) : '', badgeBg: r.muted ? '#E5E2DB' : '#C23B2A', badgeFg: r.muted ? '#57544D' : '#FFFFFF' })),
+        hold: e => { if (e && e.preventDefault) e.preventDefault(); this.ask('row', { title: r.name, opts: [r.n ? '标为已读' : '标为未读', r.pin ? '取消置顶' : '置顶', r.muted ? '取消免打扰' : '免打扰', '删除聊天'], red: ['删除聊天'], fn: v => v.includes('读') ? up(r.name, { n: r.n ? 0 : 1 }) : v.includes('置顶') ? this.setState(s => { const x = { ...r, pin: r.pin ? 0 : 1 }, o = s.rows.filter(y => y.name !== r.name); return { rows: x.pin ? [x, ...o] : [...o.filter(y => y.pin), x, ...o.filter(y => !y.pin)] }; }) : v.includes('免打扰') ? up(r.name, { muted: r.muted ? 0 : 1 }) : this.ask('del', { title: '删除和「' + r.name + '」的聊天？', text: '聊天记录会一起删除，找不回来', ok: '删除', danger: true, toast: '已删除', fn: () => this.setState(s => ({ rows: s.rows.filter(y => y.name !== r.name) })) }) }); }, bg: r.pin ? 'var(--surface-page)' : 'var(--surface-bar)', badge: r.n ? String(r.n) : '', badgeBg: r.muted ? 'var(--divider)' : 'var(--danger)', badgeFg: r.muted ? 'var(--ink-label)' : 'var(--ink-on-brand)' })),
       actions: [
         { label: '发起群聊', h: 'NewGroup.html', d: 'M12 4c-5 0-8.500 3-8.500 7 0 2.200 1.100 4 3 5.300L6 20l3.700-1.700c.7.100 1.500.200 2.300.200 5 0 8.500-3.300 8.500-7.500S17 4 12 4z' },
         { label: '添加朋友', h: 'AddFriend.html', d: 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20c.6-3.700 3.200-5.500 7-5.500M17 13v7M13.500 16.500h7' },

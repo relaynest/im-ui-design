@@ -4,8 +4,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { star: true }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : '#C9C5BA', at: S[k] ? 'flex-end' : 'flex-start' });
+    const S = this.state, brand = 'var(--brand)';
+    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
 return { brand, star: sw('star', '星标朋友'), hide: sw('hide', '不让她看我的动态'), block: sw('block', '加入黑名单') };
   }
 }

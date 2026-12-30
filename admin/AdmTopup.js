@@ -13,10 +13,10 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const L = S.l, cur = L.find(r => r.k === S.k) || L[0] || {};
     const done = () => { const i = L.findIndex(r => r.k === cur.k), l = L.filter(r => r.k !== cur.k); this.setState({ l, k: (l[Math.min(i, l.length - 1)] || {}).k, d: false, msg: '已处理：' + cur.n }); };
-    const q = L.map(r => ({ ...r, sel: r.k === cur.k ? '#DCE6F3' : 'transparent', fc: r.risk ? '#B02F20' : '#68655E', go: () => this.setState({ k: r.k, msg: '' }) }));
+    const q = L.map(r => ({ ...r, sel: r.k === cur.k ? 'var(--brand-tint)' : 'transparent', fc: r.risk ? 'var(--danger-strong)' : 'var(--ink-muted)', go: () => this.setState({ k: r.k, msg: '' }) }));
     const F = {}; ["no", "amt"].forEach(k => { F[k] = S[k] || ''; F['on_' + k] = e => this.setState({ [k]: e.target.value, e: '' }); });
     const num = x => parseFloat(String(x).replace(/,/g, '')) || 0, fm = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     cur.tc = cur.risk ? '#B02F20' : '#1F5A3C';

@@ -1,5 +1,6 @@
-/* 设计变量。改动时和 tokens.json 保持一致 */
+/* 设计变量，由 tokens.json 生成（node tools/tokens.js 可核对两边是否一致） */
 :root {
+  color-scheme: light;
 
   /* 品牌 */
   --brand: #27508C; /* 主按钮、选中、开关打开、链接 */
@@ -7,6 +8,8 @@
   --brand-press: #1B3A68; /* 链接悬停；浅蓝底上的文字；后台侧栏底色 */
   --brand-tint: #DCE6F3; /* 次按钮、选中会话、文件图标底 */
   --ink-on-brand: #FFFFFF; /* 主色和红色上的文字 */
+  --brand-tint-ink: #1B3A68; /* 浅蓝底上的文字 */
+  --brand-wash: #EEF3F9; /* 选中的大选项底 */
 
   /* 背景 */
   --surface-bar: #FBFAF6; /* 暖白。页面底、顶栏、底栏、输入栏、会话列表、弹窗 */
@@ -15,6 +18,12 @@
   --surface-card: #FFFFFF; /* 白卡片、输入框 */
   --surface-pressed: #EFEDE6; /* 搜索框、灰色按钮、更多功能图标底 */
   --mask: rgba(36,35,31,0.5); /* 弹窗后面的遮罩 */
+  --rail: #1B3A68; /* 后台侧栏底；网页版左侧栏选中项 */
+  --rail-ink: #B7C7DE; /* 后台侧栏分组标题 */
+  --inverse: #24231F; /* 提示条、长按菜单、选中的深色筛选 */
+  --ink-on-inverse: #FBFAF6; /* 同上文字 */
+  --row-hover: #F8F6F0; /* 表格行悬停 */
+  --key-gray: #D3CFC4; /* 数字键盘的删除键 */
 
   /* 聊天 */
   --bubble-self: #DCE6F3; /* 自己的气泡，淡蓝 */
@@ -47,6 +56,8 @@
   --badge-muted: #E5E2DB; /* 免打扰会话的未读数底 */
   --badge-muted-ink: #57544D; /* 免打扰会话的未读数 */
   --switch-off: #C9C5BA; /* 开关关闭 */
+  --success: #2F7A55; /* 已保护、已完成的图标底 */
+  --danger-strong: #B02F20; /* 后台风险提示文字 */
 
   /* 红包和转账 */
   --packet: #C23B2A; /* 红包卡片和拆红包页 */
@@ -54,27 +65,68 @@
   --packet-gold: #FBE9D0; /* 「福」字框、「启」按钮、横线 */
   --packet-gold-ink: #B02F20; /* 「启」字 */
   --packet-cloud: #D0503C; /* 拆红包页底部的云纹线 */
-  --transfer: #27508C; /* 转账卡片 */
+  --transfer: #27508C; /* 转账卡片、零钱大卡片。跟着主色变 */
   --card-foot: #FBFAF6; /* 红包、转账卡片底部一条 */
   --card-foot-ink: #68655E; /* 底部一条的文字 */
 
+  /* 字号基准：App「字体大小」只改 --fs，用 var(--txt-N) 的文字一起变 */
+  --fs: 1;
+  --txt-10: calc(10px * var(--fs));
+  --txt-11: calc(11px * var(--fs));
+  --txt-12: calc(12px * var(--fs));
+  --txt-13: calc(13px * var(--fs));
+  --txt-14: calc(14px * var(--fs));
+  --txt-15: calc(15px * var(--fs));
+  --txt-16: calc(16px * var(--fs));
+  --txt-17: calc(17px * var(--fs));
+  --txt-18: calc(18px * var(--fs));
+  --txt-19: calc(19px * var(--fs));
+  --txt-20: calc(20px * var(--fs));
+  --txt-21: calc(21px * var(--fs));
+  --txt-22: calc(22px * var(--fs));
+  --txt-23: calc(23px * var(--fs));
+  --txt-24: calc(24px * var(--fs));
+  --txt-25: calc(25px * var(--fs));
+  --txt-26: calc(26px * var(--fs));
+  --txt-27: calc(27px * var(--fs));
+  --txt-28: calc(28px * var(--fs));
+  --txt-29: calc(29px * var(--fs));
+  --txt-30: calc(30px * var(--fs));
+  --txt-32: calc(32px * var(--fs));
+  --txt-34: calc(34px * var(--fs));
+  --txt-36: calc(36px * var(--fs));
+  --txt-37: calc(37px * var(--fs));
+  --txt-38: calc(38px * var(--fs));
+  --txt-40: calc(40px * var(--fs));
+  --txt-42: calc(42px * var(--fs));
+  --txt-44: calc(44px * var(--fs));
+  --txt-46: calc(46px * var(--fs));
+  --txt-48: calc(48px * var(--fs));
+  --txt-50: calc(50px * var(--fs));
+  --txt-52: calc(52px * var(--fs));
+  --txt-54: calc(54px * var(--fs));
+  --txt-56: calc(56px * var(--fs));
+  --txt-58: calc(58px * var(--fs));
+  --txt-60: calc(60px * var(--fs));
+  --txt-62: calc(62px * var(--fs));
+
   /* 字体 */
   --font: 'PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans SC',sans-serif;
-  --text-page-title: 600 24px/normal var(--font); /* 消息、通讯录、发现等一级页标题 */
-  --text-nav-title: 600 17px/normal var(--font); /* 二级页顶栏标题 */
-  --text-dialog-title: 600 18px/26px var(--font); /* 弹窗标题 */
-  --text-list-name: 500 17px/22px var(--font); /* 会话名、联系人名 */
-  --text-chat-body: 400 17px/24px var(--font); /* App 聊天正文 */
-  --text-chat-body-web: 400 16px/25px var(--font); /* 网页版聊天正文 */
-  --text-cell: 400 17px/normal var(--font); /* 设置行、表单行 */
-  --text-button: 500 17px/normal var(--font); /* 大按钮 */
-  --text-body: 400 15px/23px var(--font); /* 说明文字 */
-  --text-summary: 400 14px/20px var(--font); /* 会话摘要 */
-  --text-caption: 400 13px/18px var(--font); /* 时间、昵称、系统提示 */
-  --text-tab: 400 12px/normal var(--font); /* 底栏文字，选中 500；未读数 */
+  --text-page-title: 600 var(--txt-24)/normal var(--font); /* 消息、通讯录、发现等一级页标题 */
+  --text-nav-title: 600 var(--txt-17)/normal var(--font); /* 二级页顶栏标题 */
+  --text-dialog-title: 600 var(--txt-18)/var(--txt-26) var(--font); /* 弹窗标题 */
+  --text-list-name: 500 var(--txt-17)/var(--txt-22) var(--font); /* 会话名、联系人名 */
+  --text-chat-body: 400 var(--txt-17)/var(--txt-24) var(--font); /* App 聊天正文 */
+  --text-chat-body-web: 400 var(--txt-16)/var(--txt-25) var(--font); /* 网页版聊天正文 */
+  --text-cell: 400 var(--txt-17)/normal var(--font); /* 设置行、表单行 */
+  --text-button: 500 var(--txt-17)/normal var(--font); /* 大按钮 */
+  --text-body: 400 var(--txt-15)/var(--txt-23) var(--font); /* 说明文字 */
+  --text-summary: 400 var(--txt-14)/var(--txt-20) var(--font); /* 会话摘要 */
+  --text-caption: 400 var(--txt-13)/var(--txt-18) var(--font); /* 时间、昵称、系统提示 */
+  --text-tab: 400 var(--txt-12)/normal var(--font); /* 底栏文字，选中 500；未读数 */
   --text-admin-title: 600 21px/normal var(--font); /* 后台页面标题 */
   --text-admin-body: 400 15px/normal var(--font); /* 后台表格、筛选 */
-  --text-amount: 600 46px/normal var(--font); /* 零钱、红包金额 */
+  --text-amount: 600 var(--txt-46)/normal var(--font); /* 零钱、红包金额 */
 
   /* 圆角 */
   --radius-badge: 10px;
@@ -116,19 +168,28 @@
   --size-web-topbar: 68px;
 }
 
-/* 深色：现有项目的深色配色，画布没有深色页面。没列出的变量没有设计过深色值，沿用浅色 */
+/* 深色。来源见 tokens.json 的 darkSource */
 [data-theme="dark"] {
+  color-scheme: dark;
   --brand: #4473B8;
   --brand-text: #8FAEDA;
   --brand-press: #3A68AB;
   --brand-tint: #1F2A3A;
   --ink-on-brand: #FFFFFF;
+  --brand-tint-ink: #A9C1E2;
+  --brand-wash: #1C2430;
   --surface-bar: #1A1916;
   --surface-page: #141310;
   --surface-chat: #141310;
   --surface-card: #201F1B;
   --surface-pressed: #2D2B26;
   --mask: rgba(0,0,0,0.6);
+  --rail: #12233D;
+  --rail-ink: #8FA3BF;
+  --inverse: #3D3A33;
+  --ink-on-inverse: #FBFAF6;
+  --row-hover: #262420;
+  --key-gray: #3A3731;
   --bubble-self: #2A4468;
   --bubble-self-ink: #EEF3F9;
   --bubble-other: #2D2B26;
@@ -145,25 +206,38 @@
   --danger-text: #F08B7D;
   --danger-tint: #3A1C17;
   --danger-tint-ink: #F0B0A4;
+  --success-tint-ink: #9CCFB2;
+  --success-tint: #1D3528;
   --warning: #E0A04A;
   --tag-ext-bg: #3A2C14;
   --tag-ext-ink: #E9C48F;
   --badge-muted: #34312B;
   --badge-muted-ink: #A8A398;
+  --switch-off: #4A463E;
+  --success: #3F8F67;
+  --danger-strong: #F08B7D;
   --packet: #C23B2A;
+  --packet-opened: #7A4238;
+  --packet-cloud: #D0503C;
   --transfer: #27508C;
   --card-foot: #2D2B26;
   --card-foot-ink: #A8A398;
 }
 
+/* 其他主色：只换主色相关的变量，红包、警告、报错、气泡不变 */
+[data-brand="teal"] { --brand: #1F6670; --brand-text: #1F6670; --brand-press: #174D55; --brand-tint: #D9EAEC; --brand-tint-ink: #174D55; --brand-wash: #EDF5F6; --rail: #174D55; --rail-ink: #B4CFD3; --transfer: #1F6670; }
+[data-theme="dark"][data-brand="teal"] { --brand: #2E7F8A; --brand-text: #83BCC4; --brand-press: #27707A; --brand-tint: #18302F; --brand-tint-ink: #A5D0D6; --brand-wash: #172A2B; --rail: #0F3036; --rail-ink: #8DB0B5; --transfer: #1F6670; }
+[data-brand="violet"] { --brand: #6A4A7C; --brand-text: #6A4A7C; --brand-press: #50365F; --brand-tint: #E9E0EE; --brand-tint-ink: #50365F; --brand-wash: #F5F1F7; --rail: #50365F; --rail-ink: #CFC0D8; --transfer: #6A4A7C; }
+[data-theme="dark"][data-brand="violet"] { --brand: #805C95; --brand-text: #C0A3CF; --brand-press: #725086; --brand-tint: #2E2435; --brand-tint-ink: #D2BDDD; --brand-wash: #29212F; --rail: #33223D; --rail-ink: #AD9ABA; --transfer: #6A4A7C; }
+
 /* 长辈模式：颜色不变，只放大字号和尺寸。值取自「大字版 · 消息」「大字版 · 聊天」 */
 [data-mode="elder"] {
-  --text-nav-title: 600 26px/normal var(--font); /* 聊天页标题 */
-  --text-list-name: 600 25px/34px var(--font); /* 联系人名 */
-  --text-chat-body: 400 25px/37px var(--font); /* 聊天正文 */
-  --text-summary: 400 20px/32px var(--font); /* 消息摘要 */
-  --text-time: 400 17px/normal var(--font); /* 时间 */
-  --text-button: 600 27px/normal var(--font); /* 按住说话 */
+  --text-nav-title: 600 var(--txt-26)/normal var(--font); /* 聊天页标题 */
+  --text-list-name: 600 var(--txt-25)/var(--txt-34) var(--font); /* 联系人名 */
+  --text-chat-body: 400 var(--txt-25)/var(--txt-37) var(--font); /* 聊天正文 */
+  --text-summary: 400 var(--txt-20)/var(--txt-32) var(--font); /* 消息摘要 */
+  --text-time: 400 var(--txt-17)/normal var(--font); /* 时间 */
+  --text-button: 600 var(--txt-27)/normal var(--font); /* 按住说话 */
   --size-row-conversation: 102px;
   --size-avatar-list: 68px;
   --radius-avatar-48: 14px;

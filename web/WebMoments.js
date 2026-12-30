@@ -6,10 +6,10 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const up = (k, c) => this.setState(s => ({ l: s.l.map(m => m.k === k ? { ...m, ...c(m) } : m) }));
     return { brand, v: S.v, on: e => this.setState({ v: e.target.value }), pic: S.pic, pt: S.pic ? '去掉照片' : '照片', addPic: () => this.setState({ pic: !S.pic }), post: () => !(S.v.trim() || S.pic) ? this.say('写点内容，或加张照片') : this.setState({ l: [{ k: S.l.length + 9, n: '宁远', i: '../assets/avatars/koi.svg', t: '刚刚', x: S.v.trim(), p: S.pic ? '../assets/illustrations/bridge-willow.svg' : '', z: 0, c: [] }, ...S.l], v: '', pic: false }), cv: S.cv, onC: e => this.setState({ cv: e.target.value }),
-      l: S.l.map(m => ({ ...m, on: !!m.on, hc: m.c.length > 0, op: S.op === m.k, lt: (m.on ? '已赞 ' : '赞 ') + (m.z + (m.on ? 1 : 0)), lb: m.on ? '#F8E1DC' : '#EFEDE6', lc: m.on ? '#9E2C1F' : '#24231F', like: () => up(m.k, x => ({ on: !x.on })), talk: () => this.setState({ op: S.op === m.k ? 0 : m.k, cv: '' }), send: () => { if (S.cv.trim()) { up(m.k, x => ({ c: x.c.concat({ n: '我', x: S.cv.trim() }) })); this.setState({ cv: '', op: 0 }); } } })) };
+      l: S.l.map(m => ({ ...m, on: !!m.on, hc: m.c.length > 0, op: S.op === m.k, lt: (m.on ? '已赞 ' : '赞 ') + (m.z + (m.on ? 1 : 0)), lb: m.on ? 'var(--danger-tint)' : 'var(--surface-pressed)', lc: m.on ? '#9E2C1F' : '#24231F', like: () => up(m.k, x => ({ on: !x.on })), talk: () => this.setState({ op: S.op === m.k ? 0 : m.k, cv: '' }), send: () => { if (S.cv.trim()) { up(m.k, x => ({ c: x.c.concat({ n: '我', x: S.cv.trim() }) })); this.setState({ cv: '', op: 0 }); } } })) };
   }
 }
 

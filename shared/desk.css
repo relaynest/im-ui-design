@@ -1,14 +1,23 @@
-/* 网页版和管理后台：画板 1440 宽，自适应撑满窗口 */
+/* 网页版和管理后台：设计尺寸 1440 宽，自适应撑满窗口 */
 @import "../assets/fonts/noto-sans-sc.css";
+@import "../tokens/tokens.css";
+@import "kit.css";
 body { margin: 0 }
-a { color: #27508C }
-a:hover { color: #1B3A68 }
+a { color: var(--brand-text) }
+a:hover { color: var(--brand-press) }
 button, input, select, textarea { font-family: inherit }
+
+::placeholder { opacity: 1 }
+[data-theme="dark"] ::placeholder { color: var(--ink-muted) }
+
+/* 深色时，网页版左侧栏用深蓝，不用亮的主色 */
+[data-theme="dark"] .rail { background: var(--rail) !important }
+[data-theme="dark"] .rail [aria-current] { background: var(--brand) !important }
 
 /* 表格 */
 .t { border-collapse: separate; border-spacing: 0; overflow: clip; width: 100% }
 .t tbody tr:last-child > * { border-bottom: 0 !important }
-.t tbody tr:hover > * { background: #F8F6F0 }
+.t tbody tr:hover > * { background: var(--row-hover) }
 
 /* 侧栏菜单悬停 */
 .nav:hover { background: rgba(39,80,140,.08) }

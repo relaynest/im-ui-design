@@ -4,8 +4,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { face: true, late: true }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : '#C9C5BA', at: S[k] ? 'flex-end' : 'flex-start' });
+    const S = this.state, brand = 'var(--brand)';
+    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
 return { brand, face: sw('face', '指纹、面容支付'), small: sw('small', '小额免密'), late: sw('late', '转账延迟到账') };
   }
 }

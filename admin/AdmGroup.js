@@ -6,7 +6,7 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, x: () => {}, st: S.m ? '全员禁言' : '正常', mt: S.m ? '解除禁言' : '全员禁言', mute: () => this.ask('m', { title: S.m ? '解除全员禁言？' : '全员禁言？', sel: ['发广告', '多人举报', '误操作，恢复', '其他'], ok: '确定', toast: '已更新', fn: () => this.setState({ m: !S.m }) }) };
   }
 }

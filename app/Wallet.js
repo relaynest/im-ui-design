@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { show: true }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, money: S.show ? '1,286.50' : '＊＊＊＊', eyeText: S.show ? '隐藏' : '显示', eye: () => this.setState({ show: !S.show }) };
   }
 }

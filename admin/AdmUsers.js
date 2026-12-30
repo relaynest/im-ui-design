@@ -8,18 +8,18 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const T = c => typeof c === 'string' ? c : c.t, F = [[2, S.f0 || ''],[3, S.f1 || ''],[4, S.f2 || '']], q = (S.q || '').trim();
     const hit = S.rows.filter(r => (!q || r.c.some(c => T(c).includes(q))) && F.every(([i, v]) => !v || T(r.c[i]).includes(v)));
     const pn = Math.max(1, Math.ceil(hit.length / 8)), pg = Math.min(S.pg || 1, pn), to = n => () => this.setState({ pg: n });
     const put = (r, i, v) => this.setState(s => ({ rows: s.rows.map(x => x.k === r.k ? { ...x, c: x.c.map((c, j) => j === i ? v : c) } : x) })), del = r => this.setState(s => ({ rows: s.rows.filter(x => x.k !== r.k) })), add = c => this.setState(s => ({ rows: [{ k: 'n' + Date.now() + s.rows.length, c }, ...s.rows], pg: 1 }));
-    const C = { green: ['#DDEBE1', '#1F5A3C'], red: ['#F8E1DC', '#9E2C1F'], amber: ['#F6E7CC', '#6F4A0C'], gray: ['#EFEDE6', '#57544D'], blue: ['#DCE6F3', '#1B3A68'] }, AL = ["left", "left", "left", "left", "left", "left", "left"];
-    const op = (t, d, red) => ({ t, c: red ? '#B93527' : '#27508C', go: () => d.title ? this.ask('op' + t, d) : d() }), link = (t, h) => ({ t, h: h + '.html' }), RS = ['违反使用规则', '多人举报', '本人申请', '误操作，恢复', '其他'];
+    const C = { green: ['var(--success-tint)', 'var(--success-tint-ink)'], red: ['var(--danger-tint)', 'var(--danger-tint-ink)'], amber: ['var(--tag-ext-bg)', 'var(--tag-ext-ink)'], gray: ['var(--surface-pressed)', 'var(--ink-label)'], blue: ['var(--brand-tint)', 'var(--brand-tint-ink)'] }, AL = ["left", "left", "left", "left", "left", "left", "left"];
+    const op = (t, d, red) => ({ t, c: red ? 'var(--danger-text)' : 'var(--brand-text)', go: () => d.title ? this.ask('op' + t, d) : d() }), link = (t, h) => ({ t, h: h + '.html' }), RS = ['违反使用规则', '多人举报', '本人申请', '误操作，恢复', '其他'];
     const ops = r => [link('查看', 'AdmUser'), r.c[4].t === '正常' ? op('禁言', { title: '禁言「' + r.c[0].t + '」？', text: '7 天内不能发消息，可以收消息', sel: RS, ok: '禁言', toast: '已禁言，已记入操作日志', fn: () => put(r, 4, { t: '禁言中', c: 'amber' }) }) : r.c[4].t === '禁言中' ? op('恢复', { title: '恢复「' + r.c[0].t + '」？', sel: ['误操作，恢复', '本人申诉通过', '其他'], ok: '恢复', toast: '已恢复', fn: () => put(r, 4, { t: '正常', c: 'green' }) }) : op('说明', { title: r.c[4].t, text: r.c[4].t === '已封号' ? '解封要先在「反馈和申诉」里处理。' : '解冻要财务主管在「冻结审批」里同意。', info: true })];
     const sets = {}; [0,1,2].forEach(k => { sets['f' + k] = S['f' + k] || ''; sets['onF' + k] = e => this.setState({ ['f' + k]: e.target.value, pg: 1 }); });
     return { brand, x: () => {}, ...sets, q: S.q || '', onQ: e => this.setState({ q: e.target.value, pg: 1 }), cnt: hit.length, none: !hit.length,
       rows: hit.slice((pg - 1) * 8, pg * 8).map(r => ({ c: r.c.map((c, i) => { const o = typeof c === 'string' ? { t: c } : c, z = C[o.c]; return { t: o.t, i: o.i || '', al: AL[i], ch: !!z, tx: !z, bg: z ? z[0] : '', fg: z ? z[1] : '' }; }), ops: ops(r) })),
-      pages: [{ t: '上一页', n: Math.max(1, pg - 1) }, ...Array.from({ length: pn }, (_, i) => ({ t: String(i + 1), n: i + 1 })), { t: '下一页', n: Math.min(pn, pg + 1) }].map(p => ({ t: p.t, a: /\d/.test(p.t) ? '第 ' + p.t + ' 页' : p.t, bg: p.t === String(pg) ? brand : '#EFEDE6', c: p.t === String(pg) ? '#FFFFFF' : '#24231F', go: to(p.n) })) };
+      pages: [{ t: '上一页', n: Math.max(1, pg - 1) }, ...Array.from({ length: pn }, (_, i) => ({ t: String(i + 1), n: i + 1 })), { t: '下一页', n: Math.min(pn, pg + 1) }].map(p => ({ t: p.t, a: /\d/.test(p.t) ? '第 ' + p.t + ' 页' : p.t, bg: p.t === String(pg) ? brand : 'var(--surface-pressed)', c: p.t === String(pg) ? 'var(--ink-on-brand)' : 'var(--ink)', go: to(p.n) })) };
   }
 }
 

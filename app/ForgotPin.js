@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = {}; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, a: S.ok ? '已通过' : '去验证', b: '去刷脸', sms: () => this.ask('sms', { title: '输入短信验证码', text: '已发到 138＊＊＊＊6021', input: true, num: true, ph: '6 位数字', ok: '确定', toast: '验证通过', fn: () => this.setState({ ok: true }) }) };
   }
 }

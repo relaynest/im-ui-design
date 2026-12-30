@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = {}; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, cancel: () => this.ask('c', { title: '撤回这次充值？', text: '已经转了钱就不要撤回，否则财务找不到这笔钱。', ok: '撤回', danger: true, go: 'Wallet.html' }) };
   }
 }

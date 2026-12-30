@@ -17,7 +17,7 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const st = S.st, all = S.l, L = all.filter(r => r.st === st), cur = { ...(L.find(r => r.k === S.k) || L[0] || {}) }, num = x => parseFloat(String(x).replace(/,/g, '')) || 0, fm = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const clr = { d: false, no: '', slip: false, card: false, e: '' }, me = '陈立';
     const put = (o, msg) => { const n = L.filter(r => r.k !== cur.k); this.setState(s => ({ ...clr, l: s.l.map(r => r.k === cur.k ? { ...r, ...o } : r), k: (o.st && n[0]) ? n[0].k : cur.k, msg })); };
@@ -34,9 +34,9 @@ class Component extends Page {
       if (e) return this.setState({ e });
       this.ask('pd', { title: '确认已经转出 ' + cur.a + ' 元？', text: '转给 ' + cur.full + '，' + cur.bank + '。确认后不能撤回。', ok: '确认打款', toast: '已完成，并通知用户', fn: () => rm('已打款：' + cur.n) });
     };
-    const sw = (k, t) => ({ t: t + '（' + all.filter(r => r.st === k).length + '）', on: st === k, bg: st === k ? '#27508C' : '#FFFFFF', c: st === k ? '#FFFFFF' : '#24231F', go: () => this.setState({ ...clr, st: k, k: 0, msg: '' }) });
+    const sw = (k, t) => ({ t: t + '（' + all.filter(r => r.st === k).length + '）', on: st === k, bg: st === k ? 'var(--brand)' : 'var(--surface-card)', c: st === k ? 'var(--ink-on-brand)' : 'var(--ink)', go: () => this.setState({ ...clr, st: k, k: 0, msg: '' }) });
     return { brand, x: () => {}, cur, pass, paid, rm: () => rm('已驳回：' + cur.n), isA: st === 'a', isP: st === 'p', tabs: [sw('a', '待审核'), sw('p', '待打款')], sum: fm(L.reduce((n, r) => n + num(r.a), 0)),
-      q: L.map(r => ({ ...r, sel: r.k === cur.k ? '#DCE6F3' : 'transparent', fc: r.risk ? '#B02F20' : '#68655E', go: () => this.setState({ ...clr, k: r.k, msg: '' }) })), empty: !L.length, has: L.length > 0, more: 0, msg: S.msg, dlg: S.d, open: () => this.setState({ d: true }), shut: () => this.setState({ d: false }),
+      q: L.map(r => ({ ...r, sel: r.k === cur.k ? 'var(--brand-tint)' : 'transparent', fc: r.risk ? 'var(--danger-strong)' : 'var(--ink-muted)', go: () => this.setState({ ...clr, k: r.k, msg: '' }) })), empty: !L.length, has: L.length > 0, more: 0, msg: S.msg, dlg: S.d, open: () => this.setState({ d: true }), shut: () => this.setState({ d: false }),
       okT: cur.frz ? '先处理冻结' : cur.big && !(cur.by || []).length ? '通过，交给下一位复核' : cur.big ? '复核通过，转去打款' : '通过，转去打款', card: S.card ? cur.no : '＊＊＊＊ ＊＊＊＊ ＊＊＊＊ ' + String(cur.bank || '').slice(-4), showT: S.card ? '隐藏' : '显示完整卡号', show: () => { if (!S.card) this.say('已显示，这次查看会记入操作日志'); this.setState({ card: !S.card }); },
       from: S.from, on_from: e => this.setState({ from: e.target.value }), no: S.no, on_no: e => this.setState({ no: e.target.value, e: '' }), slipT: S.slip ? '银行回单已上传' : '上传银行回单', slip: () => { this.setState({ slip: true, e: '' }); this.say('已上传'); }, e: S.e,
       back: () => this.ask('bk', { title: '银行没转成功？', text: '钱会退回用户的零钱，手续费一起退。请先确认银行账户没有扣款。', sel: ['卡号错误', '户名不符', '银行卡已注销', '其他'], ok: '退回零钱', danger: true, toast: '已退回零钱，并通知用户', fn: () => rm('已退回：' + cur.n) }) };

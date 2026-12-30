@@ -4,8 +4,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { t: 0 }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    return { brand, t0: S.t === 0, t1: S.t === 1, seg: ["照片和视频", "文件"].map((t, i) => ({ t, on: i === S.t, bg: i === S.t ? '#FFFFFF' : 'transparent', go: () => this.setState({ t: i, e: '' }) })) };
+    const S = this.state, brand = 'var(--brand)';
+    return { brand, t0: S.t === 0, t1: S.t === 1, seg: ["照片和视频", "文件"].map((t, i) => ({ t, on: i === S.t, bg: i === S.t ? 'var(--surface-card)' : 'transparent', go: () => this.setState({ t: i, e: '' }) })) };
   }
 }
 

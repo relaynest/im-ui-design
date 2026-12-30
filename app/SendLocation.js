@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { i: 0 }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, l: [['我的位置', '河滨路'], ['河滨公园南门', '约 120 米'], ['石桥', '约 260 米'], ['老地方饭馆', '约 400 米']].map(([t, s], i) => ({ t, s, on: S.i === i, m: S.i === i ? '✓' : '', go: () => this.setState({ i }) })) };
   }
 }

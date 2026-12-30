@@ -6,9 +6,9 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const O = ['#27508C', '#1F6670', '#6A4A7C', '#24231F'], c = i => ({ on: S.i === i, o: S.i === i ? '3px solid ' + O[i] : 'none', go: () => this.setState({ i }) });
-    return { brand, regs: [['版本 1：不用短信验证码', '手机号或账号，加密码注册'], ['版本 2：要短信验证码', '手机号加短信验证码注册']].map(([t, s], i) => ({ t, s, on: S.r === i, m: S.r === i ? '使用中' : '', bd: S.r === i ? '#27508C' : '#E5E2DB', bg: S.r === i ? '#EEF3F9' : '#FFFFFF', go: () => this.setState({ r: i }) })), pick: O[S.i], x: () => {}, c0: c(0), c1: c(1), c2: c(2), c3: c(3) };
+    return { brand, regs: [['版本 1：不用短信验证码', '手机号或账号，加密码注册'], ['版本 2：要短信验证码', '手机号加短信验证码注册']].map(([t, s], i) => ({ t, s, on: S.r === i, m: S.r === i ? '使用中' : '', bd: S.r === i ? 'var(--brand)' : 'var(--divider)', bg: S.r === i ? 'var(--brand-wash)' : 'var(--surface-card)', go: () => this.setState({ r: i }) })), pick: O[S.i], x: () => {}, c0: c(0), c1: c(1), c2: c(2), c3: c(3) };
   }
 }
 

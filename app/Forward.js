@@ -5,7 +5,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { q: '', a: [] }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, q: S.q, onQ: e => this.setState({ q: e.target.value }), none: !L.some(p => p[0].includes(S.q)), l: L.filter(p => p[0].includes(S.q)).map(([n, i]) => { const on = S.a.includes(n); return { n, i, on, m: on ? '✓' : '', go: () => this.setState({ a: on ? S.a.filter(x => x !== n) : S.a.concat(n) }) }; }), b: S.a.length ? '发送（' + S.a.length + '）' : '先选人或群', send: () => S.a.length ? this.setState({ d: true }) : this.say('先选人或群'), done: S.d };
   }
 }

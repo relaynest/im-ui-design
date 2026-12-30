@@ -7,9 +7,9 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const c = D[S.t];
-    return { brand, c, seg: D.map((d, i) => ({ t: d.n, bg: i === S.t ? '#24231F' : '#FFFFFF', c: i === S.t ? '#FFFFFF' : '#24231F', go: () => this.setState({ t: i }) })) };
+    return { brand, c, seg: D.map((d, i) => ({ t: d.n, bg: i === S.t ? 'var(--inverse)' : 'var(--surface-card)', c: i === S.t ? 'var(--ink-on-brand)' : 'var(--ink)', go: () => this.setState({ t: i }) })) };
   }
 }
 

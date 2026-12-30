@@ -6,7 +6,7 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, money: S.h ? '＊＊＊＊' : '1,286.50', eyeT: S.h ? '显示' : '隐藏', eye: () => this.setState({ h: !S.h }) };
   }
 }

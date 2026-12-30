@@ -5,7 +5,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { i: 0, nk: '宁远' }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, nk: S.nk, onNk: e => this.setState({ nk: e.target.value }), noop: () => {}, cur: A[S.i], pics: A.map((s, i) => ({ s, o: i === S.i ? '3px solid ' + brand : 'none', go: () => this.setState({ i }) })) };
   }
 }

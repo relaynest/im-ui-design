@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { s: 0 }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, ing: S.s === 1, b: ['下载', '正在下载，点按取消', '用其他应用打开'][S.s], go: () => this.setState({ s: [1, 0, 2][S.s] === 0 ? 2 : [1, 2, 2][S.s] }) };
   }
 }

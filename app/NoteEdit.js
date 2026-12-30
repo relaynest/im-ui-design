@@ -4,7 +4,7 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { v: '' }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     return { brand, v: S.v, n: S.v.length, on: e => this.setState({ v: e.target.value }) };
   }
 }

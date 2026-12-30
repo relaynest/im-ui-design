@@ -4,9 +4,9 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { c: '' }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const add = t => { if (t !== ' ') this.setState({ c: t === '⌫' ? S.c.slice(0, -1) : (S.c + t).slice(0, 4) }); };
-const keys = [...'123456789 0⌫'].map(t => ({ t: t === '⌫' ? '删除' : t, a: t === ' ' ? '空' : t, bg: t === ' ' ? 'transparent' : t === '⌫' ? '#D3CFC4' : '#FFFFFF', go: () => add(t) }));
+const keys = [...'123456789 0⌫'].map(t => ({ t: t === '⌫' ? '删除' : t, a: t === ' ' ? '空' : t, bg: t === ' ' ? 'transparent' : t === '⌫' ? 'var(--key-gray)' : 'var(--surface-card)', go: () => add(t) }));
 return { brand, keys, full: S.c.length === 4, d: [0, 1, 2, 3].map(i => S.c[i] || '') };
   }
 }

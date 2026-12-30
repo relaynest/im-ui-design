@@ -5,11 +5,11 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { t: 0, q: '周' }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
+    const S = this.state, brand = 'var(--brand)';
     const n = ['全部', '联系人', '群聊', '聊天记录', '文件'], q = S.q.trim();
     const cut = (s, p) => { const i = q ? s.indexOf(q) : -1; return { [p + 0]: i < 0 ? s : s.slice(0, i), [p + 1]: i < 0 ? '' : q, [p + 2]: i < 0 ? '' : s.slice(i + q.length) }; };
     const secs = n.slice(1).map((t, k) => ({ t, k, l: q ? R.filter(r => r[0] === k && (r[2] + (r[3] || '')).includes(q)).map(r => ({ i: r[1], ...cut(r[2], 'n'), ...cut(r[3] || '', 'x'), has: !!r[3], d: r[4] || '', h: r[5] })) : [] })).filter(s => s.l.length && (!S.t || S.t === s.k + 1));
-    return { brand, q: S.q, onQ: e => this.setState({ q: e.target.value }), secs, none: !secs.length, tip: q ? '没有找到「' + q + '」' : '输入名字、群名或聊过的内容', tabs: n.map((t, i) => ({ t, c: S.t === i ? brand : '#57544D', b: S.t === i ? brand : 'transparent', go: () => this.setState({ t: i }) })) };
+    return { brand, q: S.q, onQ: e => this.setState({ q: e.target.value }), secs, none: !secs.length, tip: q ? '没有找到「' + q + '」' : '输入名字、群名或聊过的内容', tabs: n.map((t, i) => ({ t, c: S.t === i ? 'var(--brand-text)' : 'var(--ink-label)', b: S.t === i ? brand : 'transparent', go: () => this.setState({ t: i }) })) };
   }
 }
 

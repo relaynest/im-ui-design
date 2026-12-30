@@ -1,0 +1,245 @@
+/* 共用组件样式，和 kit.js 一一对应。颜色、字体、圆角全部引用 tokens.css */
+.phone, .shell { --t: 17px }
+.k-layers:empty { display: none }
+.k-btn, .k-cell, .k-seg button, .k-chips button, .k-x, .k-menu button, .k-ops button, .k-link, .k-switch, .k-search button, .k-keys button { font-family: inherit; cursor: pointer }
+.k-avatar { border-radius: 23%; flex-shrink: 0; object-fit: cover }
+.k-grow { flex: 1 }
+.red { color: var(--danger-text) !important }
+
+/* 按钮 */
+.k-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; box-sizing: border-box; padding: 6px 18px; border: 0; border-radius: var(--radius-button); font-size: var(--txt-17); font-weight: 500; text-align: center; text-decoration: none; flex-shrink: 0 }
+.k-btn.primary, .k-btn.primary:hover { background: var(--brand); color: var(--ink-on-brand) }
+.k-btn.tint, .k-btn.tint:hover { background: var(--brand-tint); color: var(--brand-tint-ink) }
+.k-btn.plain, .k-btn.plain:hover { background: var(--surface-pressed); color: var(--ink) }
+.k-btn.white, .k-btn.white:hover { background: var(--surface-card); color: var(--ink) }
+.k-btn.danger, .k-btn.danger:hover { background: var(--danger); color: var(--ink-on-brand) }
+.k-btn.text, .k-btn.text:hover { background: none; color: var(--brand-text); min-height: 44px; padding: 0 6px }
+.k-btn[disabled], .k-btn[aria-disabled=true] { background: var(--surface-pressed); color: var(--ink-muted); cursor: not-allowed }
+.k-btns { display: flex; gap: 10px }
+.k-btns > .k-btn { flex: 1 }
+
+/* 标签、提示、说明 */
+.k-tag { display: inline-block; padding: 2px 9px; border-radius: var(--radius-tag); font-size: var(--txt-13); font-weight: 400; line-height: var(--txt-20); white-space: nowrap }
+.k-tag.ok { background: var(--success-tint); color: var(--success-tint-ink) }
+.k-tag.wait { background: var(--tag-ext-bg); color: var(--tag-ext-ink) }
+.k-tag.bad { background: var(--danger-tint); color: var(--danger-tint-ink) }
+.k-tag.info { background: var(--brand-tint); color: var(--brand-tint-ink) }
+.k-tag.none { background: var(--surface-pressed); color: var(--ink-label) }
+.k-note { margin: 0; padding: 0 4px; font-size: var(--txt-14); line-height: 1.55; color: var(--ink-muted) }
+.k-err { font-size: var(--txt-14); line-height: 1.45; color: var(--danger-text) }
+.k-hint { font-size: var(--txt-13); line-height: 1.45; color: var(--ink-muted) }
+.k-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--txt-16); font-weight: 600 }
+.k-tip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: var(--txt-14); line-height: 1.5; background: var(--brand-tint); color: var(--brand-tint-ink); flex-shrink: 0 }
+.k-tip > span:first-child { flex: 1 }
+.k-tip.wait { background: var(--tag-ext-bg); color: var(--tag-ext-ink) }
+.k-tip.bad { background: var(--danger-tint); color: var(--danger-tint-ink) }
+.k-tip.ok { background: var(--success-tint); color: var(--success-tint-ink) }
+.k-tip .k-btn, .k-tip a, .k-tip button { min-height: 36px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; white-space: nowrap }
+.k-badge { min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: var(--danger); color: var(--ink-on-brand); font-size: 12px; font-weight: 500; line-height: 20px; text-align: center; flex-shrink: 0 }
+.k-badge.muted { background: var(--badge-muted); color: var(--badge-muted-ink) }
+.k-bar { display: block; height: 4px; border-radius: 2px; background: var(--divider); overflow: hidden }
+.k-bar i { display: block; height: 100%; background: var(--brand); transition: width .2s }
+.k-spin { display: inline-block; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--divider); border-top-color: var(--brand-text); border-radius: 50%; animation: k-spin .9s linear infinite }
+@keyframes k-spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .k-spin { animation-duration: 3s } }
+.k-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 28px 0; font-size: var(--txt-15); color: var(--ink-muted) }
+
+/* 开关：点按区域 44 高 */
+.k-switch { width: 52px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; flex-shrink: 0 }
+.k-switch::before { content: ""; width: 52px; height: 32px; border-radius: 16px; background: radial-gradient(circle at 16px 16px, #FFFFFF 0 13px, transparent 13.5px) var(--switch-off) }
+.k-switch[aria-checked=true]::before { background: radial-gradient(circle at 36px 16px, #FFFFFF 0 13px, transparent 13.5px) var(--brand) }
+
+/* 列表行 */
+.k-group { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 }
+.k-group-t { padding: 4px 4px 0; font-size: var(--txt-14); color: var(--ink-muted) }
+.k-cells { border-radius: var(--radius-card); background: var(--surface-card); overflow: hidden; flex-shrink: 0 }
+.k-cell { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; box-sizing: border-box; padding: 6px 12px 6px 16px; border: 0; background: none; color: var(--ink); font-size: var(--txt-17); text-align: left; text-decoration: none }
+.k-cell:hover { color: var(--ink) }
+.k-cell + .k-cell::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--divider-card) }
+.k-cell.two { min-height: 66px; padding-top: 9px; padding-bottom: 9px }
+.k-cell.off { opacity: .55; cursor: not-allowed }
+.k-cell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
+.k-cell-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere }
+.k-cell-s { font-size: var(--txt-13); line-height: 1.42; color: var(--ink-muted); overflow-wrap: anywhere }
+.k-cell-v { max-width: 55%; font-size: var(--txt-15); color: var(--ink-muted); text-align: right; overflow-wrap: anywhere }
+.k-cell-ic { width: 42px; height: 42px; border-radius: 11px; background: var(--brand-tint); color: var(--brand-tint-ink); display: grid; place-items: center; flex-shrink: 0 }
+.k-arrow { color: var(--ink-faint); flex-shrink: 0 }
+.k-check { width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--switch-off); border-radius: 12px; display: grid; place-items: center; color: #FFFFFF; flex-shrink: 0 }
+.k-check.on { border-color: var(--brand); background: var(--brand) }
+.k-kv { padding: 4px 16px }
+.k-kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--divider-card); font-size: var(--txt-16); line-height: 1.45 }
+.k-kv > div:first-child { border-top: 0 }
+.k-kv > div > span:first-child { flex-shrink: 0; color: var(--ink-muted) }
+.k-kv > div > span:last-child { text-align: right; overflow-wrap: anywhere }
+.k-card { border-radius: var(--radius-card); background: var(--surface-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0 }
+
+/* 表单 */
+.k-form { border-radius: var(--radius-card); background: var(--surface-card); overflow: hidden; flex-shrink: 0 }
+.k-field { display: flex; flex-direction: column }
+.k-field input, .k-field select, .k-field textarea { flex: 1; min-width: 0; min-height: 46px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--txt-17) }
+.k-field textarea { padding: 11px 0; resize: vertical; line-height: 1.5 }
+.k-field select { background: var(--surface-card) }
+.k-form .k-field { margin-left: 16px; border-top: 1px solid var(--divider-card) }
+.k-form .k-field:first-child { border-top: 0 }
+.k-form label { display: flex; align-items: center; gap: 10px; min-height: 58px; padding-right: 12px; font-size: var(--txt-16) }
+.k-form .k-field-l { width: 4.6em; flex-shrink: 0 }
+.k-field-c { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px }
+.k-form .k-err, .k-form .k-hint { padding: 0 12px 10px 0; margin-top: -6px }
+.k-field ::placeholder, .k-search ::placeholder, .k-input::placeholder { color: var(--ink-muted); opacity: 1 }
+.k-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 13px; background: var(--surface-pressed); flex-shrink: 0 }
+.k-seg button { min-height: 44px; padding: 4px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: var(--txt-16); font-weight: 500 }
+.k-seg [aria-selected=true] { background: var(--surface-card) }
+.k-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0 }
+.k-chips button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--surface-card); color: var(--ink); font-size: var(--txt-15); white-space: nowrap; flex-shrink: 0 }
+.k-chips [aria-selected=true] { background: var(--brand); color: var(--ink-on-brand) }
+.k-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: var(--surface-pressed); color: var(--ink-muted); flex-shrink: 0 }
+.k-search input { flex: 1; min-width: 0; height: 36px; border: 0; background: none; color: var(--ink); font-size: var(--txt-15); font-family: inherit }
+.k-search button { width: 28px; height: 40px; padding: 0; border: 0; background: none; color: inherit }
+.k-agree { display: flex; gap: 10px; padding: 2px 4px; font-size: var(--txt-14); line-height: 1.55; color: var(--ink-label); flex-shrink: 0 }
+.k-agree input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--brand) }
+
+/* 状态、步骤 */
+.k-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px; text-align: center; font-size: var(--txt-15); line-height: 1.6; color: var(--ink-label) }
+.k-state strong { margin-top: 8px; font-size: var(--txt-20); font-weight: 600; color: var(--ink) }
+.k-state > span { max-width: 420px }
+.k-state-ic { width: 72px; height: 72px; border-radius: 36px; display: grid; place-items: center; background: var(--surface-pressed); color: var(--ink-label) }
+.k-state-ic.info { background: var(--brand); color: #FFFFFF }
+.k-state-ic.wait { background: var(--warning); color: #FFFFFF }
+.k-state-ic.bad { background: var(--danger); color: #FFFFFF }
+.k-state-ic.ok { background: var(--success); color: #FFFFFF }
+.k-state-ic .k-spin { width: 32px; height: 32px; border-width: 3px; border-color: rgba(255,255,255,.4); border-top-color: #FFFFFF }
+.k-state-ic.gray .k-spin { border-color: var(--divider); border-top-color: var(--brand-text) }
+.k-state-b { align-self: stretch; display: flex; flex-direction: column; gap: 10px; margin-top: 16px }
+.k-steps > div { display: flex; gap: 14px; position: relative; padding-bottom: 6px; color: var(--ink-muted) }
+.k-steps { gap: 10px }
+.k-steps i { width: 14px; height: 14px; margin-top: 5px; border-radius: 7px; background: var(--switch-off); flex-shrink: 0 }
+.k-steps .on { color: var(--ink) }
+.k-steps .on i { background: var(--brand) }
+.k-steps .bad { color: var(--ink) }
+.k-steps .bad i { background: var(--danger) }
+.k-steps > div:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 23px; bottom: -11px; width: 2px; background: var(--border-input) }
+.k-steps div div { display: flex; flex-direction: column; gap: 1px; font-size: var(--txt-17) }
+.k-steps small { font-size: var(--txt-14); line-height: 1.45; color: var(--ink-muted) }
+
+/* 支付密码 */
+.k-pin { position: relative; display: flex; flex-direction: column; gap: 10px }
+.k-pin input { position: absolute; top: 0; left: 0; width: 100%; height: 52px; opacity: 0; border: 0; font-size: 16px }
+.k-dots { display: grid; grid-template-columns: repeat(6, 1fr); height: 52px; border: 1px solid var(--border-input); border-radius: 11px; background: var(--surface-card); overflow: hidden }
+.k-dots span { display: grid; place-items: center; font-size: 15px }
+.k-dots span + span { border-left: 1px solid var(--divider) }
+.k-pin input:focus + .k-dots { border-color: var(--brand) }
+.k-pin input:focus + .k-dots .cur { box-shadow: inset 0 -2px var(--brand) }
+.k-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 4px -20px -34px; padding: 8px 6px 26px; background: var(--divider) }
+.k-keys button { height: 48px; border: 0; border-radius: 9px; background: var(--surface-card); color: var(--ink); font-size: 24px; font-weight: 500 }
+.k-keys .del { background: var(--key-gray); font-size: 20px }
+
+/* 弹层 */
+.k-mask { position: absolute; inset: 0; z-index: 20; display: flex; background: var(--mask) }
+.shell .k-mask { position: fixed }
+.k-pop { display: flex; flex-direction: column; box-sizing: border-box; max-width: 100%; max-height: 90%; background: var(--surface-bar); color: var(--ink); font-size: var(--txt-16); outline: none }
+.k-pop > header { display: flex; align-items: center; gap: 6px; padding: 14px 12px 4px 20px; flex-shrink: 0 }
+.k-pop > header h2 { flex: 1; margin: 0; font-size: var(--txt-18); font-weight: 600; line-height: 1.45 }
+.k-pop > footer { display: flex; gap: 10px; padding: 12px 20px 20px; flex-shrink: 0 }
+.k-pop > footer .k-btn { flex: 1; min-height: 48px; border-radius: 12px; font-size: var(--txt-16) }
+.k-pop-b { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 12px }
+.k-x { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-label); display: grid; place-items: center; flex-shrink: 0 }
+.k-mask.center { align-items: center; justify-content: center }
+.k-mask.center .k-pop { width: 420px; border-radius: var(--radius-dialog); max-width: calc(100% - 32px) }
+.k-mask.bottom { align-items: flex-end }
+.k-mask.bottom .k-pop { width: 100%; border-radius: var(--radius-sheet) }
+.k-mask.bottom .k-pop-b { padding-bottom: 34px }
+.k-mask.bottom .k-pop > footer { padding-bottom: 34px }
+.k-mask.right { justify-content: flex-end }
+.k-mask.right .k-pop { width: 400px; max-height: none; height: 100% }
+.k-mask.right .k-pop > header { min-height: 68px; box-sizing: border-box; padding: 0 12px 0 20px; border-bottom: 1px solid var(--divider) }
+.k-mask.right .k-pop-b { padding-top: 16px }
+.k-menu { display: flex; flex-direction: column; margin-top: -4px }
+.k-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 4px; border: 0; border-top: 1px solid var(--divider-card); background: none; color: var(--ink); font-size: var(--txt-17); text-align: left }
+.k-menu small { font-size: var(--txt-13); color: var(--ink-muted) }
+.k-menu .red { color: var(--danger-text) }
+.k-menu button:disabled { opacity: .55; cursor: not-allowed }
+
+/* App 页面框架 */
+.k-page { position: absolute; inset: 0; z-index: 19; display: flex; flex-direction: column; background: var(--surface-page); outline: none }
+.k-nav { display: flex; align-items: center; justify-content: space-between; height: 92px; box-sizing: border-box; padding: 44px 4px 0; flex-shrink: 0; background: var(--surface-bar); border-bottom: 1px solid var(--divider) }
+.k-nav h1 { flex: 1; min-width: 0; margin: 0; font: var(--text-nav-title); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.k-nav-b, .k-nav-r { min-width: 72px; height: 44px; box-sizing: border-box; display: flex; align-items: center; color: var(--ink) }
+.k-nav-b { padding: 0 0 0 10px; border: 0; background: none }
+.k-nav-b:hover { color: var(--ink) }
+.k-nav-r { justify-content: flex-end; padding-right: 8px }
+.k-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--brand-text); font-size: var(--txt-16); text-decoration: none; display: inline-flex; align-items: center }
+.k-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px }
+.k-foot { flex-shrink: 0; padding: 10px 16px 28px; background: var(--surface-bar); border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 10px }
+
+/* 电脑：字号固定，控件矮一些 */
+.shell .k-btn { min-height: 40px; padding: 4px 18px; border-radius: 10px; font-size: 15px }
+.shell .k-pop > footer .k-btn, .shell .k-state-b .k-btn { min-height: 44px }
+.shell .k-cell { font-size: 16px; min-height: 52px }
+.shell .k-pop .k-cells, .shell .k-pop .k-form { background: var(--surface-card) }
+.shell .k-form label { min-height: 52px; font-size: 15px }
+.shell .k-field input, .shell .k-field select, .shell .k-field textarea { font-size: 15px; min-height: 42px }
+.shell .k-seg button { font-size: 15px; min-height: 40px }
+.shell .k-switch { height: 40px }
+
+/* 表格、工具条 */
+.k-table { overflow-x: auto; border-radius: 16px; background: var(--surface-card) }
+.k-table th { padding: 0 14px; height: 46px; border-bottom: 1px solid var(--divider); background: var(--surface-bar); text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-muted); white-space: nowrap }
+.k-table td { padding: 8px 14px; height: 58px; box-sizing: border-box; border-bottom: 1px solid var(--divider-card); font-variant-numeric: tabular-nums }
+.k-table tr.bad td { background: var(--danger-tint) }
+.k-tc { display: inline-flex; align-items: center; gap: 10px }
+.k-empty { margin: 0; padding: 48px 16px; text-align: center; color: var(--ink-label) }
+.k-ops { display: inline-flex; gap: 14px; white-space: nowrap }
+.k-ops a, .k-ops button { padding: 10px 0; border: 0; background: none; color: var(--brand-text); font-size: 15px; text-decoration: none }
+.k-ops button:disabled { color: var(--ink-muted); cursor: not-allowed }
+.k-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.k-input, .k-select { height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--surface-card); color: var(--ink); font-family: inherit; font-size: 15px }
+.k-input { width: 260px; max-width: 100% }
+.k-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start }
+.k-set { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border-top: 1px solid var(--divider-card) }
+.k-set:first-of-type { border-top: 0 }
+.k-set > div:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.k-set small { font-size: 13px; color: var(--ink-muted) }
+.k-set .k-input { width: 130px }
+
+/* 后台框架 */
+.adm-rail { width: 212px; flex-shrink: 0; box-sizing: border-box; padding: 18px 12px; background: var(--rail); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent }
+.adm-logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 10px; flex-shrink: 0; color: #FFFFFF }
+.adm-logo strong { font-size: 16px; font-weight: 600; white-space: nowrap }
+.adm-more { display: none; margin-left: auto; height: 40px; padding: 0 12px; border: 1px solid var(--rail-ink); border-radius: 10px; background: none; color: #FFFFFF; font: inherit }
+.adm-links { display: flex; flex-direction: column; gap: 2px }
+.adm-group { padding: 14px 12px 4px; font-size: 13px; color: var(--rail-ink) }
+.adm-links a { display: flex; align-items: center; height: 36px; flex-shrink: 0; padding: 0 12px; border-radius: 9px; color: #FFFFFF; font-size: 15px; white-space: nowrap; text-decoration: none }
+.adm-links a:hover { background: rgba(255,255,255,.08); color: #FFFFFF }
+.adm-links a[aria-current] { background: var(--brand); font-weight: 600 }
+.adm-links a span { flex: 1 }
+.adm-links b { min-width: 20px; box-sizing: border-box; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: var(--danger); font-size: 12px; font-weight: 400; line-height: 20px; text-align: center }
+.adm-main { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.adm-head { display: flex; align-items: center; gap: 12px; min-height: 68px; flex-wrap: wrap; box-sizing: border-box; padding: 12px 28px; background: var(--surface-bar); border-bottom: 1px solid var(--divider) }
+.adm-head h1 { margin: 0; font-size: 21px; font-weight: 600 }
+.adm-me { display: flex; align-items: center; gap: 8px; height: 40px; color: var(--ink); text-decoration: none }
+.adm-me:hover { color: var(--ink) }
+.adm-body { flex: 1; padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 18px }
+@media (max-width: 860px) {
+  .adm-rail { width: auto !important; height: auto; position: static; padding: 10px 14px }
+  .adm-logo { padding: 0 }
+  .adm-more { display: block }
+  .adm-links { display: none; padding-top: 8px }
+  .adm-links.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) }
+  .adm-links.open .adm-group { grid-column: 1 / -1 }
+  .adm-head, .adm-body { padding-left: 16px; padding-right: 16px }
+}
+
+/* 演示面板：不属于设计稿 */
+.k-demo { font-family: var(--font); font-size: 13px; line-height: 1.5 }
+.k-demo-b { position: fixed; top: 7px; left: 50%; z-index: 60; transform: translateX(-50%); height: 26px; padding: 0 12px; border: 1px dashed var(--ink-muted); border-radius: 13px; background: var(--surface-bar); color: var(--ink-label); font: inherit; cursor: pointer }
+.k-demo-p { position: fixed; top: 38px; left: 50%; z-index: 60; transform: translateX(-50%); width: 340px; max-width: calc(100vw - 24px); max-height: calc(100vh - 60px); overflow-y: auto; box-sizing: border-box; padding: 14px; border: 1px dashed var(--ink-muted); border-radius: 14px; background: var(--surface-bar); color: var(--ink); display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-menu) }
+.k-demo-p small { margin-top: -8px; color: var(--ink-muted) }
+.k-demo-r { display: flex; flex-direction: column; gap: 5px }
+.k-demo-r > span { color: var(--ink-label) }
+.k-demo-r > div { display: flex; flex-wrap: wrap; gap: 6px }
+.k-demo-r button { min-height: 30px; padding: 3px 10px; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-card); color: var(--ink); font: inherit; cursor: pointer }
+.k-demo-r button[aria-pressed=true] { border-color: var(--brand); background: var(--brand); color: #FFFFFF }
+@media (min-width: 1000px) {
+  .phone ~ .k-demo .k-demo-b { left: calc(50% + 215px); top: 24px; transform: none }
+  .phone ~ .k-demo .k-demo-p { left: calc(50% + 215px); top: 58px; transform: none; width: 280px; box-shadow: none }
+}

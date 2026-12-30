@@ -1,12 +1,20 @@
-/* App 页面：画板 390 × 844 */
+/* App 页面：设计尺寸 390 × 844，实际跟着屏幕走（360 到 430 宽都要正常） */
 @import "../assets/fonts/noto-sans-sc.css";
+@import "../tokens/tokens.css";
+@import "kit.css";
 body { margin: 0 }
-a { color: #27508C }
-a:hover { color: #1B3A68 }
+a { color: var(--brand-text) }
+a:hover { color: var(--brand-press) }
 button { font-family: inherit }
+
+[data-theme="dark"] ::placeholder { color: var(--ink-muted); opacity: 1 }
+
+/* 手机：占满屏幕。用 dvh，键盘弹出或地址栏收起时跟着变，输入栏始终在可视区域 */
+.phone { width: 100%; height: 100vh; height: 100dvh }
 
 /* 只为电脑上预览方便：把手机画板放在中间。不属于设计稿 */
 @media (min-width: 431px) {
-  html { background: #E5E2DB }
-  body { width: 390px; margin: 24px auto }
+  html { background: var(--divider) }
+  body { width: 390px; margin: 0 auto; padding: 24px 0; min-height: 100vh; box-sizing: border-box }
+  .phone { width: 390px; height: min(844px, calc(100vh - 48px)) }
 }

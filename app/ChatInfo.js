@@ -4,8 +4,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { pin: true, txt: true }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : '#C9C5BA', at: S[k] ? 'flex-end' : 'flex-start' });
+    const S = this.state, brand = 'var(--brand)';
+    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
 return { brand, mute: sw('mute', '消息免打扰'), pin: sw('pin', '置顶聊天'), txt: sw('txt', '收到语音自动转文字') };
   }
 }

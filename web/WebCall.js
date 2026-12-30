@@ -6,8 +6,8 @@ class Component extends Page {
   
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const c = (k, a, b) => ({ l: S[k] ? a : b, bg: S[k] ? '#3B3A35' : '#FBFAF6', fg: S[k] ? '#FFFFFF' : '#24231F', go: () => this.setState({ [k]: !S[k] }) });
+    const S = this.state, brand = 'var(--brand)';
+    const c = (k, a, b) => ({ l: S[k] ? a : b, bg: S[k] ? '#3B3A35' : 'var(--surface-bar)', fg: S[k] ? 'var(--ink-on-brand)' : 'var(--ink)', go: () => this.setState({ [k]: !S[k] }) });
     return { brand, mic: c('mic', '麦克风', '已静音'), cam: c('cam', '摄像头', '已关闭'), scr: c('scr', '共享屏幕', '共享中') };
   }
 }

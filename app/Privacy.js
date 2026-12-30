@@ -4,8 +4,8 @@ class Component extends Page {
   constructor(p) { super(p); this.state = { a: 1, c: 1 }; }
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
-    const S = this.state, brand = this.props.brand ?? '#27508C';
-    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : '#C9C5BA', at: S[k] ? 'flex-end' : 'flex-start' });
+    const S = this.state, brand = 'var(--brand)';
+    const sw = (k, label) => ({ on: !!S[k], off: !S[k], label, go: () => this.setState({ [k]: !S[k] }), bg: S[k] ? brand : 'var(--switch-off)', at: S[k] ? 'flex-end' : 'flex-start' });
 return { brand, a: sw('a', '加我时需要验证'), b: sw('b', '可以用手机号找到我'), c: sw('c', '可以从群聊加我'), d: sw('d', '让对方看到已读') };
   }
 }

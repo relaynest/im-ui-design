@@ -11,6 +11,16 @@
  *   <template data-for="m in list">…</template> 循环，循环内可用 m 和 $index
  *   data-on-click="fn"                 绑定事件（click / change / pointerdown …）
  *   data-ref="fn"                      拿到真实 DOM 节点
+ *   <div data-slot="x"></div>          放 h() 写出来的内容（见下），多用于弹层和共用组件
+ *
+ * h('div.cls', { onclick: fn, style: '…' }, 子节点…) 用 JS 写结构，更新时只改变化的部分。
+ * 共用组件在 kit.js（K.cells、K.sheet、K.table …），样式在 kit.css。
+ *
+ * 弹层：在页面类里写 layers = { 名字(data) { return K.sheet(this, …) } }，
+ *       this.open('名字', data) 打开，this.close() 关闭，可以一层叠一层。
+ *
+ * 演示数据：Page.store 存在浏览器本地，各页面、各标签页共用（例如用户端提现，后台能看到）。
+ *           Page.mem 只在当前标签页有效（草稿、免打扰、未读）。总览页可以恢复初始数据。
  *
  * 状态写法：this.state、this.setState(对象或函数)，状态变了页面自动更新。
  */
@@ -18,6 +28,87 @@
   'use strict';
   const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
   const WHOLE = /^\{\{\s*([^}]+?)\s*\}\}$/;
+  const root = document.documentElement;
+  const inApp = /\/app\/[^/]*$/.test(location.pathname);
+
+  /* ---------- 演示数据 ---------- */
+  const box = (area, key) => {
+    let data = {}, st = null;
+    const load = () => { try { st = window[area]; data = JSON.parse(st.getItem(key) || '{}') || {}; } catch (e) { /* 浏览器不让存就只留在内存里 */ } };
+    load();
+    return {
+      get: (k, d) => (k in data ? data[k] : d),
+      set(k, v) { load(); if (v === undefined) delete data[k]; else data[k] = v; try { st.setItem(key, JSON.stringify(data)); } catch (e) { /* 同上 */ } },
+      reset() { data = {}; try { st.removeItem(key); } catch (e) { /* 同上 */ } }, load
+    };
+  };
+  const store = box('localStorage', 'im-ui-demo'), mem = box('sessionStorage', 'im-ui-demo');
+
+  /* ---------- 外观：浅色 / 深色 / 主色 / App 字号 ---------- */
+  const q0 = new URLSearchParams(location.search);
+  const media = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyLook() {
+    const theme = q0.get('theme') || store.get('theme', 'light'), brand = q0.get('brand') || store.get('brand', '');
+    const dark = theme === 'dark' || (theme === 'system' && media && media.matches);
+    dark ? root.setAttribute('data-theme', 'dark') : root.removeAttribute('data-theme');
+    if (/^#[0-9a-f]{6}$/i.test(brand)) { // 任意色值预览：?brand=%231F6670
+      root.style.setProperty('--brand', brand);
+      root.style.setProperty('--brand-text', dark ? `color-mix(in srgb, ${brand} 55%, #fff)` : brand);
+    } else brand ? root.setAttribute('data-brand', brand) : root.removeAttribute('data-brand');
+    const fs = +(q0.get('fs') || store.get('fs', 1));
+    if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
+  }
+  applyLook();
+  if (media && media.addEventListener) media.addEventListener('change', applyLook);
+
+  /* ---------- h()：用 JS 写结构 ---------- */
+  function h(sel, attrs, ...kids) {
+    if (attrs == null || typeof attrs !== 'object' || Array.isArray(attrs) || attrs.tag) { kids.unshift(attrs); attrs = {}; }
+    const [tag, ...cls] = sel.split('.');
+    const a = { ...attrs };
+    if (cls.length) a.class = cls.concat(a.class || []).join(' ');
+    return { tag: tag || 'div', a, k: kids.flat(9).filter(x => x != null && x !== false && x !== true && x !== '') };
+  }
+  const SVG = 'http://www.w3.org/2000/svg';
+  function make(v, svg) {
+    if (!v.tag) return document.createTextNode(String(v));
+    const el = svg || v.tag === 'svg' ? document.createElementNS(SVG, v.tag) : document.createElement(v.tag);
+    el._t = v.tag; el._k = v.a.key; el._a = {}; el._on = {};
+    sync(el, v);
+    if (v.a.ref) v.a.ref(el);
+    return el;
+  }
+  function sync(el, v) {
+    const old = el._a, now = v.a;
+    for (const n in old) if (!(n in now) && !n.startsWith('on')) el.removeAttribute(n);
+    for (const n in now) {
+      const x = now[n];
+      if (n === 'key' || n === 'ref' || n === 'html' || n === 'value' || n === 'checked') continue;
+      if (n.startsWith('on')) {
+        const type = n.slice(2);
+        if (!(type in el._on)) el.addEventListener(type, e => { const fn = el._on[type]; if (fn) { fn(e); if (type === 'input' || type === 'change') Page.flush(); } });
+        el._on[type] = x;
+      } else if (old[n] !== x) {
+        if (x == null || (x === false && !n.startsWith('aria-'))) el.removeAttribute(n); else el.setAttribute(n, x === true && !n.startsWith('aria-') ? '' : String(x));
+      }
+    }
+    for (const n in old) if (n.startsWith('on') && !(n in now)) el._on[n.slice(2)] = null;
+    el._a = now;
+    if ('html' in now) { if (el._h !== now.html) el.innerHTML = el._h = now.html; } else patch(el, v.k, el.namespaceURI === SVG);
+    if ('value' in now && el.value !== text(now.value)) el.value = text(now.value);
+    if ('checked' in now) el.checked = !!now.checked;
+  }
+  function patch(el, list, svg) {
+    list.forEach((v, i) => {
+      const cur = el.childNodes[i];
+      if (!v.tag) { if (cur && cur.nodeType === 3) { if (cur.data !== String(v)) cur.data = String(v); } else cur ? el.replaceChild(make(v), cur) : el.appendChild(make(v)); return; }
+      if (cur && cur._t === v.tag && cur._k === v.a.key) sync(cur, v);
+      else cur ? el.replaceChild(make(v, svg), cur) : el.appendChild(make(v, svg));
+    });
+    while (el.childNodes.length > list.length) el.lastChild.remove();
+  }
+  const list = v => (v == null || v === false ? [] : Array.isArray(v) ? v.flat(9).filter(x => x != null && x !== false && x !== true && x !== '') : [v]);
+
   const get = (scope, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
   const text = v => (v == null || typeof v === 'boolean' ? '' : String(v));
   const fill = (s, scope) => s.replace(HOLE, (_, p) => text(get(scope, p)));
@@ -87,11 +178,12 @@
   function mountElement(node, scope, parent, before) {
     const el = document.createElementNS(node.namespaceURI, node.localName);
     const live = [], handlers = {};
-    let ref = null, control = null, uncontrolled = null;
+    let slot = null, ref = null, control = null, uncontrolled = null;
 
     [...node.attributes].forEach(({ name, value }) => {
       if (name.startsWith('data-on-')) return bind(name.slice(8), value);
       if (name === 'data-ref') { ref = value; return; }
+      if (name === 'data-slot') { slot = value; return; }
       const form = /^(input|select|textarea)$/.test(node.localName);
       const whole = value.match(WHOLE);
       if (form && (name === 'value' || name === 'checked') && whole) { control = { name, path: whole[1] }; return; }
@@ -136,7 +228,9 @@
     }
 
     apply(scope);
-    const body = mountList(kids(node), scope, el, null);
+    const fillSlot = s => patch(el, list(get(s, slot)));
+    const body = slot ? { update: fillSlot, remove() {} } : mountList(kids(node), scope, el, null);
+    if (slot) fillSlot(scope);
     if (uncontrolled !== null) el.value = uncontrolled;
     syncControl(); // 下拉框要等选项出来以后再选中
     parent.insertBefore(el, before);
@@ -153,7 +247,19 @@
   /* ---------- 页面基类 ---------- */
 
   class Page {
-    constructor(props) { this.props = props || {}; this.state = {}; this.queue = []; }
+    constructor(props) { this.props = props || {}; this.state = {}; this.queue = []; this.stack = []; }
+
+    /* 弹层 */
+    open(name, data) { this.stack = this.stack.concat({ name, data: data || {} }); this.forceUpdate(); }
+    close() { this.stack = this.stack.slice(0, -1); this.forceUpdate(); }
+    closeAll() { this.stack = []; this.forceUpdate(); }
+    drawLayers() {
+      if (!this.layerBox) return;
+      patch(this.layerBox, this.stack.map((l, i) => this.layers[l.name].call(this, l.data, i)).filter(Boolean));
+      if (this.stack.length > (this.depth || 0)) { const d = this.layerBox.querySelectorAll('[role=dialog]'); const el = d[d.length - 1]; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); }
+      this.depth = this.stack.length;
+      if (window.K && K.demo) patch(this.demoBox, list(K.demo(this)));
+    }
 
     setState(change, done) {
       this.queue.push([change, done]);
@@ -170,6 +276,7 @@
       jobs.forEach(([c]) => { const d = typeof c === 'function' ? c(next, this.props) : c; if (d) next = { ...next, ...d }; });
       this.state = next;
       this.view.update(this.renderVals());
+      this.drawLayers();
       if (this.componentDidUpdate) this.componentDidUpdate(this.props, before);
       jobs.forEach(([, done]) => done && done());
     }
@@ -204,13 +311,14 @@
         if (d.fn) d.fn(v, u.sel);
         if (d.toast) this.say(d.toast.replace('%s', v));
       };
+      if (window.K && K.nav) r.nav = K.nav(this);
       const o = d && d.opts, sheet = o && !web;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',
         input: !!(d && d.input), val: u.val ?? '', ph: d ? d.ph || '' : '', onVal: e => put({ val: e.target.value, err: '' }), err: u.err || '',
         hasSel: !!(d && d.sel), sel: u.sel || '', sels: d && d.sel ? d.sel : [], onSel: e => put({ sel: e.target.value }),
-        hasOpts: !!o, opts: (o || []).map(t => ({ t, m: t === u.val ? '✓' : '', c: d.red && d.red.includes(t) ? '#B93527' : '#24231F', go: () => end(t) })),
-        showOk: !!d && !o && !d.go && !d.info, showGo: !!(d && d.go), goHref: d && d.go ? d.go : '#', ok: d ? d.ok || '确定' : '', no: d && d.info ? '知道了' : '取消', okBg: d && d.danger ? '#C23B2A' : (this.props.brand ?? '#27508C'),
+        hasOpts: !!o, opts: (o || []).map(t => ({ t, m: t === u.val ? '✓' : '', c: d.red && d.red.includes(t) ? 'var(--danger-text)' : 'var(--ink)', go: () => end(t) })),
+        showOk: !!d && !o && !d.go && !d.info, showGo: !!(d && d.go), goHref: d && d.go ? d.go : '#', ok: d ? d.ok || '确定' : '', no: d && d.info ? '知道了' : '取消', okBg: d && d.danger ? 'var(--danger)' : 'var(--brand)',
         close: () => put({ d: null, err: '' }), yes: () => end(u.val)
       };
       return r;
@@ -226,11 +334,26 @@
     const props = { ...JSON.parse(document.documentElement.dataset.props || '{}'), ...Object.fromEntries(new URLSearchParams(location.search)) };
     const tpl = document.getElementById('view');
     page = new Component(props);
+    Page.now = page;
     page.view = mountList(kids(tpl), page.renderVals(), document.body, tpl);
+    const host = document.querySelector('.phone, .shell') || document.body;
+    page.layerBox = document.createElement('div'); page.layerBox.className = 'k-layers';
+    host.appendChild(page.layerBox);
+    page.demoBox = document.createElement('div'); page.demoBox.className = 'k-demo';
+    document.body.appendChild(page.demoBox);
+    page.drawLayers();
+    addEventListener('keydown', e => { if (e.key === 'Escape' && page.stack.length) page.close(); });
+    addEventListener('storage', () => { store.load(); applyLook(); page.forceUpdate(); });
     if (page.componentDidMount) page.componentDidMount();
     page.flush();
     addEventListener('pagehide', e => { if (!e.persisted && page.componentWillUnmount) page.componentWillUnmount(); });
   };
 
+  Page.store = store;
+  Page.mem = mem;
+  Page.look = applyLook;
+  Page.reset = () => { store.reset(); mem.reset(); applyLook(); };
+  Page.inApp = inApp;
   window.Page = Page;
+  window.h = h;
 })();
