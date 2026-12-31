@@ -1798,10 +1798,8 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmAccounts",
    "AdmLogs",
-   "AdmTrade",
-   "AdmTrades"
+   "AdmAccounts"
   ]
  },
  "AdmAccounts": {
@@ -1893,7 +1891,7 @@
   ]
  },
  "AdmLimits": {
-  "title": "红包和转账额度",
+  "title": "额度设置（红包、转账、短时频率、退回）",
   "file": "admin/AdmLimits.html",
   "group": "资金",
   "status": "按品牌启用",
@@ -1913,7 +1911,19 @@
   "file": "admin/AdmNotice.html",
   "group": "运营",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth"
+  ]
  },
  "AdmStats": {
   "title": "数据统计",
@@ -1923,7 +1933,7 @@
   "links": []
  },
  "AdmCheckin": {
-  "title": "签到规则和记录",
+  "title": "签到记录和规则",
   "file": "admin/AdmCheckin.html",
   "group": "运营",
   "status": "按品牌启用",
@@ -1966,7 +1976,9 @@
   "file": "admin/AdmRoles.html",
   "group": "系统",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmAdmins"
+  ]
  },
  "AdmAdmins": {
   "title": "管理员和登录安全",
@@ -2001,14 +2013,14 @@
   ]
  },
  "AdmLines": {
-  "title": "网络线路",
+  "title": "线路配置",
   "file": "admin/AdmLines.html",
   "group": "系统",
   "status": "现有能力",
   "links": []
  },
  "AdmHealth": {
-  "title": "第三方服务、诊断、网页版性能",
+  "title": "第三方服务（含诊断、网页版性能）",
   "file": "admin/AdmHealth.html",
   "group": "系统",
   "status": "现有能力",
@@ -2022,13 +2034,15 @@
   "links": []
  },
  "AdmSettings": {
-  "title": "参数设置（含注册方式、实名配置）",
+  "title": "注册和参数（含注册方式、钱包、登录安全、实名）",
   "file": "admin/AdmSettings.html",
   "group": "系统",
   "status": "现有能力",
   "links": [
+   "AdmFeatures",
    "AdmLimits",
-   "AdmRisk"
+   "AdmRisk",
+   "AdmAdmins"
   ]
  }
 }

@@ -19,12 +19,12 @@ test('01 注册成功但没登录上，带着账号去登录', APP, async k => {
   ok(await k.has('账号已注册，请登录'), '没有引导登录'); await k.tap('去登录', { wait: 300 }); eq(await k.p.getByLabel('账号', { exact: true }).inputValue(), 'retry_login', '账号');
 });
 test('01 后台改注册方式，App 短信、网页账号一起变', WEB, async k => {
-  await k.open('admin/AdmSettings.html?clean=1'); await k.tap('示例：App 短信、网页账号'); await k.css('.adm-pick button:has-text("开放注册")'); await k.tap('保存修改'); await k.tap('保存');
+  await k.as('sup'); await k.open('admin/AdmSettings.html?clean=1&g=all'); await k.tap('示例：App 短信、网页账号'); await k.css('.adm-pick button:has-text("开放注册")'); await k.tap('保存修改'); await k.tap('保存');
   await k.open('app/Register.html?clean=1'); ok(await k.has('手机号'), 'App 没变成短信注册'); eq(await k.p.getByLabel('邀请码', { exact: true }).getAttribute('placeholder'), '选填', '邀请码');
   await k.open('web/WebRegister.html?clean=1'); ok(await k.p.getByLabel('昵称', { exact: true }).count(), '网页没有昵称'); ok(!(await k.p.getByLabel('手机号', { exact: true }).count()), '网页不该要手机号');
 });
 test('01 关闭注册后仍可登录', WEB, async k => {
-  await k.open('admin/AdmSettings.html?clean=1'); await k.css('.adm-pick button:has-text("关闭注册")'); await k.tap('保存修改'); await k.tap('保存');
+  await k.as('sup'); await k.open('admin/AdmSettings.html?clean=1&g=all'); await k.css('.adm-pick button:has-text("关闭注册")'); await k.tap('保存修改'); await k.tap('保存');
   await k.open('app/Register.html?clean=1'); ok(await k.has('暂不开放注册'), '没有显示关闭'); await k.tap('去登录', { wait: 300 }); ok(await k.has('忘记密码'), '登录页打不开'); ok(!(await k.has('注册新账号')), '登录页不该有注册入口');
 });
 

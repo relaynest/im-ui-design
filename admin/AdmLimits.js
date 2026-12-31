@@ -16,7 +16,7 @@ const write = (d, slow) => {
 const wrong = (v, D) => { const bad = D.filter(k => !(K.int(v[k]) > 0)); return bad.length ? bad.map(NM).join('、') + '：要填大于 0 的整数' : +v.rpMax > +v.rpTotal ? '单个红包上限不能超过一次发的合计' : +v.rpTotal > +v.rpDay || +v.trMax > +v.trDay ? '单笔上限不能超过每天总额' : ''; };
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { d: {}, at: 0, was: {}, role: 'edit' }; }
+  constructor(p) { super(p); this.state = { op: p.open === 'all' ? { rp: 1, tr: 1, win: 1, back: 1 } : { rp: 1 }, d: {}, at: 0, was: {}, role: 'edit' }; }
   demo() { const S = this.state; return [['我的权限', [['edit', '可以修改'], ['view', '只能查看'], ['none', '无权查看']], S.role, role => this.setState({ role })], ['保存结果', [['', '成功'], ['slow', '保存了，还没生效'], ['fail', '保存失败'], ['old', '别人刚改过']], S.out || '', out => this.setState({ out, bad: '' })]]; }
   can() { return this.state.role === 'edit' && Adm.can('limit'); }
   /* 我改了、而且和现在的数字不一样的项。at 和 was 是开始改时的版本和数字 */
@@ -26,16 +26,19 @@ class Component extends Page {
   type(k, x) { this.setState(s => { const L = live(), fresh = !this.mine(L).length, d = { ...(fresh ? {} : s.d), [k]: K.whole(x) }; if (same(d[k], L.v[k])) delete d[k]; return { d, ...(fresh ? { at: L.ver, was: L.v } : {}), e: '' }; }); }
   view() {
     const L = this.settle(live()), S = this.state, ro = !this.can(), D = this.mine(L), v = { ...L.v, ...S.d }, lagged = KS(k => L.v[k] !== L.eff[k]);
-    if (S.role === 'none') return K.admin({ title: '红包和转账额度', body: K.state({ icon: 'lock', t: '没有权限查看', s: '需要「查看红包和转账额度」权限，请联系系统管理员。', btns: K.btn('回到数据概览', 'AdmHome.html', 'plain') }) });
+    if (S.role === 'none') return K.admin({ title: '额度设置', body: K.state({ icon: 'lock', t: '没有权限查看', s: '需要「查看红包和转账额度」权限，请联系系统管理员。', btns: K.btn('回到首页', 'AdmHome.html', 'plain') }) });
     const row = k => { const lag = L.v[k] !== L.eff[k]; return K.set(F[k][0], lag ? '设置值 ' + L.v[k] + '，现在生效的还是 ' + L.eff[k] : '现在生效：' + (+L.eff[k]).toLocaleString('zh-CN') + ' ' + F[k][1], [lag && K.tag('等待生效', 'wait'), h('input.k-input', { 'aria-label': G(k) + ' ' + F[k][0], inputmode: 'numeric', disabled: ro, value: v[k], oninput: e => this.type(k, e.target.value) }), h('span', { style: 'min-width:30px' }, F[k][1])]); };
     const save = () => { const L = live(), D = this.mine(L), e = wrong({ ...L.v, ...S.d }, D); e ? this.setState({ e }) : !D.length ? this.say('没有修改') : this.open('diff'); };
     const again = () => { if (!this.can()) return this.ask('no', this.no_(Adm.deny)); const L = live(); LS.set('limits', { ...L, eff: L.v, log: done(L.log) }); this.say('已生效'); };
-    const box = (t, s, ks) => h('section.k-card.adm-set', {}, h('h2', {}, t), s && K.note(s), ks.map(row));
-    return K.admin({ title: '红包和转账额度', right: !ro && K.btn(D.length ? '保存 ' + D.length + ' 项修改' : '保存修改', save, 'primary', { 'aria-disabled': !D.length }), body: [S.role === 'view' && Adm.can('limit') && K.tip('你只有查看权限，不能修改。', 'info'), K.err(S.e),
+    const now = (k, u = F[k][1]) => (+L.eff[k]).toLocaleString('zh-CN') + ' ' + u, all = Object.keys(S.op).length === 4;
+    /* 一组一组展开，收起时也看得到现在的数字和这一组改了几项 */
+    const box = (id, t, sum, s, ks) => { const n = ks.filter(k => D.includes(k)).length; return K.fold(t, [sum, n > 0 && '　改了 ' + n + ' 项'], S.op[id], () => this.setState(x => { const op = { ...x.op }; op[id] ? delete op[id] : (op[id] = 1); return { op }; }), [s && K.note(s), ks.map(row)]); };
+    return K.admin({ title: '额度设置', right: !ro && K.btn(D.length ? '保存 ' + D.length + ' 项修改' : '保存修改', save, 'primary', { 'aria-disabled': !D.length }), body: [S.role === 'view' && Adm.can('limit') && K.tip('你只有查看权限，不能修改。', 'info'), K.err(S.e),
       D.length > 0 && L.ver !== S.at && !ro && K.tip('你开始改之后，有人保存过额度。页面上已经是最新的数字，你改的 ' + D.length + ' 项还没有保存。', 'wait', h('button', { type: 'button', onclick: () => this.setState({ d: {}, e: '' }) }, '放弃我的修改')),
       lagged.length > 0 && K.tip('有设置还没生效，用户看到的仍是旧额度。', 'wait', !ro && h('button', { type: 'button', onclick: again }, '重新检查')),
-      h('div.k-grid', {}, box('红包', '几条规则要同时满足。', ['rpMax', 'rpTotal', 'rpCount', 'rpDay', 'rpDayN']), box('转账', '', ['trMax', 'trDay', 'trDayN'])),
-      h('div.k-grid', {}, box('短时间窗口', '红包和转账用同一组设置，笔数各算各的，超过就要等窗口过去。', ['winMin', 'winN']), box('退回', '红包没领完、转账没收，都用这个时间。', ['hours'])),
+      h('div.adm-foot2', {}, h('span', { style: 'color:var(--ink-label)' }, '点开一组来改，只保存改过的数字。'), h('button.k-link', { type: 'button', onclick: () => this.setState({ op: all ? {} : { rp: 1, tr: 1, win: 1, back: 1 } }) }, all ? '全部收起' : '全部展开')),
+      box('rp', '红包', '单个最多 ' + now('rpMax') + '，每天最多 ' + now('rpDay') + '、' + now('rpDayN'), '几条规则要同时满足。', ['rpMax', 'rpTotal', 'rpCount', 'rpDay', 'rpDayN']), box('tr', '转账', '单笔最多 ' + now('trMax') + '，每天最多 ' + now('trDay') + '、' + now('trDayN'), '', ['trMax', 'trDay', 'trDayN']),
+      box('win', '短时间窗口（红包和转账共用）', now('winMin') + '内最多 ' + now('winN'), '改这一组，红包和转账会一起变。笔数各算各的，超过就要等窗口过去。', ['winMin', 'winN']), box('back', '退回', now('hours') + '没领取就退回', '红包没领完、转账没收，都用这个时间。', ['hours']),
       h('section.k-card.adm-set', {}, h('h2', {}, '修改记录'), K.table([{ t: '时间', w: '16%' }, '谁改的', '改了什么', { t: '状态', w: '14%' }], L.log.map(l => [l[0], l[1], l[2], { t: l[3], c: l[3] === '已生效' ? 'ok' : 'wait' }]), { label: '修改记录', min: 640 }))] });
   }
   layers = {

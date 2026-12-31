@@ -7,7 +7,7 @@ const DEAF = () => addEventListener('storage', e => e.stopImmediatePropagation()
 const yes = async (k, t) => { await k.p.locator(DLG).last().getByRole('button', { name: t, exact: true }).click(); await k.wait(80); }, AGAIN = '核对过了，保存', gone = async k => eq(await k.p.locator(DLG).count(), 0, '弹窗没关');
 
 /* ---------- 签到规则 ---------- */
-const CK = 'admin/AdmCheckin.html?clean=1', M = '连续奖励', D = '连续天数', cell = (k, l, i) => k.p.getByLabel(l, { exact: true }).nth(i), set = async (k, l, i, v) => { await cell(k, l, i).fill(v); await k.wait(30); };
+const CK = 'admin/AdmCheckin.html?t=0&clean=1', M = '连续奖励', D = '连续天数', cell = (k, l, i) => k.p.getByLabel(l, { exact: true }).nth(i), set = async (k, l, i, v) => { await cell(k, l, i).fill(v); await k.wait(30); };
 const rule = k => js(k, () => JSON.stringify(Sign.rule().bonus)), screen = async k => { const g = l => k.p.getByLabel(l, { exact: true }).evaluateAll(e => e.map(x => x.value)); const d = await g(D), m = await g(M); return d.map((x, i) => x + ':' + m[i]).join(' '); }, saved = k => js(k, () => Sign.rule().bonus.map(([d, m]) => d + ':' + (m / 100).toFixed(2)).join(' ')), logs = k => js(k, () => { Page.store.load(); return Adm.logs().map(l => l.c[4]); });
 const del = async (k, i) => { await k.p.getByRole('button', { name: '去掉', exact: true }).nth(i).click(); await k.wait(40); }, save = async k => { await k.tap('保存修改'); await yes(k, '保存'); await gone(k); };
 /* 两个标签页都停在同一份规则上：b 先改不保存，a 改好保存，再回到 b 提交 */

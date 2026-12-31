@@ -10,15 +10,15 @@ const field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), val = (k, l)
 const put = async (k, l, v) => { const f = field(k, l), t = await f.evaluate(e => e.tagName); if (t === 'SELECT') await f.selectOption(v); else if (t === 'INPUT') await f.fill(v); else if ((await f.getAttribute('aria-checked')) !== v) await f.click(); await k.wait(40); }, get = async (k, l) => ((await field(k, l).evaluate(e => e.tagName)) === 'BUTTON' ? field(k, l).getAttribute('aria-checked') : val(k, l));
 
 /* ---------- 01 两边改成一样以后，旧草稿不再回来 ---------- */
-const H = '财务工作时间', AREA = '可以注册的地区', ST = 'admin/AdmSettings.html?clean=1', LOGIN = async k => { await k.open('admin/AdmAdmins.html?clean=1'); await k.tap('登录保护'); }, page = u => k => k.open(u);
+const H = '财务工作时间', AREA = '可以注册的地区', ST = 'admin/AdmSettings.html?clean=1&g=all', LOGIN = async k => { await k.open('admin/AdmAdmins.html?clean=1'); await k.tap('登录保护'); }, page = u => k => k.open(u);
 /* [页面, 身份, 打开, 那一项, 原值, 两边改成, 第三个值, 我只改的另一项, 新值] */
 const P = [
   ['参数设置', 'sup', page(ST), H, '工作日 9:00 到 18:00', '工作日 10:00 到 17:00', '工作日 9:00 到 16:00', AREA, '示例地区'],
   ['登录保护', 'sup', LOGIN, '锁定时间', '15', '20', '25', '输错次数', '4'],
-  ['签到规则', 'sup', page('admin/AdmCheckin.html?clean=1'), '连续奖励', '0.20', '0.50', '0.60', '每天奖励', '0.30'],
+  ['签到规则', 'sup', page('admin/AdmCheckin.html?t=0&clean=1'), '连续奖励', '0.20', '0.50', '0.60', '每天奖励', '0.30'],
   ['应用名称', 'sup', page('admin/AdmFeatures.html?clean=1'), '应用名称', '', '演示版本甲', '演示版本乙', '单个视频最大', '300'],
   ['功能开关', 'sup', page('admin/AdmFeatures.html?clean=1'), '工作台', 'true', 'false', '', '单个视频最大', '300'],
-  ['红包和转账额度', 'fin', page('admin/AdmLimits.html?clean=1'), '转账 单笔转账最多', '50000', '300', '400', '红包 单个红包最多', '150']];
+  ['红包和转账额度', 'fin', page('admin/AdmLimits.html?clean=1&open=all'), '转账 单笔转账最多', '50000', '300', '400', '红包 单个红包最多', '150']];
 for (const [name, who, go, f, old, both, third, g, v] of P)
   for (const [how, deaf] of TWO)
     test('九轮01 ' + name + '：两边改成一样，别处再改回原值或改成别的，我只改另一项，不带回旧草稿（' + how + '）', WEB, async k => {
@@ -42,14 +42,14 @@ test('九轮01 只结束一样的那一项，其他没保存的都还在；重�
 });
 for (const [how, deaf] of TWO)
   test('九轮01 确认框开着时别处改成一样、又改回去：旧草稿不回来，失败重试也不回来（' + how + '）', WEB, async k => {
-    await k.as('sup'); const b = await tab(k, null, deaf); await b.open('admin/AdmSettings.html'); await demo(b, '保存失败'); await put(b, H, '甲时间'); await put(b, AREA, '示例地区'); await press(b); await yes(b, '保存'); ok((await dlg(b)).includes('没有保存成功'), '没说失败'); await k.open(ST); await put(k, H, '甲时间'); await save(k); await front(b); await yes(b, '重试').catch(() => {}); if (await b.p.locator(DLG).count()) { const t = await dlg(b); ok(!t.split('别处')[0].includes('→ 甲时间'), '一样的还列着：' + t); }
+    await k.as('sup'); const b = await tab(k, null, deaf); await b.open('admin/AdmSettings.html?g=all'); await demo(b, '保存失败'); await put(b, H, '甲时间'); await put(b, AREA, '示例地区'); await press(b); await yes(b, '保存'); ok((await dlg(b)).includes('没有保存成功'), '没说失败'); await k.open(ST); await put(k, H, '甲时间'); await save(k); await front(b); await yes(b, '重试').catch(() => {}); if (await b.p.locator(DLG).count()) { const t = await dlg(b); ok(!t.split('别处')[0].includes('→ 甲时间'), '一样的还列着：' + t); }
     await front(k); await put(k, H, '工作日 9:00 到 18:00'); await save(k); await front(b); if (!(await b.p.locator(DLG).count())) { await put(b, '每人最多邀请', '25'); await press(b); } for (let i = 0; i < 4 && await b.p.locator(DLG).count(); i++) await b.p.locator(DLG).last().getByRole('button', { name: /保存$|重试/ }).click().then(() => b.wait(80)); await gone(b); eq(await js(b, () => { Page.store.load(); const p = Page.store.get('params'); return [p.hours, p.area].join(); }), '工作日 9:00 到 18:00,示例地区', '结果');
   });
 test('九轮01 从来没有一样过的草稿不会自己消失：别处改了又改回，我的还在', WEB, async k => {
   await k.as('sup'); const b = await tab(k); await b.open(ST); await put(b, H, '甲时间'); await k.open(ST); await put(k, H, '乙时间'); await save(k); await put(k, H, '工作日 9:00 到 18:00'); await save(k); await front(b); eq(await val(b, H), '甲时间', '草稿没了'); await save(b); eq(await js(b, () => Page.store.get('params').hours), '甲时间', '没保存');
 });
 test('九轮01 签到：两边都去掉同一档，别处又把它加回来，我只改每天奖励，不会再去掉', WEB, async k => {
-  const C = 'admin/AdmCheckin.html?clean=1', del = async p => { await p.p.getByRole('button', { name: '去掉', exact: true }).first().click(); await p.wait(40); }; await k.as('sup'); const c = await tab(k, null, DEAF); await c.open(C); await put(c, '连续奖励', '0.60'); const b = await tab(k); await b.open(C); await del(b); await k.open(C); await del(k); await save(k); await front(b); await press(b); await gone(b); await front(c); await press(c); await yes(c, '保存'); await yes(c, AGAIN); await gone(c); ok((await js(c, () => Sign.rule().bonus.some(x => x[0] === 3 && x[1] === 60))), '没加回来'); await front(b); await put(b, '每天奖励', '0.30'); await save(b); ok(await js(b, () => Sign.rule().bonus.some(x => x[0] === 3 && x[1] === 60) && Sign.rule().base === 30), '又把那一档去掉了');
+  const C = 'admin/AdmCheckin.html?t=0&clean=1', del = async p => { await p.p.getByRole('button', { name: '去掉', exact: true }).first().click(); await p.wait(40); }; await k.as('sup'); const c = await tab(k, null, DEAF); await c.open(C); await put(c, '连续奖励', '0.60'); const b = await tab(k); await b.open(C); await del(b); await k.open(C); await del(k); await save(k); await front(b); await press(b); await gone(b); await front(c); await press(c); await yes(c, '保存'); await yes(c, AGAIN); await gone(c); ok((await js(c, () => Sign.rule().bonus.some(x => x[0] === 3 && x[1] === 60))), '没加回来'); await front(b); await put(b, '每天奖励', '0.30'); await save(b); ok(await js(b, () => Sign.rule().bonus.some(x => x[0] === 3 && x[1] === 60) && Sign.rule().base === 30), '又把那一档去掉了');
 });
 
 /* ---------- 02 注册提交时重新核对 ---------- */
@@ -85,6 +85,6 @@ test('九轮03 三个都填错：一次都标出来，光标在第一个；其�
 });
 
 /* ---------- 04 演示范围 ---------- */
-test('九轮04 实名配置、登录保护、IP 名单写明只是演示；谁能保存和原来一样', WEB, async k => {
-  const T = '谁能改、改了要不要记日志，还没有定'; for (const who of ['cs', 'ops', 'fin', 'acc', 'sup']) { await k.as(who); await k.open(ST); ok(await k.has(T), who + ' 实名配置没写'); ok(await k.p.getByLabel(DAY).isEnabled(), who + ' 权限变了'); await LOGIN(k); ok(await k.has(T), who + ' 登录保护没写'); ok(await field(k, '锁定时间').isEnabled(), who + ' 权限变了'); } await k.tap('IP 名单'); ok(await k.has(T), 'IP 名单没写');
+test('九轮04 实名配置、登录保护、IP 名单写明是演示；只有系统管理员能改，别人直接打开也只能看', WEB, async k => {
+  for (const who of ['cs', 'ops', 'fin', 'acc', 'sup']) { const can = who === 'sup'; await k.as(who); await k.open(ST); ok(await k.has('演示'), who + ' 实名配置没写'); eq(await k.p.getByLabel(DAY).isEnabled(), can, who + ' 实名配置'); eq(await field(k, H).isEnabled(), can, who + ' 参数'); await LOGIN(k); ok(await k.has('示例，不影响真实登录'), who + ' 登录保护没写'); eq(await k.p.getByRole('button', { name: '保存修改' }).count(), +can, who + ' 登录保护的保存'); eq(await k.has('这一页只能看'), !can, who + ' 的说明'); } await k.tap('IP 名单'); ok(await k.has('示例，不影响真实登录'), 'IP 名单没写');
 });

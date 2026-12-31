@@ -1089,3 +1089,34 @@ button.w-row { cursor: pointer }
 [data-w~="1180"] .adm-2 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) }
 [data-w~="1180"] .adm-pay + .adm-2 { gap: 12px }
 .adm-d > .adm-set > .k-err:empty { display: none }
+/* 检查步骤、线路 */
+.adm-steps { margin: 0; padding: 4px 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--divider-card) }
+.adm-steps li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--divider-card) }
+.adm-steps b { width: 90px; flex: none; font-weight: 600 }
+.adm-steps span { flex: 1; min-width: 0; color: var(--ink-label) }
+.adm-steps em { font-style: normal; color: var(--ink-label) }
+.adm-steps .ok em, .adm-res.ok { color: var(--success-tint-ink) }
+.adm-steps .bad em, .adm-res.bad { color: var(--danger-text) }
+.adm-steps .wait em, .adm-res.wait { color: var(--tag-ext-ink) }
+.adm-res { font-size: 14px }
+.adm-line .adm-foot2 { align-items: center }
+.adm-line-b { display: flex; gap: 8px }
+.adm-svc { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) }
+.adm-svc .adm-q button { min-height: 64px }
+.adm-nums > button { display: flex; flex-direction: column; gap: 2px; padding: 16px 20px; border: 0; border-radius: 16px; background: var(--surface-card); color: var(--ink-label); font: inherit; text-align: left; cursor: pointer }
+.adm-nums > button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--brand) }
+.adm-nums .bad { color: var(--danger-text) }
+.adm-phone { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 16px; border-radius: 16px; background: var(--surface-page); overflow-wrap: anywhere }
+.adm-phone small { color: var(--ink-label) } .adm-phone strong { font-size: 17px } .adm-phone p { margin: 0; white-space: pre-wrap; line-height: 24px }
+/* 角色权限、对账 */
+.adm-pw h3 { margin: 10px 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-label) }
+.adm-pw ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 16px }
+.adm-pw li { padding: 7px 0; border-bottom: 1px solid var(--divider-card) } .adm-pw li.new { font-weight: 600 }
+.adm-mx { width: 100% } .adm-mx th:not(:first-child), .adm-mx td:not(:first-child) { text-align: center } .adm-mx input { width: 20px; height: 20px; accent-color: var(--brand) }
+.adm-one { max-width: 860px }
+.adm-date { display: flex; align-items: center; gap: 8px } .adm-date input { width: 170px }
+.adm-nums small { font-size: 14px }
+.adm-sum { margin: 0 } .adm-sum div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--divider-card) } .adm-sum .sum { font-weight: 600; border-top: 1px solid var(--ink) } .adm-sum dt i { display: inline-block; width: 24px; font-style: normal; color: var(--ink-label) } .adm-sum dd { margin: 0; font-variant-numeric: tabular-nums } .adm-sum .red { color: var(--danger-text) }
+.adm-key { display: flex; gap: 18px } .adm-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: var(--brand) } .adm-key .o, .adm-bars .o { background: var(--warning) }
+.adm-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px } .adm-bars > div { text-align: center; min-width: 0 } .adm-bars span { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 180px; border-bottom: 1px solid var(--divider) } .adm-bars span i { width: 40%; max-width: 20px; border-radius: 4px 4px 0 0; background: var(--brand) } .adm-bars small { font-size: 13px; color: var(--ink-label) }
+.adm-write { grid-template-columns: minmax(0, 1fr) 320px } .adm-write > section { min-width: 0 }

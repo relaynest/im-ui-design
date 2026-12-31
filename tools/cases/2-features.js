@@ -85,7 +85,7 @@ test('11 群发：选人、确认、进度、部分失败、记录', WEB, async 
 test('11 群发结果没回来时先查，不能重发', WEB, async k => { await k.open('web/WebBroadcast.html'); await demo(k, '结果没回来'); await k.css('.bc-l .k-cell'); await k.fill('内容', '通知'); await k.tap('发送给 1 人'); await k.tap('发送', { in: '.k-pop' }); await k.wait(1600); ok(await k.has('不要重新发送') && !(await k.has('再发一条')), '允许重发'); await k.tap('查询这次任务'); ok(await k.has('全部发送成功'), '没查到'); });
 
 /* ---------- 12 财务 ---------- */
-test('12 红包和转账额度分开列，有共用窗口和操作记录', WEB, async k => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); const t = await k.text(); for (const x of ['单笔', '每天', '笔', '生效', '记录']) ok(t.includes(x), '缺少 ' + x); });
+test('12 红包和转账额度分开列，有共用窗口和操作记录', WEB, async k => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1&open=all'); const t = await k.text(); for (const x of ['单笔', '每天', '笔', '生效', '记录']) ok(t.includes(x), '缺少 ' + x); });
 
 /* ---------- 13 用户和安全 ---------- */
 test('13 导入有错时整批不创建，标出错在哪行', WEB, async k => {
@@ -99,20 +99,20 @@ test('13 后台登录：输错出验证码、锁定；二次验证和恢复码',
   for (let i = 0; i < 3; i++) await go('00000000'); ok(await k.has('图形验证码'), '没有验证码'); await go('00000000', 1); await go('00000000', 1); ok(await k.has('已锁定'), '没锁定'); await k.tap('返回');
   await go('12345678'); await k.fill('动态码', '000000'); await k.tap('进入后台'); ok(await k.has('数字不对'), '没提示'); await k.tap('手机不在身边？用恢复码'); await k.fill('恢复码', '7K2M-Q9XA'); await k.tap('进入后台', { wait: 300 }); eq(k.file(), 'AdmHome.html', '没进后台');
 });
-test('13 IP 允许名单不能把自己挡在外面', WEB, async k => { await k.open('admin/AdmAdmins.html?clean=1'); await k.tap('IP 名单'); await k.p.getByLabel('后台登录 IP 限制').selectOption('allow'); await k.tap('去掉', { first: 1 }); await k.tap('保存修改'); ok(await k.has('保存后你自己也进不来'), '没有拦住'); });
+test('13 IP 允许名单不能把自己挡在外面', WEB, async k => { await k.as('sup'); await k.open('admin/AdmAdmins.html?clean=1'); await k.tap('IP 名单'); await k.p.getByLabel('后台登录 IP 限制').selectOption('allow'); await k.tap('去掉', { first: 1 }); await k.tap('保存修改'); ok(await k.has('保存后你自己也进不来'), '没有拦住'); });
 test('13 开启二次验证后显示恢复码', WEB, async k => { await k.open('admin/AdmAdmins.html?clean=1'); await k.tap('我的二次验证'); await k.fill('6 位数字', '123456'); await k.tap('开启'); ok(await k.has('7K2M-Q9XA') && await k.has('只显示这一次'), '没有恢复码'); });
 test('13 查聊天内容必须写原因，并留下记录', WEB, async k => { await k.open('admin/AdmAudit.html?clean=1'); await k.fill('用户或群', '日结小助手'); await k.tap('查询'); ok(await k.has('请写清楚查询原因'), '没有拦住'); await k.fill('查询原因', '处理举报 R9'); await k.tap('查询', { wait: 700 }); ok(await k.has('先交 200 押金'), '没有结果'); await k.tap('查询记录'); ok(await k.has('处理举报 R9'), '没有记录'); });
 test('13 登录过期和没有权限', WEB, async k => { await k.open('admin/AdmUsers.html'); await k.tap('演示'); await k.tap('登录过期'); ok(await k.has('登录已过期'), '没有过期页'); await k.open('admin/AdmFunds.html?clean=1'); await k.tap('重新登录', { wait: 200 }); eq(k.file(), 'AdmLogin.html', '没有回登录页'); });
 
 /* ---------- 14 配置和运营 ---------- */
-test('14 线路要检查、保存、发布才生效', WEB, async k => {
-  await k.open('admin/AdmLines.html?clean=1'); await k.fill('备用线路 2接口地址', 'http://x'); await k.css('.k-card:has-text("备用线路 2") button:has-text("检查")'); ok(await k.has('检查没通过'), '没拦住错误地址'); await k.fill('备用线路 2接口地址', 'https://c.example'); await k.fill('备用线路 2消息地址', 'wss://c.example'); await k.css('.k-card:has-text("备用线路 2") button:has-text("检查")', 900); ok(await k.has('检查通过，没保存'), '没通过');
-  await k.tap('保存'); ok(await k.has('已保存，没发布'), '没保存'); await k.tap('发布'); await k.tap('发布', { in: '.k-pop, [role=dialog]' }); ok(await k.has('现在生效的是第 13 版'), '没发布');
+test('14 线路要检查、发布才生效', WEB, async k => {
+  await k.as('sup'); await k.open('admin/AdmLines.html?clean=1'); const one = () => k.p.getByRole('button', { name: '检查备用线路 2', exact: true }).click().then(() => k.wait(700)); await k.fill('备用线路 2接口地址', 'http://x'); await k.fill('备用线路 2消息地址', 'wss://c.example'); await one(); ok(await k.has('要以 https:// 开头') && await k.has('消息正常'), '没拦住错误地址'); await k.tap('发布'); ok(await k.has('没有检查通过') && !(await k.p.locator('[role=dialog]').count()), '没通过也能发布');
+  await k.fill('备用线路 2接口地址', 'https://c.example'); ok(await k.has('改过，没发布'), '改了没说明'); await k.tap('发布'); ok(await k.has('还没有检查'), '没检查就能发布'); await one(); await k.tap('发布'); await k.tap('发布', { in: '[role=dialog]' }); await k.wait(100); ok(await k.has('用户现在用的是第 13 版'), '没发布');
 });
-test('14 线路发布失败时，说明用户用的还是旧版', WEB, async k => { await k.open('admin/AdmLines.html'); await k.fill('备用线路 1接口地址', 'https://z.example'); await k.css('.k-card:has-text("备用线路 1") button:has-text("检查")', 900); await k.tap('保存'); await k.tap('演示'); await k.tap('失败'); await k.tap('收起'); await k.tap('发布'); await k.tap('发布', { in: '[role=dialog]' }); ok(await k.has('仍是第 12 版'), '没说明'); });
+test('14 线路发布失败时，说明用户用的还是旧版', WEB, async k => { await k.as('sup'); await k.open('admin/AdmLines.html'); await k.fill('备用线路 1接口地址', 'https://z.example'); await k.tap('检查全部', { wait: 700 }); await k.tap('演示'); await k.tap('失败'); await k.tap('收起'); await k.tap('发布'); await k.tap('发布', { in: '[role=dialog]' }); await k.wait(100); ok(await k.has('仍是第 12 版') && await k.has('草稿还在'), '没说明'); });
 test('14 后台改签到规则和应用，App 跟着变', WEB, async k => {
-  await k.as('sup'); await k.open('admin/AdmCheckin.html?clean=1'); await k.fill('每天奖励', '0.50'); await k.tap('保存修改'); await k.tap('保存'); await k.open('app/CheckIn.html?clean=1'); ok(await k.has('今天签到可得 0.50 元'), '金额没变');
+  await k.as('sup'); await k.open('admin/AdmCheckin.html?t=0&clean=1'); await k.fill('每天奖励', '0.50'); await k.tap('保存修改'); await k.tap('保存'); await k.open('app/CheckIn.html?clean=1'); ok(await k.has('今天签到可得 0.50 元'), '金额没变');
   await k.open('admin/AdmApps.html?clean=1'); await k.p.getByLabel('日报').click(); await k.tap('发布 1 项修改'); await k.tap('发布', { in: '[role=dialog]' }); await k.open('app/Workbench.html?clean=1'); ok(!(await k.has('日报')), '应用还在');
 });
-test('14 第三方服务和实名配置区分四种状态', WEB, async k => { await k.open('admin/AdmHealth.html?clean=1'); for (const t of ['已生效', '校验失败', '已保存，等待生效', '没有配置']) ok(await k.has(t), '缺少 ' + t); await k.open('admin/AdmSettings.html?clean=1'); await k.p.getByLabel('被驳回的资料保留多久').selectOption('30'); ok(await k.has('已保存，没生效'), '没区分'); await k.tap('让修改生效'); ok(!(await k.has('已保存，没生效')), '没生效'); });
+test('14 第三方服务和实名配置区分四种状态', WEB, async k => { await k.as('sup'); await k.open('admin/AdmHealth.html?clean=1'); for (const t of ['已生效', '校验失败', '已保存，等待生效', '没有配置']) ok(await k.has(t), '缺少 ' + t); await k.open('admin/AdmSettings.html?clean=1&g=all'); await k.p.getByLabel('被驳回的资料保留多久').selectOption('30'); ok(await k.has('已保存，没生效'), '没区分'); await k.tap('让修改生效'); ok(!(await k.has('已保存，没生效')), '没生效'); });
 test('14 功能开关关掉后，App 入口消失', WEB, async k => { await k.open('app/Discover.html'); ok(await k.has('工作台'), '默认没有工作台'); });

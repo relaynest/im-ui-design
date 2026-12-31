@@ -61,8 +61,8 @@ test('复审03 App 红包：金额和个数读不懂就拦住', APP, async k => 
 });
 test('复审03 网页充值、提现，后台额度、调账、签到同一规则', WEB, async k => {
   await k.open('web/WebWallet.html?clean=1'); for (const [b, l] of [['充值', '充值金额（元）'], ['提现', '提现金额（元）']]) { await k.tap(b); if (b === '提现' && !(await k.p.getByLabel(l).count())) { await k.tap('知道了'); continue; } await k.fill(l, '-60'); await k.tap('下一步'); eq(await k.p.getByLabel(l).inputValue(), '-60', b + ' 改了输入'); ok(await k.has('金额不能是负数'), b + ' 没有报错'); await k.tap('关闭'); }
-  await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); await k.fill('转账 单笔转账最多', '1e2'); await k.tap('保存', { has: 1 }); ok(await k.has('要填大于 0 的整数'), '额度没拦住'); eq(await k.p.getByLabel('转账 单笔转账最多').inputValue(), '1e2', '额度改了输入'); eq(await k.p.locator(DLG).count(), 0, '额度还能保存');
-  await k.as('sup'); await k.open('admin/AdmCheckin.html?clean=1'); await k.fill('每天奖励', '1e1'); await k.tap('保存修改'); ok(await k.has('奖励要在 0.01 到 100 元之间'), '签到没拦住');
+  await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1&open=all'); await k.fill('转账 单笔转账最多', '1e2'); await k.tap('保存', { has: 1 }); ok(await k.has('要填大于 0 的整数'), '额度没拦住'); eq(await k.p.getByLabel('转账 单笔转账最多').inputValue(), '1e2', '额度改了输入'); eq(await k.p.locator(DLG).count(), 0, '额度还能保存');
+  await k.as('sup'); await k.open('admin/AdmCheckin.html?t=0&clean=1'); await k.fill('每天奖励', '1e1'); await k.tap('保存修改'); ok(await k.has('奖励要在 0.01 到 100 元之间'), '签到没拦住');
   await k.as('fin'); await k.open('admin/AdmTopup.html?clean=1'); await k.p.locator('main input:not([type=checkbox])').first().fill('B99'); await k.p.locator('main input:not([type=checkbox])').nth(1).fill('12。5。0'); await k.tap('核对入账'); ok(await k.has('小数点只能有一个'), '充值确认没拦住');
 });
 

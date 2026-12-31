@@ -230,7 +230,7 @@
   /* 分页：total 条，每页 n 条 */
   K.pages = (total, pg, go, n = 8) => { const m = Math.max(1, Math.ceil(total / n)), b = (t, x, a) => h('button', { type: 'button', 'aria-label': a || t, 'aria-current': t === String(pg) ? 'page' : null, disabled: x < 1 || x > m, onclick: () => go(x) }, t); return h('div.adm-pages', {}, b('上一页', pg - 1), Array.from({ length: m }, (_, i) => b(String(i + 1), i + 1, '第 ' + (i + 1) + ' 页')), b('下一页', pg + 1)); };
   /* 可以收起的一段：平时只看一行说明，点开才展开 */
-  K.fold = (t, s, open, go, body) => h('section.k-card.adm-set.adm-fold', {}, h('button', { type: 'button', 'aria-expanded': !!open, onclick: go }, h('span', {}, h('b', {}, t), s && h('small', {}, s)), K.icon(open ? 'chevron-down' : 'chevron-right', 18)), open && body);
+  K.fold = (t, s, open, go, body) => h('section.k-card.adm-set.adm-fold', {}, h('button', { type: 'button', 'aria-expanded': !!open, onclick: go }, h('span', {}, h('b', {}, t), s && h('small', {}, s)), K.icon(open ? 'chevron-down' : 'chevron-right', 18)), !!open && body);
 
   /* ---------- 演示面板 ----------
    * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
@@ -284,7 +284,9 @@
       /* 我改的和最新的已经一样：这一项到此结束，以后别人再改也不会带回来。其他没存的不动。只在按最新内容画完页面、或明确说「没有修改」时调用，读值的函数不调 */
       settle(L) { Object.keys(f).forEach(k => { const o = f[k]; if (!same(o.v, o.saw) && same(o.v, at(L, k))) f[k] = { ...o, was: L, saw: o.v }; }); return L; },
       merge: L => ({ ...L, ...Object.fromEntries(own.keys(L).map(k => [k, f[k].v])) }),
-      drop: k => { delete f[k]; }, clear: () => { f = {}; }
+      drop: k => { delete f[k]; }, clear: () => { f = {}; },
+      /* 只看其中几项：一页分成几组、各组自己保存时用。草稿还是同一份，存一组不动另一组 */
+      part: ks => ({ ...own, keys: L => own.keys(L).filter(k => ks.includes(k)), merge: L => ({ ...L, ...Object.fromEntries(own.keys(L).filter(k => ks.includes(k)).map(k => [k, f[k].v])) }), moved: L => (own.keys(L).some(k => ks.includes(k)) ? own.moved(L).filter(m => ks.includes(m[0])) : []), clear: () => ks.forEach(own.drop) })
     };
     return own;
   };

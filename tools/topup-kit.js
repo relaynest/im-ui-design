@@ -4,7 +4,7 @@ const tab = async (k, size, init) => { const p = await k.ctx.newPage(); p.setDef
 const DLG = '[role=dialog]', js = (k, fn, x) => k.p.evaluate(fn, x), front = async k => { await k.p.bringToFront(); await k.wait(60); }, txt = async k => (await k.text()).replace(/\s+/g, ' ');
 /* 挡住标签页之间的通知，模拟一直停在旧画面的标签页 */
 const DEAF = () => addEventListener('storage', e => e.stopImmediatePropagation(), true), TWO = [['收到通知', null], ['没收到通知', DEAF]];
-const ST = 'admin/AdmSettings.html?clean=1', CAP = '单笔充值最多', field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), put = async (k, l, v) => { await field(k, l).fill(v); await k.wait(30); };
+const ST = 'admin/AdmSettings.html?clean=1&g=all', CAP = '单笔充值最多', field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), put = async (k, l, v) => { await field(k, l).fill(v); await k.wait(30); };
 const press = (k, t) => k.p.getByRole('button', { name: t, exact: true }).last().click().then(() => k.wait(60)), save = async k => { await press(k, '保存修改'); await press(k, '保存'); eq(await k.p.locator(DLG).count(), 0, '弹窗没关'); };
 const cap = async (a, v) => { await front(a); await put(a, CAP, v); await save(a); };
 const orders = k => js(k, () => { const S = Page.sample.of(Page.store, 1); S.load(); return S.get('topups', []); }), live = async k => (await orders(k)).filter(o => o.st === 'new' || o.st === 'wait'), oid = k => new URL(k.p.url()).searchParams.get('o');

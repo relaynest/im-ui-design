@@ -129,9 +129,9 @@ test('四轮04 批量添加：单次超限、小时限频、当日额度不足�
   for (const [o, t] of [['小时限频', '每小时最多提交 2 次'], ['当日额度不足', '今天还能加 1 人']]) { await go(o); await k.tap('下一步'); await k.tap('确认添加'); ok((await dlg(k)).includes('没有添加') && (await dlg(k)).includes(t), o + await dlg(k)); await none(o); }
   await go('一直处理中'); await k.tap('下一步'); await k.tap('确认添加'); ok((await dlg(k)).includes('正在处理') && !(await dlg(k)).includes('已添加'), '处理中'); await none('处理中'); await k.tap('先关掉'); await k.p.reload(); await k.wait(100); await k.tap('批量添加群成员为好友', { has: 1 }); ok((await dlg(k)).includes('正在处理'), '能再提交一次'); await k.tap('查看结果'); ok(await k.has('已添加 2 位好友'), '结果不对'); eq(await js(k, () => Friend.job() === undefined && Friend.is('daliu')), true, '没有完成');
 });
-test('四轮04 批量确认前名单变了，停下来重新看；页面写明按部署能力启用', APP, async k => {
+test('四轮04 批量确认前名单变了，停下来重新看；页面写明默认值由部署决定', APP, async k => {
   await k.open('app/GroupInfo.html?c=hike'); await demo(k, '乙', '已授权'); await k.tap('批量添加群成员为好友', { has: 1 }); await k.tap('下一步'); await js(k, () => Chats.kick('hike', '小孟')); await k.tap('确认添加'); ok((await dlg(k)).includes('刚刚变了'), '没停'); eq(await js(k, () => Friend.is('daliu')), false, '加上了');
-  await k.p.setViewportSize({ width: 1366, height: 768 }); await js(k, () => Adm.set('sup')); await k.open('admin/AdmFriend.html?clean=1'); ok(await k.has('按部署能力启用') && await k.has('以部署配置为准'), '没写明'); await js(k, () => Friend.setBrand('')); await k.wait(60); ok(await k.has('这个品牌没有启用') && await k.has('按部署能力启用'), '甲没写明');
+  await k.p.setViewportSize({ width: 1366, height: 768 }); await js(k, () => Adm.set('sup')); await k.open('admin/AdmFriend.html?clean=1'); ok(await k.has('默认值由部署时的设置决定'), '没写明'); await js(k, () => Friend.setBrand('')); await k.wait(60); ok(await k.has('这个品牌没有启用'), '甲没写明');
 });
 
 /* ---------- 05 失效原因 ---------- */

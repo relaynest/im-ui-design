@@ -2,8 +2,8 @@
 const { test, eq, ok, APP, WEB } = require('../test.js');
 const DLG = '[role=dialog]', dlg = k => k.p.locator(DLG).last().innerText(), pin = async (k, v = '123456') => { await k.p.locator('.k-pin input').first().fill(v); await k.wait(60); };
 /* 后台「功能开关和品牌」：点开关、改上限、保存 */
-const feat = async (k, names, max) => { if (names.includes('零钱')) await k.as('sup'); /* 第十二轮起，零钱开关只有系统管理员能改 */ await k.open('admin/AdmFeatures.html?clean=1'); for (const n of names) await k.tap(n); if (max) await k.fill('单个视频最大', String(max)); await k.tap('保存修改'); await k.tap('保存'); ok(await k.has('已保存'), '没有保存'); };
-const limit = async (k, o) => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); for (const n in o) await k.fill(n, String(o[n])); await k.tap('保存', { has: 1, first: 1 }); await k.tap('保存'); ok(await k.has('已保存，已生效'), '额度没有保存'); };
+const feat = async (k, names, max) => { await k.as('sup'); /* 第十六轮起，功能开关都只有系统管理员能改 */ await k.open('admin/AdmFeatures.html?clean=1'); for (const n of names) await k.tap(n); if (max) await k.fill('单个视频最大', String(max)); await k.tap('保存修改'); await k.tap('保存'); ok(await k.has('已保存'), '没有保存'); };
+const limit = async (k, o) => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1&open=all'); for (const n in o) await k.fill(n, String(o[n])); await k.tap('保存', { has: 1, first: 1 }); await k.tap('保存'); ok(await k.has('已保存，已生效'), '额度没有保存'); };
 const webPay = async (k, who, kind, amt, x = {}) => { await k.open('web/WebChat.html?clean=1&c=' + who); await k.tap(kind, { in: '.w-tools' }); await k.fill(x.label || '金额（元）', String(amt)); if (x.count) await k.fill('红包个数', String(x.count)); await k.tap('下一步'); };
 const webDone = async k => { await k.tap('确认，去付款'); await pin(k); await k.tap('付款', { wait: 850 }); ok(await k.has('已发出'), '没有付成'); return ((await dlg(k)).match(/SAMPLE\d+/) || [])[0]; };
 const video = async k => { await k.tap('文件', { in: '.w-tools' }); await k.tap('发送大视频'); };
@@ -29,7 +29,7 @@ test('复审07 只关转账，红包和零钱不受影响；重新打开后恢�
   await feat(k, ['个人转账']); await webPay(k, 'mom', '转账', '1'); ok(await k.has('核对付款'), '重新打开后不能转账');
 });
 test('复审07 填到一半被关掉，最后一步也付不出去', WEB, async k => {
-  await webPay(k, 'mom', '转账', '10'); await k.tap('确认，去付款'); await pin(k); const b = await k.ctx.newPage(), kb = { ...k, p: b, open: q => b.goto(k.p.url().replace(/web\/.*/, q)).then(() => b.waitForTimeout(150)), tap: async t => { await b.getByRole('switch', { name: t }).or(b.getByRole('button', { name: t, exact: true })).last().click(); await b.waitForTimeout(80); }, has: async t => (await b.evaluate(() => document.body.innerText)).includes(t) };
+  await webPay(k, 'mom', '转账', '10'); await k.tap('确认，去付款'); await pin(k); const b = await k.ctx.newPage(), kb = { ...k, p: b, open: q => b.goto(k.p.url().replace(/web\/.*/, q)).then(() => b.waitForTimeout(150)), as: w => kb.open('admin/AdmHome.html').then(() => b.evaluate(w => Adm.set(w), w)), tap: async t => { await b.getByRole('switch', { name: t }).or(b.getByRole('button', { name: t, exact: true })).last().click(); await b.waitForTimeout(80); }, has: async t => (await b.evaluate(() => document.body.innerText)).includes(t) };
   await feat(kb, ['个人转账']); await k.p.bringToFront(); await k.wait(100); await k.tap('付款'); await k.wait(900); ok(!(await k.has('转账已发出')) && await k.has('这次没有付款'), '还是付出去了');
 });
 test('复审07 视频上限和续传开关分开算', WEB, async k => {
@@ -81,7 +81,7 @@ test('复审09 每个、一次合计、每天总额、每天笔数、短时间�
   await webPay(k, 'mom', '转账', 301); ok((await dlg(k)).includes('单笔转账最多 300 元'), '单笔'); await webPay(k, 'mom', '转账', 251); ok((await dlg(k)).includes('已付 200 元，还能付 250 元'), '转账每天总额'); await webPay(k, 'mom', '转账', 1); await webDone(k); await webPay(k, 'lin', '转账', 1); await webDone(k); await webPay(k, 'lin', '转账', 1); ok((await dlg(k)).includes('今天最多付 3 笔转账'), '每天笔数');
   await limit(k, { '转账 每人每天笔数': 50 }); await webPay(k, 'lin', '转账', 1); ok((await dlg(k)).includes('10 分钟内最多付 2 笔转账'), '短时间'); await webPay(k, 'mom', '发红包', 10); ok(await k.has('核对付款'), '转账次数算到红包里了');
 });
-test('复审09 后台额度不能互相矛盾', WEB, async k => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); await k.fill('红包 单个红包最多', '20000'); await k.tap('保存', { has: 1, first: 1 }); ok(await k.has('单个红包上限不能超过一次发的合计'), '没拦住'); });
+test('复审09 后台额度不能互相矛盾', WEB, async k => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1&open=all'); await k.fill('红包 单个红包最多', '20000'); await k.tap('保存', { has: 1, first: 1 }); ok(await k.has('单个红包上限不能超过一次发的合计'), '没拦住'); });
 test('复审09 提现冻结、驳回退回，零钱和账单一起变', WEB, async k => {
   await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await k.css('.adm-q button:has-text("宁远")'); await k.tap('驳回'); await k.tap('确认驳回'); await k.open('web/WebWallet.html?clean=1'); ok(await k.has('1,786.50'), '驳回后没有退回'); ok(await k.has('已驳回，已退回'), '账单状态没变');
   await k.tap('提现', { in: '.ww-bal' }); await k.fill('提现金额（元）', '300'); await k.tap('下一步'); await k.tap('确认，输支付密码'); await pin(k); await k.p.locator(DLG).getByRole('button', { name: '提现', exact: true }).click(); await k.wait(80); await k.tap('知道了'); ok(await k.has('1,486.50') && await k.has('−300.00'), '提交后没有冻结');

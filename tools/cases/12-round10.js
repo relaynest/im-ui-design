@@ -4,7 +4,7 @@ const tab = async (k, size, init) => { const p = await k.ctx.newPage(); p.setDef
 const DLG = '[role=dialog]', js = (k, fn, x) => k.p.evaluate(fn, x), front = async k => { await k.p.bringToFront(); await k.wait(60); }, txt = async k => (await k.text()).replace(/\s+/g, ' ');
 /* 挡住标签页之间的通知，模拟一直停在旧画面的标签页 */
 const DEAF = () => addEventListener('storage', e => e.stopImmediatePropagation(), true), TWO = [['收到通知', null], ['没收到通知', DEAF]];
-const ST = 'admin/AdmSettings.html?clean=1', CAP = '单笔充值最多', field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), put = async (k, l, v) => { await field(k, l).fill(v); await k.wait(30); };
+const ST = 'admin/AdmSettings.html?clean=1&g=all', CAP = '单笔充值最多', field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), put = async (k, l, v) => { await field(k, l).fill(v); await k.wait(30); };
 const press = (k, t) => k.p.getByRole('button', { name: t, exact: true }).last().click().then(() => k.wait(60)), save = async k => { await press(k, '保存修改'); await press(k, '保存'); eq(await k.p.locator(DLG).count(), 0, '弹窗没关'); };
 const cap = async (a, v) => { await front(a); await put(a, CAP, v); await save(a); };
 const orders = k => js(k, () => { TopUp.S.load(); return TopUp.S.get('topups', []); }), live = async k => (await orders(k)).filter(o => o.st === 'new' || o.st === 'wait'), oid = k => new URL(k.p.url()).searchParams.get('o');
@@ -61,7 +61,7 @@ for (const [name, e] of Object.entries(E)) {
   });
 }
 test('十轮02 保存失败不生效；以前存过读不懂的值按 50,000 算；甲、乙分开；红包和转账额度不影响', WEB, async k => {
-  const get = () => js(k, () => TopUp.cap()); await k.as('sup'); await k.open('admin/AdmSettings.html'); eq(await field(k, CAP).inputValue(), '50000', '示例初值'); for (const t of ['演示', '保存失败', '收起']) await k.tap(t);
+  const get = () => js(k, () => TopUp.cap()); await k.as('sup'); await k.open('admin/AdmSettings.html?g=all'); eq(await field(k, CAP).inputValue(), '50000', '示例初值'); for (const t of ['演示', '保存失败', '收起']) await k.tap(t);
   await put(k, CAP, '100'); await press(k, '保存修改'); await press(k, '保存'); ok(await k.has('没有保存成功'), '没提示'); eq(await get(), 5000000, '失败了却生效'); await press(k, '重试'); eq(await get(), 10000, '重试以后');
   await js(k, () => Page.sample.set('b')); await k.wait(150); eq(await field(k, CAP).inputValue(), '50000', '乙跟着变了'); await cap(k, '200.50'); eq(await get(), 20050, '乙'); await js(k, () => Page.sample.set('')); await k.wait(150); eq(await field(k, CAP).inputValue(), '100', '甲被改了');
   for (const x of ['abc', '0', '', '-5', '1.555', '99999999999']) { await js(k, x => TopUp.S.set('params', { ...TopUp.S.get('params', {}), topup: x }), x); eq(await get(), 5000000, '旧值 ' + x); } await k.p.reload(); await k.wait(100); eq(await field(k, CAP).inputValue(), '50000', '后台显示的旧值');
@@ -70,7 +70,7 @@ test('十轮02 保存失败不生效；以前存过读不懂的值按 50,000 算
 test('十轮02 上限可以填两位小数，不能超过系统能记的金额；邀请人数和分钟数还是整数，0 都不行', WEB, async k => {
   await k.as('sup'); await k.open(ST); const bad = async (l, x) => { await put(k, l, x); await press(k, '保存修改'); eq(await k.p.locator(DLG).count(), 0, l + ' 填 ' + x + ' 能保存'); return field(k, l).evaluate(i => document.getElementById(i.getAttribute('aria-describedby')).textContent); };
   ok((await bad(CAP, '100000000.01')).includes('不能超过'), '超过系统上限'); ok((await bad(CAP, '0')).includes('大于 0'), '0'); ok((await bad(CAP, '1.555')).includes('最多两位小数'), '三位小数'); for (const [v, s] of [['99.99', '99.99'], ['1234.5', '1234.50'], ['100000000', '100000000'], ['0.01', '0.01']]) { await cap(k, v); await k.p.reload(); await k.wait(80); eq(await field(k, CAP).inputValue(), s, '存的 ' + v); }
-  for (const l of ['每人最多邀请', '多久没操作自动退出后台']) for (const x of ['0', '1.5']) { ok((await bad(l, x)).includes('大于 0 的整数'), l + x); await put(k, l, '30'); } eq((await k.text()).split('仅演示，规则还没有定').length, 3, '没写仅演示');
+  for (const l of ['每人最多邀请', '多久没操作自动退出后台']) for (const x of ['0', '1.5']) { ok((await bad(l, x)).includes('大于 0 的整数'), l + x); await put(k, l, '30'); } for (const l of ['每人最多邀请', '多久没操作自动退出后台']) ok((await k.p.locator('.k-set', { hasText: l }).innerText()).includes('演示'), l + ' 没写演示');
 });
 
 /* ---------- 03、04 注册 ---------- */
@@ -101,8 +101,8 @@ for (const [name, size, u, login] of [['App', APP, 'app/Register.html', 'LoginPw
 }
 
 /* ---------- 05 权限说明 ---------- */
-test('十轮05 权限说明只是说明：分清三种管理员，没定的写待确认；权限和日志都没变', WEB, async k => {
-  for (const who of ['cs', 'sup']) { await k.as(who); await k.open('admin/AdmAdmins.html?clean=1'); const n = await js(k, () => Adm.logs().length); await k.tap('权限说明'); const t = await txt(k), row = async s => (await k.p.locator('tr', { hasText: s }).first().innerText()).replace(/\s+/g, ' '); for (const s of ['主超级管理员', '普通超级管理员', '获授权的管理员', '不会改变任何人的权限', '还没有定，等业务确认']) ok(t.includes(s), '缺少 ' + s);
-    eq(await row('改实名配置'), '改实名配置 可以 可以 不可以 保留期限只管被驳回的资料', '实名配置'); eq(await row('强制后台二次验证'), '强制后台二次验证 可以 不可以 不可以 要不要强制，由各运营方决定', '二次验证'); for (const s of ['改输错次数、锁定时间', '后台访问限制']) ok((await row(s)).includes('待确认 待确认 待确认'), s); eq(await k.p.getByRole('button', { name: '保存修改' }).count(), 0, '说明页有保存');
-    await k.tap('登录保护'); await put(k, '锁定时间', who === 'cs' ? '20' : '25'); await save(k); await k.open(ST); await field(k, '被驳回的资料保留多久').selectOption(who === 'cs' ? '30' : '365'); await k.tap('让修改生效'); ok(await k.has('已生效'), who + ' 不能改了'); eq(await js(k, () => Adm.logs().length), n, who + ' 多了日志'); }
+test('十轮05 权限说明只是说明：分清三种管理员，没定的不放在页面上；权限和日志都没变', WEB, async k => {
+  for (const who of ['cs', 'sup']) { await k.as(who); await k.open('admin/AdmAdmins.html?clean=1'); const n = await js(k, () => Adm.logs().length); await k.tap('权限说明'); const t = await txt(k), row = async s => (await k.p.locator('tr', { hasText: s }).first().innerText()).replace(/\s+/g, ' '); for (const s of ['主超级管理员', '普通超级管理员', '获授权的管理员', '不会改变任何人的权限']) ok(t.includes(s), '缺少 ' + s);
+    eq(await row('改实名配置'), '改实名配置 可以 可以 不可以 保留期限只管被驳回的资料', '实名配置'); eq(await row('强制后台二次验证'), '强制后台二次验证 可以 不可以 不可以 要不要强制，由各运营方决定', '二次验证'); ok(!/待确认|还没有定/.test(t), '页面上还有没定的讨论'); eq(await k.p.getByRole('button', { name: '保存修改' }).count(), 0, '说明页有保存');
+    if (who === 'sup') { await k.tap('登录保护'); await put(k, '锁定时间', '25'); await save(k); await k.open(ST); await field(k, '被驳回的资料保留多久').selectOption('365'); await k.tap('让修改生效'); ok(await k.has('已生效'), who + ' 不能改了'); } eq(await js(k, () => Adm.logs().length), n, who + ' 多了日志'); }
 });

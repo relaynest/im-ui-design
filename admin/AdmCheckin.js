@@ -1,5 +1,5 @@
 // 签到规则和记录，数据在 ../shared/checkin.js。改规则只有系统管理员能做，补发只有财务能做，互不包含
-// 改规则时只记自己改过的项，按档位编号对应；保存时读最新的规则合并。规则只影响之后的签到。补发认原记录：人、日期、金额都不变；没有返回结果的先查账。发错了走人工调账
+// 改规则时只记自己改过的项，按档位编号对应；保存时读最新的规则合并。规则只影响之后的签到。补发认原记录：人、日期、金额都不变；没有返回结果的先查账。发错了走资金调整
 const ST = { ok: ['已到账', 'ok'], wait: ['待确认', 'wait'], fail: ['发放失败', 'bad'] }, yuan = x => (x / 100).toFixed(2), str = JSON.stringify;
 const say = r => '每天 ' + yuan(r.base) + ' 元' + r.bonus.map(b => '，' + tier(b)).join('') + (r.on ? '' : '，已关闭'), tier = ([d, m]) => '连续 ' + d + ' 天 ' + yuan(m) + ' 元', onOff = v => (v ? '开启' : '关闭');
 /* 规则摊平成一项一项：on、base，每一档三项：编号（在不在）、编号.d（天数）、编号.m（金额，分）。草稿、比较、合并都按项来 */
@@ -7,7 +7,7 @@ const live = () => { const R = Sign.rule(), L = { on: R.on, base: R.base }; R.id
 const tiers = L => Object.keys(L).filter(k => L[k + '.d'] !== undefined), pair = (L, id) => (L && L[id] ? [L[id + '.d'], L[id + '.m']] : null);
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.d = K.draft(); this.seen = live(); this.adds = []; this.from = this.seen; this.state = { t: +p.t || 0, q: '', f: '', re: 'ok', chk: 'ok', ack: '' }; }
+  constructor(p) { super(p); this.d = K.draft(); this.seen = live(); this.adds = []; this.from = this.seen; this.ls = Adm.keep('checkin'); this.state = { t: p.t === '0' ? 0 : 1, q: '', f: ['ok', 'wait', 'fail', 'bad'].includes(p.f) ? p.f : '', ...(p.t || p.f ? {} : this.ls.init), re: 'ok', chk: 'ok', ack: '' }; }
   demo() { const S = this.state; return [['补发结果（演示提案）', [['ok', '已到账'], ['wait', '没有返回结果'], ['fail', '还是失败']], S.re, re => this.setState({ re })], ['查账结果', [['ok', '查到已到账'], ['', '还没有结果'], ['no', '确认没有到账']], S.chk, chk => this.setState({ chk })]]; }
   /* 和最新的已经一样的项到此结束；我去掉的那一档别处也去掉了，同样算完 */
   settle(L) { const d = this.d; d.settle(L); d.keys(L).filter(k => !k.includes('.') && !L[k] && !this.adds.includes(k) && !d.val(k, L)).forEach(d.drop); return L; }
@@ -59,17 +59,17 @@ class Component extends Page {
     const pay = r => this.ask('re' + r.id, { power: 'bonus', old: moved(r.id, 'fail'), title: '重新发放 ' + yuan(r.fen) + ' 元？', text: '补给' + r.n + '，' + r.day + ' 连续第 ' + r.run + ' 天的奖励，单号 ' + r.id + '。金额按签到当时的规则，同一单号只会入账一次。', ok: '发放', fn: () => { const n = Sign.pay(r.id, S.re); if (!n) return bad(moved(r.id, 'fail')()); Adm.log('补发签到奖励', r.id, who(r) + '，' + ST[n.st][0]); this.forceUpdate(); this.say({ ok: '已到账', wait: '没有返回结果，请先查账，不要再发', fail: '还是没有发出，可以稍后再试' }[n.st]); } });
     const check = r => this.ask('ck' + r.id, { power: 'bonus', old: moved(r.id, 'wait'), title: '查一下这笔到账没有？', text: r.n + '，' + yuan(r.fen) + ' 元，单号 ' + r.id + '。按原单号查，不会再发一次。', ok: '查账', fn: () => { if (!S.chk) { Adm.log('查签到奖励', r.id, who(r) + '，还没有结果'); return this.say('还没有结果，请稍后再查'); } const n = Sign.settle(r.id, S.chk === 'ok'); if (!n) return bad(moved(r.id, 'wait')()); Adm.log('查签到奖励', r.id, who(r) + '，' + (n.st === 'ok' ? '已到账' : '没有到账')); this.forceUpdate(); this.say(n.st === 'ok' ? '查到已到账，不用补发' : '确认没有到账，可以重新发放'); } });
     const apply = r => this.ask('ap' + r.id, { power: 'apply', old: () => moved(r.id, 'fail')() || (Sign.get(r.id).req ? '这一笔已经提交过申请，等财务处理。' : ''), title: '申请处理这笔奖励？', text: who(r) + '。提交后由财务核对和发放。', input: true, ph: '情况说明', need: '请写情况说明', ok: '提交申请', toast: '已提交，等财务处理', fn: v => { Sign.apply(r.id, String(v).trim()); this.forceUpdate(); }, log: v => ['申请处理签到奖励', r.id, r.n + '，' + String(v).trim()] });
-    const L = Sign.all().filter(r => (r.n + r.id + r.day).includes(S.q.trim()) && (!S.f || r.st === S.f));
-    return [K.tip(fin ? '只能补发失败的奖励，按原来的人和金额发。待确认的要先查账。' : ops ? '发放失败的可以提交处理申请，由财务核对后发放。' : '你现在是' + Adm.name + '，记录只能看。补发由财务处理。', 'info'),
-      K.toolbar(K.search(S.q, q => this.setState({ q }), '昵称、单号或日期'), K.select('状态', S.f, [['', '全部状态'], ['ok', '已到账'], ['wait', '待确认'], ['fail', '发放失败']], f => this.setState({ f }))),
-      K.table([{ t: '用户', w: '15%' }, { t: '单号', w: '20%' }, '签到时间', { t: '连续天数', al: 'right' }, { t: '奖励（元）', al: 'right' }, '状态', { t: '操作', w: '18%' }], L.map(r => ({ key: r.id, c: [{ t: r.n, i: '../assets/avatars/' + r.i + '.svg' }, r.id, r.at, r.run, yuan(r.fen), { t: ST[r.st][0], c: ST[r.st][1] },
-        r.st === 'fail' && fin ? K.ops([{ t: '重新发放', go: () => pay(r) }, r.req && { t: '看申请', go: () => this.ask('rq', { title: r.req.by + '的申请', text: r.req.memo, info: true }) }]) : r.st === 'wait' && fin ? K.ops([{ t: '查账', go: () => check(r) }]) : r.st === 'fail' && ops && !r.req ? K.ops([{ t: '申请处理', go: () => apply(r) }]) : r.st === 'fail' && r.req ? '已申请，等财务处理' : ''] })), { label: '签到记录', min: 900 }), K.note('奖励发错了，请用「人工调账」处理，不能直接改记录。')];
+    const L = Sign.all().filter(r => (r.n + r.id + r.day).includes(S.q.trim()) && (!S.f || r.st === S.f || (S.f === 'bad' && r.st !== 'ok'))), n = st => Sign.all().filter(r => st === 'bad' ? r.st !== 'ok' : r.st === st).length, go = f => this.setState({ f, q: '' }, () => this.ls.save({ t: 1, f }));
+    return [h('div.adm-nums', {}, [['发放失败', 'fail'], ['待确认', 'wait'], ['已到账', 'ok']].map(([t, st]) => h('button', { type: 'button', key: st, 'aria-pressed': S.f === st, onclick: () => go(S.f === st ? '' : st) }, h('span', {}, t), h('strong', { class: st !== 'ok' && n(st) ? 'bad' : null }, n(st) + ' 笔')))), K.tip(fin ? '只能补发失败的奖励，按原来的人和金额发。待确认的要先查账。' : ops ? '发放失败的可以提交处理申请，由财务核对后发放。' : '你现在是' + Adm.name + '，记录只能看。补发由财务处理。', 'info'),
+      K.toolbar(K.search(S.q, q => this.setState({ q }), '昵称、单号或日期'), K.select('状态', S.f, [['', '全部状态'], ['bad', '没到账的'], ['fail', '发放失败'], ['wait', '待确认'], ['ok', '已到账']], go)),
+      K.table([{ t: '用户', w: '17%' }, { t: '单号', w: '20%' }, { t: '签到时间', w: '14%' }, { t: '连续天数', al: 'right' }, { t: '奖励（元）', al: 'right' }, '状态', { t: '操作', w: '15%' }], L.map(r => ({ key: r.id, c: [{ t: r.n, i: '../assets/avatars/' + r.i + '.svg' }, r.id, r.at, r.run, yuan(r.fen), { t: ST[r.st][0], c: ST[r.st][1] },
+        r.st === 'fail' && fin ? K.ops([{ t: '重新发放', go: () => pay(r) }, r.req && { t: '看申请', go: () => this.ask('rq', { title: r.req.by + '的申请', text: r.req.memo, info: true }) }]) : r.st === 'wait' && fin ? K.ops([{ t: '查账', go: () => check(r) }]) : r.st === 'fail' && ops && !r.req ? K.ops([{ t: '申请处理', go: () => apply(r) }]) : r.st === 'fail' && r.req ? '已申请，等财务处理' : ''] })), { label: '签到记录', min: 740 }), K.note('奖励发错了，请到「资金调整」处理，不能直接改记录。')];
   }
   view() {
     const S = this.state, L = this.seen = this.settle(live()), d = this.d, may = Adm.can('sign'), l = this.list(L), C = this.changes(L), num = (val, on, l) => h('input.k-input', { 'aria-label': l, inputmode: 'decimal', disabled: !may, value: val, oninput: e => on(e.target.value), style: 'width:110px' });
     const all = Sign.all(), count = st => all.filter(r => r.st === st).length; // 金额填得不对读成 0，保存时会拦住
     const save = () => { const L = live(), e = this.wrong(this.next(L)); e ? this.setState({ e }) : !this.changes(L).length ? this.say('没有修改') : (this.setState({ step: 0 }), this.open('rule')); };
-    return K.admin({ title: '签到', right: !S.t && may && K.btn('保存修改', save, 'primary', { 'aria-disabled': !C.length }), body: [K.toolbar(K.chips([[0, '规则'], [1, '记录']], S.t, t => this.setState({ t }))), K.err(S.e),
+    return K.admin({ title: '签到', right: !S.t && may && K.btn('保存修改', save, 'primary', { 'aria-disabled': !C.length }), body: [K.toolbar(K.chips([[1, '记录'], [0, '规则']], S.t, t => this.setState({ t }))), K.err(S.e),
       S.t ? this.rows() : [!may && K.tip('你现在是' + Adm.name + '，规则只能看。能改规则的是系统管理员。', 'info'),
         may && C.length > 0 && str(L) !== str(this.from) && K.tip('你开始改之后，有人保存过规则。页面上已经是最新的，你改的 ' + C.length + ' 处还没有保存。', 'wait', h('button', { type: 'button', onclick: () => this.reset() }, '放弃我的修改')),
         h('div.k-grid', {}, h('section.k-card.adm-set', {}, h('h2', {}, '规则'), K.set('签到功能', '关闭后，App「发现」里不显示签到', K.switch(d.val('on', L), () => this.put('on', '', !d.val('on', L)), '签到功能', !may)), K.set('每天奖励', '', [num(d.text('base', L) ?? yuan(L.base), x => this.put('base', x, K.fen(x)), '每天奖励'), '元']),

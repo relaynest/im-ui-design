@@ -27,7 +27,7 @@ test('复审12 待确认时按 Esc 收起，再点转账还是原来那笔', WEB
 test('复审12 查找、确认框、后台弹窗也一样', WEB, async k => {
   await k.open('web/WebChat.html?clean=1&c=mom'); await k.p.getByRole('button', { name: '查找聊天记录' }).last().focus(); await k.p.keyboard.press('Enter'); await k.wait(80); await loop(k, '查找聊天记录', 30); await esc(k); eq((await where(k)).n, '查找聊天记录', '没有回到原按钮');
   await k.open('web/WebWallet.html?clean=1'); await k.tap('充值', { in: '.ww-bal' }); await loop(k, '充值', 20); await esc(k); eq((await where(k)).n, '充值', '没有回到充值');
-  await k.open('admin/AdmFeatures.html?clean=1'); await k.tap('个人转账'); await k.tap('保存修改'); await loop(k, '后台保存'); await esc(k); ok(!(await where(k)).dlg && await k.p.getByRole('switch', { name: '个人转账' }).isVisible(), '确认框没关'); ok(!(await k.has('已保存')), 'Esc 等于保存了');
+  await k.as('sup'); await k.open('admin/AdmFeatures.html?clean=1'); await k.tap('个人转账'); await k.tap('保存修改'); await loop(k, '后台保存'); await esc(k); ok(!(await where(k)).dlg && await k.p.getByRole('switch', { name: '个人转账' }).isVisible(), '确认框没关'); ok(!(await k.has('已保存')), 'Esc 等于保存了');
 });
 test('复审12 提示和演示面板不受影响，关掉后背后能正常用', WEB, async k => {
   await k.open('web/WebChat.html?c=mom'); await k.tap('转账', { in: '.w-tools' }); await k.tap('演示'); await k.tap('超时，再查没付'); await k.tap('收起'); await esc(k); ok(!(await where(k)).dlg, '没关掉'); await k.fill('输入消息', '还能打字'); await k.tap('发送'); ok(await k.has('还能打字'), '背后不能用了');

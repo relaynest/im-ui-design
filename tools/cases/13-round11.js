@@ -80,7 +80,7 @@ for (const [name, e] of Object.entries(E)) for (const [how, init] of TWO) test('
   await k.as('sup'); await sw(a, '开启'); if (name === 'App') await d.open('app/TopUpPay.html?clean=1&o=' + y); else await d.p.reload().then(() => d.wait(120)); await has(d, '¥ 200.00', '恢复后'); await e.send(d); await has(d, '等财务核对', '恢复后提交');
 });
 test('十一轮03 降低上限不等于停用：已经开出来的照常提交；停用只影响这个品牌；改动写进操作日志', WEB, async k => {
-  await k.as('sup'); const a = await tab(k), w = await tab(k); await a.open(ST); await has(a, '示例值，正式上限由各品牌自己定', '上限说明'); const x = await start(w, E.网页版, '300'); await cap(a, '100'); await front(w); await E.网页版.shot(w); await E.网页版.send(w); await has(w, '等财务核对', '降低上限后提交'); eq((await one(w, x)).fen, 30000, '金额'); await sw(a, '停用'); ok(JSON.stringify((await js(a, () => Adm.logs()))[0]).includes('充值：开启 → 停用'), '日志'); eq(await field(a, CAP).inputValue(), '100', '上限被改了');
+  await k.as('sup'); const a = await tab(k), w = await tab(k); await a.open(ST); ok((await a.p.locator('.k-set', { hasText: '单笔充值最多' }).innerText()).includes('演示'), '上限没写演示'); const x = await start(w, E.网页版, '300'); await cap(a, '100'); await front(w); await E.网页版.shot(w); await E.网页版.send(w); await has(w, '等财务核对', '降低上限后提交'); eq((await one(w, x)).fen, 30000, '金额'); await sw(a, '停用'); ok(JSON.stringify((await js(a, () => Adm.logs()))[0]).includes('充值：开启 → 停用'), '日志'); eq(await field(a, CAP).inputValue(), '100', '上限被改了');
   await js(a, () => Page.sample.set('b')); await a.wait(150); eq(await field(a, '充值').inputValue(), '开启', '乙也停了'); ok(await js(a, () => TopUp.on() && TopUp.cap() === 5000000), '乙的设置'); await js(a, () => Page.sample.set('')); await a.wait(150); eq(await js(a, () => TopUp.on()), false, '甲');
 });
 test('十一轮03 停用充值时，钱包、余额、账单和红包照常；从别处点「去充值」也看到说明', APP, async k => {
