@@ -117,9 +117,9 @@
 | [我的动态](../app/MyMoments.html) | 仅设计提案 | [我](../app/Me.html)、[发动态](../app/PostMoment.html) |
 | [钱包](../app/Wallet.html) | 按品牌启用 | [我](../app/Me.html)、[账单](../app/Bills.html)、[零钱](../app/Balance.html)、[充值](../app/TopUp.html)、[提现](../app/Withdraw.html)、[我的收款码](../app/ReceiveCode.html)、[转账](../app/Transfer.html)、[发红包](../app/SendPacket.html)、[银行卡](../app/Cards.html)、[支付安全](../app/PaySettings.html)、[账单详情](../app/BillDetail.html) |
 | [零钱](../app/Balance.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单](../app/Bills.html)、[充值](../app/TopUp.html)、[提现](../app/Withdraw.html)、[帮助与反馈](../app/Help.html) |
-| [充值](../app/TopUp.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html) |
-| [充值 · 转账和上传凭证](../app/TopUpPay.html) | 按品牌启用 | [充值](../app/TopUp.html)、[充值 · 进度](../app/TopUpPin.html)、[钱包](../app/Wallet.html) |
-| [充值 · 进度](../app/TopUpPin.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[帮助与反馈](../app/Help.html)、[充值](../app/TopUp.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html) |
+| [充值](../app/TopUp.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html)、[充值 · 进度](../app/TopUpPin.html)、[账单](../app/Bills.html)、[帮助与反馈](../app/Help.html) |
+| [充值 · 转账和上传凭证](../app/TopUpPay.html) | 按品牌启用 | [充值](../app/TopUp.html)、[充值 · 进度](../app/TopUpPin.html)、[账单](../app/Bills.html)、[帮助与反馈](../app/Help.html)、[钱包](../app/Wallet.html) |
+| [充值 · 进度](../app/TopUpPin.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[帮助与反馈](../app/Help.html)、[充值](../app/TopUp.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html)、[账单](../app/Bills.html)、[账单详情](../app/BillDetail.html) |
 | [提现](../app/Withdraw.html) | 按品牌启用 | [提现进度](../app/WithdrawDone.html)、[钱包](../app/Wallet.html)、[账单](../app/Bills.html)、[提现收款资料](../app/PayoutAccounts.html)、[忘记支付密码](../app/ForgotPin.html) |
 | [提现进度](../app/WithdrawDone.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[提现](../app/Withdraw.html)、[提现收款资料](../app/PayoutAccounts.html) |
 | [提现收款资料](../app/PayoutAccounts.html) | 按品牌启用 | [添加银行卡](../app/AddCard.html)、[提现](../app/Withdraw.html)、[钱包](../app/Wallet.html)、[银行卡](../app/Cards.html)、[我的收款码](../app/ReceiveCode.html) |
@@ -133,7 +133,7 @@
 | [红包详情](../app/PacketDetail.html) | 按品牌启用 | [群聊](../app/Group.html)、[账单](../app/Bills.html)、[零钱](../app/Balance.html) |
 | [我的收款码](../app/ReceiveCode.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单](../app/Bills.html) |
 | [账单](../app/Bills.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单详情](../app/BillDetail.html) |
-| [账单详情](../app/BillDetail.html) | 按品牌启用 | [搜索](../app/Search.html)、[帮助与反馈](../app/Help.html)、[钱包](../app/Wallet.html)、[账单](../app/Bills.html) |
+| [账单详情](../app/BillDetail.html) | 按品牌启用 | [搜索](../app/Search.html)、[帮助与反馈](../app/Help.html)、[充值 · 进度](../app/TopUpPin.html)、[钱包](../app/Wallet.html)、[账单](../app/Bills.html) |
 | [付款异常（9 种）](../app/PayStates.html) | 按品牌启用 | [充值](../app/TopUp.html)、[转账](../app/Transfer.html)、[转账 · 支付密码](../app/TransferPin.html)、[忘记支付密码](../app/ForgotPin.html)、[钱包](../app/Wallet.html)、[设置支付密码](../app/SetPin.html)、[单聊](../app/Chat.html)、[支付安全](../app/PaySettings.html)、[实名认证](../app/RealName.html) |
 | [支付安全](../app/PaySettings.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[实名认证](../app/RealName.html)、[设置支付密码](../app/SetPin.html)、[忘记支付密码](../app/ForgotPin.html)、[提现收款资料](../app/PayoutAccounts.html)、[冻结零钱](../app/FreezeWallet.html) |
 | [设置支付密码](../app/SetPin.html) | 按品牌启用 | [支付安全](../app/PaySettings.html) |
@@ -215,7 +215,7 @@
 | [人工调账](../admin/AdmAdjust.html) | 按品牌启用 | 底栏或菜单 |
 | [资金对账](../admin/AdmFunds.html) | 按品牌启用 | [收付款账户](../admin/AdmAccounts.html)、[操作日志](../admin/AdmLogs.html)、[交易详情](../admin/AdmTrade.html)、[交易流水](../admin/AdmTrades.html) |
 | [收付款账户](../admin/AdmAccounts.html) | 按品牌启用 | 底栏或菜单 |
-| [交易流水](../admin/AdmTrades.html) | 按品牌启用 | 底栏或菜单 |
+| [交易流水](../admin/AdmTrades.html) | 按品牌启用 | [充值确认](../admin/AdmTopup.html) |
 | [交易详情](../admin/AdmTrade.html) | 按品牌启用 | [交易流水](../admin/AdmTrades.html)、[用户详情](../admin/AdmUser.html) |
 | [红包管理](../admin/AdmPackets.html) | 按品牌启用 | 底栏或菜单 |
 | [红包领取明细](../admin/AdmPacket.html) | 按品牌启用 | [红包管理](../admin/AdmPackets.html) |

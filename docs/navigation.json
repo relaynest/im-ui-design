@@ -699,7 +699,10 @@
   "status": "按品牌启用",
   "links": [
    "Wallet",
-   "TopUpPay"
+   "TopUpPay",
+   "TopUpPin",
+   "Bills",
+   "Help"
   ]
  },
  "TopUpPay": {
@@ -710,6 +713,8 @@
   "links": [
    "TopUp",
    "TopUpPin",
+   "Bills",
+   "Help",
    "Wallet"
   ]
  },
@@ -722,7 +727,9 @@
    "Wallet",
    "Help",
    "TopUp",
-   "TopUpPay"
+   "TopUpPay",
+   "Bills",
+   "BillDetail"
   ]
  },
  "Withdraw": {
@@ -874,6 +881,7 @@
   "links": [
    "Search",
    "Help",
+   "TopUpPin",
    "Wallet",
    "Bills"
   ]
@@ -1608,7 +1616,9 @@
   "file": "admin/AdmTrades.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": []
+  "links": [
+   "AdmTopup"
+  ]
  },
  "AdmTrade": {
   "title": "交易详情",
