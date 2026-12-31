@@ -1,9 +1,10 @@
 /*
- * 后台的充值待办：App、网页版提交的充值单（topup.js）和 5 笔固定示例排在一起，充值确认、数据概览、交易流水都从这里取。甲、乙分开。
+ * 后台的充值待办和银行流水号查重：App、网页版提交的充值单（topup.js）和 5 笔固定示例排在一起，充值确认、数据概览、交易流水都从这里取。甲、乙分开。
  *
  *   Todo.rows()           等核对的，新的在前。k 是单号；固定示例的 k 是 1 到 5
  *   Todo.gone(k)          这一笔已经不在待办里的原因；还在就返回空
- *   Todo.used(流水号)      这个银行流水号有没有用过
+ *   Bank.used(流水号)      这个银行流水号有没有用过。充值审核和人工充值查的是同一份：'' 没有，'done' 用过，'wait' 用在一笔还没查到结果的人工充值上
+ *   Todo.used(流水号)      同上，只说有没有
  *   Todo.end(r, x, who)   处理一笔：x 是 { st: 'ok', real 分, no 流水号 } 或 { st: 'rej', why 原因 }，who 是点确认的人。轮到时重新查是不是同一个人、权限、单子状态、金额和流水号，有一项不对就返回 { no 原因 }，什么都不改
  *   Todo.past()           处理过的，新的在前
  *
@@ -18,19 +19,27 @@
     { k: 4, u: 'ahmadfaiz', n: 'Ahmad Faiz', i: av('sail'), s: '12-28 09:18', a: '800.00', code: 'CZ4799', risk: 1, f: '付款人不同', name: '陈＊＊，和实名不一致', card: '银行卡 5580', old: '2 笔，都正常', tip: '付款人不是本人，应该退回', id: 'CZ20261228091841205' },
     { k: 5, u: 'xiaoyu_lin', n: '林晓雨', i: av('cat'), s: '12-28 09:05', a: '300.00', code: 'CZ4791', f: '附言对得上', name: '林＊＊，和实名一致', card: '银行卡 5518', old: '9 笔，都正常', tip: '没有异常', id: 'CZ20261228090533862' }
   ].map(r => ({ ...r, fen: K.fen(r.a.replace(/,/g, '')) }));
-  const box = () => { T.load(); return T.get('adm-topup', { done: {}, used: ['B771204418820'] }); }, plain = x => String(x || '').replace(/\s/g, '').toUpperCase();
+  const box = () => { T.load(); return T.get('adm-topup', { done: {}, used: ['B771204418820'] }); }, plain = x => String(x || '').normalize('NFKC').replace(/\s/g, '').toUpperCase();
   const mine = o => ({ k: o.id, id: o.id, u: 'ningyuan_88', n: '宁远', i: av('koi'), s: TopUp.time(o), a: K.yuan(o.fen), fen: o.fen, code: o.code, f: '还没核对', name: '实名是宁＊，请和流水核对', card: '以银行流水为准', old: '6 笔，都正常', tip: '用户刚提交，还没核对流水' });
   const all = () => TopUp.all().slice().reverse();
   const WAS = { done: '这笔刚刚已经在别处处理过，这次没有改动。请重新核对。', off: '用户刚刚撤回了这笔充值，这次没有改动。请重新核对。' };
+  /* 一笔来款只能入账一次，不管从哪个入口。直接读两边已经写下的记录，两个入口都来问这里。空格、大小写、全角不算不同；甲、乙分开 */
+  const Bank = window.Bank = {
+    used(no) {
+      const p = plain(no), hit = r => r && r.why === '银行转账' && plain(r.ref) === p; if (!p) return '';
+      return box().used.map(plain).includes(p) || T.get('adm-rg', []).some(hit) ? 'done' : hit(T.get('adm-rgw', null)) ? 'wait' : '';
+    },
+    WAIT: '这个流水号用在一笔还没查到结果的人工充值上。请先到「人工充值」查清楚。'
+  };
   const Todo = window.Todo = {
     rows: () => { const d = box().done; return all().filter(o => o.st === 'wait').map(mine).concat(D.filter(r => !d[r.k])); },
     gone(k) { const o = typeof k === 'string' ? TopUp.get(k) : null; return o ? (o.st === 'wait' ? '' : o.st === 'off' ? 'off' : 'done') : box().done[k] ? 'done' : ''; },
-    used: no => box().used.map(plain).includes(plain(no)),
+    used: no => !!Bank.used(no),
     /* 这一下能不能办，不能就返回一句话。点的时候查一次，轮到自己写之前再查一次 */
     check(r, x) {
       const g = Todo.gone(r.k), o = typeof r.k === 'string' ? TopUp.get(r.k) : D.find(d => d.k === r.k);
       if (!Adm.can('topup')) return Adm.deny; if (g || !o) return WAS[g || 'done']; if (o.fen !== r.fen) return '这笔的申请金额变了，这次没有改动。请重新核对。'; if (x.st !== 'ok') return x.why ? '' : '请写驳回的原因。';
-      if (!plain(x.no)) return '请填写银行流水号。'; if (Todo.used(x.no)) return '这个流水号刚刚已经用过了，这次没有存入。请重新核对。';
+      if (!plain(x.no)) return '请填写银行流水号。'; const b = Bank.used(x.no); if (b) return b === 'wait' ? Bank.WAIT + '这次没有存入。' : '这个流水号刚刚已经用过了，这次没有存入。请重新核对。';
       return Todo.gap(o, x.real);
     },
     /* 实际到账和申请金额对不对得上。差一分也不能存入，也不改原单的金额 */
@@ -42,7 +51,7 @@
     end: (r, x, who = Adm.id()) => Page.turn(() => {
       const no = (Adm.can('topup') && Adm.other(who)) || Todo.check(r, x); if (no) return { no };
       const ok = x.st === 'ok', at = Adm.log(ok ? '充值存入零钱' : '驳回充值', r.id, '附言 ' + r.code + '，申请 ' + r.a + ' 元，' + (ok ? '存入 ' + K.yuan(x.real) + ' 元，流水号 ' + x.no : '原因：' + x.why), undefined, r.s), o = { ...x, by: Adm.who, done: at }, g = box();
-      if (typeof r.k === 'string') { if (!TopUp.settle(r.k, o)) return { no: WAS.done }; } else if (ok && r.k === 1) Acct.got({ id: r.id, k: '充值', n: '充值到零钱', i: '', fen: x.real, st: '成功', at: r.s });
+      if (typeof r.k === 'string') { if (!TopUp.settle(r.k, o)) return { no: WAS.done }; } else if (ok && r.u === 'ningyuan_88') Acct.got({ id: r.id, k: '充值', n: '充值到零钱', i: '', fen: x.real, st: '成功', at: r.s }); else if (ok) Dir.gain(r.u, x.real); // 存进这张单所属用户的零钱。用户新提交的单在 settle 里已经记过，不再记
       T.set('adm-topup', { done: typeof r.k === 'string' ? g.done : { ...g.done, [r.k]: o }, used: x.no ? g.used.concat(x.no) : g.used }); return true;
     }),
     past() {

@@ -7,7 +7,15 @@ class Component extends Page {
   demo() { return [['点确认之后', NET, this.state.net, net => this.setState({ net })]]; }
   set(o) { this.setState(o, () => { const { u, amt, why, ref } = this.state; this.ls.save({ u, amt, why, ref }); }); }
   /* 换人：上一个人填的金额和依据一起清掉 */
-  pick(u) { this.set({ u, q: '', done: null, msg: '', ...BLANK }); }
+  pick(u) { this.set({ u, q: '', done: null, msg: '', om: '', ...BLANK }); }
+  /* 去原单：点的时候再核对一次品牌、用户、单号、金额和是不是还在等核对。变了就不打开，请人重新看 */
+  orig(r, brand) { if (Page.sample.id() === brand && Rech.same(this.state.u, r.fen).some(x => x.id === r.id)) return ''; this.setState({ om: '单号 ' + r.id + ' 刚刚有变动，已经不在待核对里，没有打开。请重新核对。', e: '' }); return 1; }
+  /* 这个人有等核对的申请：和填的金额一样的只有一张就直达；分不出是哪张就列出来，由人来选 */
+  old(u, t, here) {
+    const S = this.state, w = Rech.same(u.id, K.fen(S.amt)), L = w.length ? w : t, b = Page.sample.id(), to = r => Adm.to('AdmTopup', { o: r.id }, here), one = L.length === 1 && L[0];
+    return [K.tip(one ? u.n + '有 ' + t.length + ' 笔充值申请在等核对（' + t.map(r => r.a + ' 元').join('、') + '）。是这笔钱就去原单核对，不要在这里另外充。' : u.n + '有 ' + L.length + ' 笔' + (w.length ? '同样金额的' : '') + '充值申请在等核对。是这笔钱就选对应的那笔去核对，不要在这里另外充。', 'wait', one && h('a.k-link', { href: to(one), onclick: e => { if (this.orig(one, b)) e.preventDefault(); } }, '去原单核对')),
+      !one && h('div.adm-rows', { role: 'group', 'aria-label': '等核对的充值申请' }, L.map(r => K.cell({ key: r.id, t: r.a + ' 元', s: r.s + '　附言 ' + r.code + '　单号 ' + r.id, go: () => { if (!this.orig(r, b)) location.href = to(r); } })))];
+  }
   no(t) { this.ask('no', this.no_(t)); }
   go() {
     const S = this.state; if (!Adm.can('adjust')) return this.no(Adm.deny);
@@ -26,8 +34,8 @@ class Component extends Page {
     return page(S.msg && K.tip(S.msg, 'wait'), h('section.k-card.adm-set', {},
       !u ? [K.title('给谁充'), K.search(S.q, q => this.setState({ q }), '昵称或账号'), S.q.trim() && (hits.length ? h('div.adm-rows', {}, hits.slice(0, 6).map(x => K.cell({ key: x.id, img: x.i, size: 38, t: x.n, tag: x.st !== '正常' && UI.st(x), s: x.id + '　零钱 ' + K.yuan(x.bal), go: () => this.pick(x.id) }))) : K.note('没有找到「' + S.q.trim() + '」'))]
         : [h('div.adm-who', {}, K.img(u.i, 46), h('span', {}, h('b', {}, u.n, ' ', u.st !== '正常' && UI.st(u)), h('small', {}, '账号 ' + u.id + '　现在零钱 ¥ ' + K.yuan(u.bal))), h('button.k-link', { type: 'button', onclick: () => this.pick('') }, '换人')),
-          t.length > 0 && K.tip(u.n + '有 ' + t.length + ' 笔充值申请在等核对（' + t.map(r => r.a + ' 元').join('、') + '）。是这笔钱就去原单核对，不要在这里另外充。', 'wait', h('a.k-link', { href: Adm.to('AdmTopup', { o: t[0].id }, here) }, '去原单核对')),
-          u.ban ? K.tip('这个用户已经封号，不能充值。', 'bad') : [h('div.adm-2', {}, K.field({ label: '充多少（元）', value: S.amt, on: amt => this.set({ amt, e: '' }), ph: '比如 500', mode: 'decimal', enter: () => this.go() }), K.field({ label: '入账依据', opts: Rech.WHY, value: S.why, on: why => this.set({ why, ref: '', e: '' }) }), K.field({ label: bank ? '银行流水号' : '依据说明', value: S.ref, on: ref => this.set({ ref, e: '' }), ph: bank ? '在网银流水里抄过来' : '例如：元旦活动', enter: () => this.go() })), K.err(S.e), h('div.k-btns.end', {}, K.btn('充值', () => this.go()))]]), u && K.note('要从零钱里扣钱，请到「资金调整」。'), past);
+          S.om && K.tip(S.om, 'bad'), t.length > 0 && this.old(u, t, here),
+          u.ban ? K.tip('这个用户已经封号，不能充值。', 'bad') : [h('div.adm-2', {}, K.field({ label: '充多少（元）', value: S.amt, on: amt => this.set({ amt, e: '', om: '' }), ph: '比如 500', mode: 'decimal', enter: () => this.go() }), K.field({ label: '入账依据', opts: Rech.WHY, value: S.why, on: why => this.set({ why, ref: '', e: '' }) }), K.field({ label: bank ? '银行流水号' : '依据说明', value: S.ref, on: ref => this.set({ ref, e: '' }), ph: bank ? '在网银流水里抄过来' : '例如：元旦活动', enter: () => this.go() })), K.err(S.e), h('div.k-btns.end', {}, K.btn('充值', () => this.go()))]]), u && K.note('要从零钱里扣钱，请到「资金调整」。'), past);
   }
   layers = {
     sure({ x, who, n }) {

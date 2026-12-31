@@ -167,18 +167,21 @@
    * 用户有等核对的充值申请时，金额一样就拦住，去原单核对。结果不明先记成待查，按原来那次查，不再开一笔。
    *   Rech.check(x)      现在能不能办，不能返回一句话。x：{ rid, u, fen, why, ref, brand }
    *   Rech.run(x, who, net)  办。返回 { ok 流水 } / { no 原因 } / { lost }
+   *   Rech.same(u, 分)   这个人同样金额、等核对的申请
    *   Rech.look(who)     查待查的那一笔。返回 { ok } / { none 没有记上 } */
   const WHY = ['银行转账', '活动奖励', '故障赔付', '其他'];
   const Rech = window.Rech = {
     WHY, MAX: 5000000, all: () => box('adm-rg', []), wait: () => box('adm-rgw', null),
     todo: u => (window.Todo ? Todo.rows().filter(r => r.u === u) : []),
-    used: ref => (window.Todo && Todo.used(ref)) || Rech.all().some(r => r.why === '银行转账' && plain(r.ref) === plain(ref)),
+    /* 这个用户同样金额、还在等核对的申请。拦不拦、去哪张原单，都看这一份 */
+    same: (u, fen) => (fen > 0 ? Rech.todo(u).filter(r => r.fen === fen) : []),
     check(x) {
       const u = Dir.user(x.u); if (x.brand !== Page.sample.id()) return '示例品牌换了，这次没有改动。请重新选用户。';
       if (!Adm.can('adjust')) return Adm.deny; if (!u) return '没有找到这个用户，这次没有改动。'; if (u.ban) return u.n + '已经封号，不能充值。';
       if (!(x.fen > 0 && x.fen <= Rech.MAX)) return '金额要在 0.01 到 ' + K.yuan(Rech.MAX) + ' 元之间。'; if (!WHY.includes(x.why) || !String(x.ref || '').trim()) return '请填写入账依据。';
-      const t = Rech.todo(x.u).find(r => r.fen === x.fen); if (t) return u.n + '有一笔同样金额的充值申请在等核对，请到原单核对，不要另外充值。';
-      if (x.why === '银行转账' ? Rech.used(x.ref) : Rech.all().some(r => r.u === x.u && r.fen === x.fen && plain(r.ref) === plain(x.ref))) return x.why === '银行转账' ? '这个银行流水号已经用过，这次没有改动。请核对交易流水。' : '同样的依据和金额已经给' + u.n + '充过一次，这次没有改动。请核对交易流水。';
+      const t = Rech.same(x.u, x.fen); if (t.length) return u.n + '有' + (t.length > 1 ? ' ' + t.length + ' 笔' : '一笔') + '同样金额的充值申请在等核对，请到原单核对，不要另外充值。';
+      if (x.why === '银行转账' && Bank.used(x.ref) === 'wait') return Bank.WAIT + '这次没有改动。';
+      if (x.why === '银行转账' ? Bank.used(x.ref) : Rech.all().some(r => r.u === x.u && r.fen === x.fen && plain(r.ref) === plain(x.ref))) return x.why === '银行转账' ? '这个银行流水号已经用过，这次没有改动。请核对交易流水。' : '同样的依据和金额已经给' + u.n + '充过一次，这次没有改动。请核对交易流水。';
       return '';
     },
     run: (x, who, net = 'ok') => Page.turn(() => {
