@@ -46,8 +46,10 @@
       const w = [S.get('wd', WD0())].concat(S.get('wds', [])).map(r => ({ id: r.id, k: '提现', i: '', n: '提现到' + r.to.replace(/ 储蓄卡|（.*）/g, ''), at: full(r.at), fen: -r.fen, st: WD[r.st], memo: r.why || '' }));
       const o = paid().map(o => ({ id: o.id, k: o.kind === 'rp' ? '红包' : '转账', i: o.i, n: (o.kind !== 'rp' ? '转账给' + o.n : o.grp ? '发到「' + o.n + '」' : '发给' + o.n + '的红包'), at: full(o.at), fen: -o.fen, st: o.kind === 'rp' ? '等待领取' : '等对方收款', memo: o.memo || '' })).reverse();
       const g = S.get('got', []).map(g => ({ k: '红包', st: '已存入', memo: '', ...g, at: full(g.at) })).reverse();
+      /* 提交了还没存入的充值。存入以后在 got 里，单号一样 */
+      const u = S.get('topups', []).filter(o => o.st === 'wait' || o.st === 'rej').map(o => ({ id: o.id, k: '充值', i: '', n: '充值到零钱', at: '2026-' + o.at.replace(/(\d+)月(\d+)日/, '$1-$2'), fen: o.fen, st: o.st === 'wait' ? '待核对' : '已驳回', memo: '附言 ' + o.code + (o.why ? '，' + o.why : ''), up: 1 })).reverse();
       const q = SIGN.map(([d, t, n, fen]) => ({ id: signId(d), k: '签到奖励', i: '', n: '连续签到第 ' + n + ' 天', at: '2026-' + d + ' ' + t, fen, st: '已存入', memo: '2026-' + d + ' 签到' }));
-      return o.concat(g, w, BASE, q).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+      return o.concat(u, g, w, BASE, q).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
     },
     bill: id => Acct.bills().find(b => b.id === id),
     /* −260.00、+88.00 */

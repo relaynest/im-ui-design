@@ -2,7 +2,7 @@
 const MODE = [['closed', '关闭注册', '不能注册新账号，老用户照常登录'], ['invite', '邀请注册', '要有邀请码才能注册'], ['open', '开放注册', '谁都能注册，邀请码选填']];
 const WAY = [['account', '账号注册', '账号和密码，不用短信'], ['sms', '短信注册', '手机号加短信验证码']];
 const BASE = { ...TopUp.BASE, wallet: '开启', noKyc: '不能', idle: '30', invite: '20', area: '中国、马来西亚' };
-const N = { wallet: '零钱功能', topup: '单笔充值最多', hours: '财务工作时间', noKyc: '没实名能用零钱吗', idle: '自动退出后台', invite: '每人最多邀请', area: '可以注册的地区', mode: '注册开关', app: 'App 注册方式', web: '网页版注册方式', sms: '短信服务' };
+const N = { wallet: '零钱功能', recharge: '充值', topup: '单笔充值最多', hours: '财务工作时间', noKyc: '没实名能用零钱吗', idle: '自动退出后台', invite: '每人最多邀请', area: '可以注册的地区', mode: '注册开关', app: 'App 注册方式', web: '网页版注册方式', sms: '短信服务' };
 const word = (k, x) => ({ mode: MODE, app: WAY, web: WAY.concat([['follow', '跟随 App']]) }[k] || []).find(a => a[0] === x)?.[1] || (typeof x === 'boolean' ? (x ? '已开通' : '未开通') : x || '（没填）');
 /* 充值上限是金额，可以带角分，规则在 ../shared/topup.js；邀请人数、退出分钟数只填大于 0 的整数，最多 9 位。0 都不接受，不当成不限或停用 */
 const NUM = ['topup', 'invite', 'idle'], badNum = (k, x) => (k === 'topup' ? TopUp.badCap(x) : !String(x).trim() ? '还没有填' : K.int(x) > 0 ? '' : /^\d{10,}$/.test(K.whole(x)) ? '太大了，最多 9 位数' : '要填大于 0 的整数');
@@ -41,10 +41,10 @@ class Component extends Page {
           K.tip([!on ? '已关闭注册，登录页不显示注册入口。' : ['用户看到的效果：App ' + WAY.find(w => w[0] === v.app)[1] + '，网页版 ' + WAY.find(w => w[0] === web)[1] + '，邀请码' + (v.mode === 'invite' ? '必填' : '选填') + '。']], 'info'),
           K.btns(K.btn('示例：App 短信、网页账号', () => this.put(o, { app: 'sms', web: 'account', sms: true }), 'plain'), K.btn('示例：都用账号', () => this.put(o, { app: 'account', web: 'follow' }), 'plain')),
           K.set('短信服务', '没开通时，登录和找回密码也只显示账号方式', K.switch(v.sms, () => set('sms')(!v.sms), '短信服务')),
-          num('invite', '每人最多邀请', '仅演示，规则还没有定', '人'), K.set('可以注册的地区', '', K.input('可以注册的地区', v.area, set('area'))))),
-      h('div.adm-col', {}, box('零钱、充值和提现', K.set('零钱功能', '关闭后，App 和网页版都看不到零钱', K.select('零钱功能', v.wallet, ['开启', '关闭'], set('wallet'))), K.set('钱包币种', '所有零钱、红包、转账都用它', '人民币（¥）'), num('topup', '单笔充值最多', 'App 和网页版都按它限制，可以带角分', '元'), K.set('提现手续费', '', '不收'), K.set('财务工作时间', '用户在充值页能看到', K.input('财务工作时间', v.hours, set('hours'))), K.set('没实名能用零钱吗', '', K.select('没实名能用零钱吗', v.noKyc, ['不能', '只能收款'], set('noKyc')))),
+          num('invite', '每人最多邀请', '仅演示，规则还没有定。建议按自然日算，只数注册成功的', '人'), K.set('可以注册的地区', '', K.input('可以注册的地区', v.area, set('area'))))),
+      h('div.adm-col', {}, box('零钱、充值和提现', K.set('零钱功能', '关闭后，App 和网页版都看不到零钱', K.select('零钱功能', v.wallet, ['开启', '关闭'], set('wallet'))), K.set('钱包币种', '所有零钱、红包、转账都用它', '人民币（¥）'), K.set('充值', '停用后不能新开，也不能提交没送审的；已经送审的照常核对。提现和零钱其他功能照常', K.select('充值', v.recharge === '停用' ? '停用' : '开启', ['开启', '停用'], set('recharge'))), num('topup', '单笔充值最多', '示例值，正式上限由各品牌自己定，可以带角分。调低后，已经开出来的不变', '元'), K.set('提现手续费', '', '不收'), K.set('财务工作时间', '用户在充值页能看到', K.input('财务工作时间', v.hours, set('hours'))), K.set('没实名能用零钱吗', '', K.select('没实名能用零钱吗', v.noKyc, ['不能', '只能收款'], set('noKyc')))),
         box('红包和转账', K.cells([{ t: '单笔、每天额度和笔数', go: 'AdmLimits.html' }, { t: '风控规则', go: 'AdmRisk.html', pro: 1 }])),
-        box('后台安全', num('idle', '多久没操作自动退出后台', '仅演示，规则还没有定', '分钟')),
+        box('后台安全', num('idle', '多久没操作自动退出后台', '仅演示，规则还没有定。建议只算人的操作，自动刷新、收消息不算', '分钟')),
         this.kyc(box)))] });
   }
   /* 实名配置：没配好之前，用户不能提交实名 */

@@ -6,7 +6,7 @@ class Component extends Page {
   vals() {
     const S = this.state, brand = 'var(--brand)';
     const b = Acct.bill(this.props.id) || Acct.bill('TF20261227184012093'), way = b.fen > 0 ? '存入' : '付款方式';
-    return { brand, back: this.props.from === 'wallet' ? 'Wallet.html' : 'Bills.html', b: { ...b, d: !b.i, a: Acct.sign(b.fen) }, kv: [b.memo && ['说明', b.memo], ['类型', b.k], ['时间', b.at], [way, '零钱'], ['状态', b.st], ['单号', b.id]].filter(Boolean).map(([k, v]) => ({ k, v })) };
+    return { brand, up: b.up ? 'TopUpPin.html?o=' + b.id : '', back: this.props.from === 'wallet' ? 'Wallet.html' : 'Bills.html', b: { ...b, d: !b.i, a: Acct.sign(b.fen) }, kv: [b.memo && ['说明', b.memo], ['类型', b.k], ['时间', b.at], [way, '零钱'], ['状态', b.st], ['单号', b.id]].filter(Boolean).map(([k, v]) => ({ k, v })) };
   }
 }
 

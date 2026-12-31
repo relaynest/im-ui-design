@@ -18,13 +18,15 @@ class Component extends Page {
   layers = { ...Pay.layers,
     who() { return K.sheet(this, { title: '转账给谁', body: K.cells(Chats.P.map(p => ({ t: p.n, s: '账号 ' + p.acc, img: p.i, go: () => Pay.open(this, { k: p.k, kind: 'tr' }) }))) }); },
     up() {
-      const S = this.state.up, set = o => this.setState(s => ({ up: { ...s.up, ...o } })), fen = Pay.fen(S.a), quit = () => this.close();
+      const S = this.state.up, set = o => this.setState(s => ({ up: { ...s.up, ...o } })), fen = Pay.fen(S.a), quit = () => this.close(), see = id => { TopUp.at(id); set({ id, a: '500', ed: 0, e: '' }); };
+      const say = w => K.sheet(this, { title: '充值', body: K.state({ kind: 'wait', t: w.t, s: w.go === 'help' ? w.s + '客服在手机 App 的「帮助」里。' : w.s, more: w.o && h('div', { style: 'align-self:stretch;margin-top:6px;text-align:left' }, K.kv(TopUp.rows(w.o))) }), foot: [w.again && K.btn('另开一笔', () => see(''), 'plain'), w.go === 'help' ? K.btn('知道了', quit) : w.go === 'bills' ? K.btn(w.b, 'WebBills.html') : K.btn(w.b, () => see(w.id || ''))] });
       if (!S.id || S.ed) {
-        const go = () => { const r = fen ? TopUp.make(fen, S.id) : { e: K.moneyErr(S.a) }; if (r.sent) TopUp.at(''); if (r.e) return set({ e: r.e, ...(r.sent ? { id: '' } : {}) }); TopUp.at(r.o.id); set({ id: r.o.id, ed: 0, e: '' }); };
+        const w = S.id ? TopUp.why(TopUp.get(S.id), 'edit') : TopUp.closed(); if (w) return say(w);
+        const go = () => { const r = fen ? TopUp.make(fen, TopUp.here() || S.id) : { e: K.moneyErr(S.a) }; if (r.stop) return set({ e: '' }); if (r.e) return set({ e: r.e }); TopUp.at(r.o.id); set({ id: r.o.id, ed: 0, e: '' }); };
         return K.sheet(this, { title: '充值到零钱', body: [K.moneyField({ label: '充值金额（元）', value: S.a, on: a => set({ a, e: '' }), err: S.e, enter: go }), K.note('转到平台收款账户，财务核对后存入零钱。')], foot: K.btn('下一步', go) });
       }
-      const o = TopUp.get(S.id), done = o && o.st === 'wait', w = TopUp.why(o, done ? 'done' : 'pay'), see = id => { TopUp.at(id); set({ id, a: '500', ed: 0, e: '' }); };
-      if (w) return K.sheet(this, { title: '充值', body: K.state({ kind: 'wait', t: w.t, s: w.s }), foot: K.btn(w.b, () => see(w.id || '')) });
+      const o = TopUp.get(S.id), done = TopUp.sent(o), w = TopUp.why(o, done ? 'done' : 'pay'), E = o && TopUp.END[o.st]; if (w) return say(w);
+      if (E) return K.sheet(this, { title: '充值结果', body: [K.state({ kind: o.st === 'ok' ? 'ok' : 'bad', icon: o.st === 'ok' ? 'check' : 'close', t: E[0], s: E[1] }), K.kv(TopUp.result(o))], foot: [o.st === 'rej' && K.btn('重新充值', () => see(''), 'plain'), K.btn('知道了', quit)] });
       const row = [['附言', h('b', {}, o.code)], ['单号', o.id]];
       if (done) return K.sheet(this, { title: '已提交', body: [K.state({ kind: 'wait', icon: 'clock', t: '等财务核对', s: '核对后存入零钱，会在「支付助手」通知你。' }), K.kv([['充值金额', K.yuan(o.fen) + ' 元'], ...row])], foot: K.btn('知道了', quit) });
       /* 每一步都先读最新状态：在别处改过金额、撤回或提交过，上面会换成说明，这里就不再往下走 */

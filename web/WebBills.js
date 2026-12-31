@@ -8,7 +8,7 @@ class Component extends Page {
     const S = this.state, brand = 'var(--brand)';
     const rows = Acct.bills().filter(r => r.at.slice(5, 7) === S.mo && (!S.ty || r.k === S.ty) && (r.n + r.id).includes(S.q.trim()));
     const s = k => e => this.setState({ [k]: e.target.value });
-    return { brand, x: () => {}, mo: S.mo, ty: S.ty, q: S.q, onMo: s('mo'), onTy: s('ty'), onQ: s('q'), cnt: rows.length, none: !rows.length, inn: K.yuan(Acct.sum(rows)), out: K.yuan(Acct.sum(rows, 1)), rows: rows.map(r => ({ i: r.i || '../assets/avatars/moon.svg', n: r.n, k: r.k, t: r.at, a: Acct.sign(r.fen), s: r.st, bg: /待|等/.test(r.st) ? 'var(--tag-ext-bg)' : 'var(--success-tint)', c: /待|等/.test(r.st) ? 'var(--tag-ext-ink)' : 'var(--success-tint-ink)', go: () => this.ask('b', { title: r.n + '　' + Acct.sign(r.fen) + ' 元', text: '类型：' + r.k + '。时间：' + r.at + '。单号：' + r.id + '。状态：' + r.st, info: true }) })) };
+    return { brand, x: () => {}, mo: S.mo, ty: S.ty, q: S.q, onMo: s('mo'), onTy: s('ty'), onQ: s('q'), cnt: rows.length, none: !rows.length, inn: K.yuan(Acct.sum(rows)), out: K.yuan(Acct.sum(rows, 1)), rows: rows.map(r => ({ i: r.i || '../assets/avatars/moon.svg', n: r.n, k: r.k, t: r.at, a: Acct.sign(r.fen), s: r.st, bg: /驳回/.test(r.st) ? 'var(--danger-tint)' : /待|等/.test(r.st) ? 'var(--tag-ext-bg)' : 'var(--success-tint)', c: /驳回/.test(r.st) ? 'var(--danger-tint-ink)' : /待|等/.test(r.st) ? 'var(--tag-ext-ink)' : 'var(--success-tint-ink)', go: () => this.ask('b', { title: r.n + '　' + Acct.sign(r.fen) + ' 元', text: '类型：' + r.k + '。时间：' + r.at + '。单号：' + r.id + '。状态：' + r.st + (r.up ? '。' + r.memo : ''), ...(r.up ? { ok: '看充值进度', go: 'WebWallet.html?o=' + r.id } : { info: true }) }) })) };
   }
 }
 

@@ -152,11 +152,13 @@
     get here() { const k = here(); return !k || Adm.can(k); },
     /* 资金页顶上的一句说明，有权限时不出现 */
     tip: () => { const k = here(); return k && !Adm.can(k) && K.tip('你现在是' + Adm.name + '，' + (k === 'trade' ? '没有查看交易流水的权限，这里只展示示例，不能导出。' : '这一页只能看。') + '有权限的是' + names(POWER[k]) + '。', 'info'); },
-    /* 操作日志：写一条，「操作日志」页马上能按日期、操作人查到。甲、乙各记各的，只增不改。示例里今天固定是 12-28，时间依次往后排。返回这一条的时间 */
-    log(what, obj = '', text = '', as = Adm.id()) {
-      const S = Page.sample.of(Page.store); S.load(); const l = S.get('adm-log', []), s = 1920 + l.length * 7, p = n => String(n).padStart(2, '0'), at = '12-28 ' + p(10 + Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+    /* 操作日志：写一条，「操作日志」页马上能按日期、操作人查到。甲、乙各记各的，只增不改。示例里今天固定是 12-28，时间依次往后排，after 是不能早于的时间（例如用户提交的时间）。返回这一条的时间 */
+    log(what, obj = '', text = '', as = Adm.id(), after = '') {
+      const S = Page.sample.of(Page.store); S.load(); const l = S.get('adm-log', []), sec = t => (t ? (+t.slice(6, 8) - 10) * 3600 + +t.slice(9, 11) * 60 + (+t.slice(12, 14) || 0) : -1), s = Math.max(1920 + l.length * 7, l.length ? sec(l[0].c[0]) + 7 : 0, after ? sec(after) + 60 : 0), p = n => String(n).padStart(2, '0'), at = '12-28 ' + p(10 + Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
       S.set('adm-log', [{ k: 'x' + l.length, c: [at, STAFF[as][0].split('（')[0], what, obj, text, '10.2.0.' + STAFF[as][2]] }, ...l]); return at.slice(0, 11);
     },
+    /* 充值待办有几笔：5 笔固定示例里没处理的，加上用户提交、等核对的（../shared/topup-todo.js 里是同一个算法） */
+    topups: () => 5 - Object.keys(Page.sample.of(Page.store).get('adm-topup', { done: {} }).done).length + Page.sample.of(Page.store, 1).get('topups', []).filter(o => o.st === 'wait').length,
     logs: () => Page.sample.of(Page.store).get('adm-log', []),
     /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
     book(key, rows) {
@@ -179,7 +181,7 @@
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => [k, t, k === 'AdmTopup' ? Adm.topups() : n, pro]).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
   K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, Adm.tip(), o.body)];
