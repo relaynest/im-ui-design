@@ -49,6 +49,7 @@
 | `K.review(this, o)`、`K.moved(this, o)` | 保存前的确认和核对 | 配合 `K.draft`：确认框、冲突核对、失败重试、日志都在里面，页面只写有哪些项、怎么读、怎么写。例子是「参数设置」和「管理员和登录安全」 |
 | `role="dialog"` | 弹窗 | 焦点、Tab 转圈、背后不可操作、Esc 和还原焦点由 `page.js` 统一处理；正在提交时给 `K.sheet` 传 `lock`，Esc 就不关 |
 | `Acct.bal()`、`Acct.bills()`、`Acct.check(kind, fen, n)` | 示例账户 | 余额、账单、额度只有这一份（`acct.js`），App、网页版、后台都从这里读；甲、乙两个示例品牌各有一份；不能付时返回原因 |
+| `TopUp.make(分, 单号)`、`TopUp.get(单号)`、`TopUp.cap()`、`TopUp.why(单, 位置)` | 充值单和充值上限 | 只有这一份（`topup.js`），App、网页版、后台参数都从这里读，甲、乙分开。金额按整数分存；开单时才查上限；找不到单就说明，不用默认金额顶替 |
 | `PayPin.now()`、`PayPin.wrong()`、`PayPin.put('ok')` | 支付密码 | 还能试几次、锁没锁、还要等几分钟，只有这一份（`acct.js`）；每次重新读取，旧页面提交时也会停下 |
 | `Auth` 的 `sendCode()`、`smsCode()`、`badCode()`；`Sms` | 短信验证码 | 注册、登录、找回、换手机号共用（`auth.js`）；换了手机号旧验证码作废。App 短信登录分两页，号码用 `Sms` 在当前标签页里传，不写进网址 |
 | `Friend.check(k, from, to)`、`Friend.fields(k, u)` | 加好友规则 | 能不能通过群加好友，申请人和接收人都查（`friend.js`）；资料里显示什么是另一件事，只看返回的字段 |

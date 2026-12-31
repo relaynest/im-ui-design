@@ -118,8 +118,8 @@
 | [钱包](../app/Wallet.html) | 按品牌启用 | [我](../app/Me.html)、[账单](../app/Bills.html)、[零钱](../app/Balance.html)、[充值](../app/TopUp.html)、[提现](../app/Withdraw.html)、[我的收款码](../app/ReceiveCode.html)、[转账](../app/Transfer.html)、[发红包](../app/SendPacket.html)、[银行卡](../app/Cards.html)、[支付安全](../app/PaySettings.html)、[账单详情](../app/BillDetail.html) |
 | [零钱](../app/Balance.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[账单](../app/Bills.html)、[充值](../app/TopUp.html)、[提现](../app/Withdraw.html)、[帮助与反馈](../app/Help.html) |
 | [充值](../app/TopUp.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html) |
-| [充值 · 转账和上传凭证](../app/TopUpPay.html) | 按品牌启用 | [充值](../app/TopUp.html)、[充值 · 进度](../app/TopUpPin.html) |
-| [充值 · 进度](../app/TopUpPin.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[帮助与反馈](../app/Help.html) |
+| [充值 · 转账和上传凭证](../app/TopUpPay.html) | 按品牌启用 | [充值](../app/TopUp.html)、[充值 · 进度](../app/TopUpPin.html)、[钱包](../app/Wallet.html) |
+| [充值 · 进度](../app/TopUpPin.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[帮助与反馈](../app/Help.html)、[充值](../app/TopUp.html)、[充值 · 转账和上传凭证](../app/TopUpPay.html) |
 | [提现](../app/Withdraw.html) | 按品牌启用 | [提现进度](../app/WithdrawDone.html)、[钱包](../app/Wallet.html)、[账单](../app/Bills.html)、[提现收款资料](../app/PayoutAccounts.html)、[忘记支付密码](../app/ForgotPin.html) |
 | [提现进度](../app/WithdrawDone.html) | 按品牌启用 | [钱包](../app/Wallet.html)、[提现](../app/Withdraw.html)、[提现收款资料](../app/PayoutAccounts.html) |
 | [提现收款资料](../app/PayoutAccounts.html) | 按品牌启用 | [添加银行卡](../app/AddCard.html)、[提现](../app/Withdraw.html)、[钱包](../app/Wallet.html)、[银行卡](../app/Cards.html)、[我的收款码](../app/ReceiveCode.html) |

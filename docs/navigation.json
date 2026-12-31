@@ -709,7 +709,8 @@
   "status": "按品牌启用",
   "links": [
    "TopUp",
-   "TopUpPin"
+   "TopUpPin",
+   "Wallet"
   ]
  },
  "TopUpPin": {
@@ -719,7 +720,9 @@
   "status": "按品牌启用",
   "links": [
    "Wallet",
-   "Help"
+   "Help",
+   "TopUp",
+   "TopUpPay"
   ]
  },
  "Withdraw": {
