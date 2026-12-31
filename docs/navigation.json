@@ -676,6 +676,9 @@
    "SendPacket",
    "Cards",
    "PaySettings",
+   "TopUpPay",
+   "TopUpPin",
+   "Help",
    "BillDetail"
   ]
  },
@@ -689,7 +692,9 @@
    "Bills",
    "TopUp",
    "Withdraw",
-   "Help"
+   "Help",
+   "TopUpPay",
+   "TopUpPin"
   ]
  },
  "TopUp": {
@@ -738,9 +743,13 @@
   "group": "钱包",
   "status": "按品牌启用",
   "links": [
+   "TopUp",
+   "TopUpPay",
+   "TopUpPin",
+   "Bills",
+   "Help",
    "WithdrawDone",
    "Wallet",
-   "Bills",
    "PayoutAccounts",
    "ForgotPin"
   ]
@@ -1206,7 +1215,11 @@
   "group": "我与设置",
   "status": "现有能力",
   "links": [
-   "Settings"
+   "Settings",
+   "TopUp",
+   "TopUpPay",
+   "TopUpPin",
+   "Bills"
   ]
  },
  "About": {
