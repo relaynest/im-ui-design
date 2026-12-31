@@ -116,7 +116,7 @@
     ['', [['AdmHome', '数据概览']]],
     ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmFriend', '群好友权限', 0, 'b'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
     ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6, 1], ['AdmWords', '敏感词']]],
-    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款', 8], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则', 0, 1], ['AdmLimits', '红包和转账额度']]],
+    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款'], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则', 0, 1], ['AdmLimits', '红包和转账额度']]],
     ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号', 0, 1], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
     ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
   ];
@@ -160,6 +160,14 @@
     /* 充值待办有几笔：5 笔固定示例里没处理的，加上用户提交、等核对的（../shared/topup-todo.js 里是同一个算法） */
     topups: () => 5 - Object.keys(Page.sample.of(Page.store).get('adm-topup', { done: {} }).done).length + Page.sample.of(Page.store, 1).get('topups', []).filter(o => o.st === 'wait').length,
     logs: () => Page.sample.of(Page.store).get('adm-log', []),
+    /* 示例里其他人的提现单，一开始是什么状态。单子的内容在 payout.js */
+    PAYS: { TX20261227223814052: 'a', TX20261228091006318: 'a', TX20261228092641770: 'a', TX20261228094127905: 'a', TX20261228100233146: 'a', TX20261228084711903: 'p', TX20261228085920477: 'p', TX20261227162008631: 'done' },
+    /* 提现单各有几笔：a 待审核、p 待打款、z 已结束、n 等财务处理（a + p）。菜单、数据概览、提现页的标签都从这里取，按品牌分开 */
+    payouts() {
+      const S = Page.sample.of(Page.store, 1); S.load(); const q = S.get('wdq', {}), r = { a: 0, p: 0, z: 0 };
+      Object.entries(Adm.PAYS).map(([id, st]) => (q[id] || {}).st || st).concat([S.get('wd', { st: 'a' })].concat(S.get('wds', [])).map(o => o.st)).forEach(st => r[st === 'a' || st === 'p' ? st : 'z']++);
+      return { ...r, n: r.a + r.p };
+    },
     /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
     book(key, rows) {
       const S = Page.sample.of(Page.store), all = () => S.get('adm-' + key, rows), save = l => S.set('adm-' + key, l), one = k => all().find(r => r.k === k);
@@ -181,7 +189,7 @@
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => [k, t, k === 'AdmTopup' ? Adm.topups() : n, pro]).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => [k, t, k === 'AdmTopup' ? Adm.topups() : k === 'AdmWithdraw' ? Adm.payouts().n : n, pro]).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
   K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, Adm.tip(), o.body)];

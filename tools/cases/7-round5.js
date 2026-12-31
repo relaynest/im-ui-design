@@ -39,10 +39,10 @@ test('五轮01 旧的审核和打款画面也一样：驳回过的单不能再�
 });
 test('五轮01 重复确认只算一次，钱只退一次', WEB, async k => {
   await k.as('fin'); const a = await tab(k, null, DEAF); await orders(a); await a.tap('驳回'); await orders(k); await k.tap('驳回'); await k.p.getByRole('button', { name: '确认驳回' }).dblclick().catch(() => {}); await k.wait(80); const was = await now(k); ok(was.includes('|rej||178650|'), '驳回：' + was); await a.p.bringToFront(); await a.tap('确认驳回'); eq(await now(a), was, '第二次驳回');
-  eq(await js(k, () => { const id = Payout.req().id, r = []; for (const f of ['a', 'p', 'rej', 'done', 'back']) for (const t of ['a', 'p', 'rej', 'done', 'back']) if (Payout.act(id, f, t).ok) r.push(f + t); return r.join(); }), '', '结束的单还能动');
+  eq(await js(k, async () => { const id = Payout.req().id, r = []; for (const f of ['a', 'p', 'rej', 'done', 'back']) for (const t of ['a', 'p', 'rej', 'done', 'back']) if ((await Payout.act(id, f, t, { slip: 'DEMO-W', from: '打款账户 B' })).ok) r.push(f + t); return r.join(); }), '', '结束的单还能动');
 });
 test('五轮01 只允许这几种走法', WEB, async k => {
-  await k.open('admin/AdmWithdraw.html'); eq(await js(k, () => { const S = ['a', 'p', 'done', 'rej', 'back'], r = []; for (const f of S) for (const t of S) { Payout.set({ st: f }); if (Payout.act(Payout.req().id, f, t).ok) r.push(f + '>' + t); } return r.join(); }), 'a>p,a>rej,p>done,p>back', '走法'); eq(await js(k, () => !!Payout.act('NO-SUCH', 'a', 'p').ok), false, '没有的单号');
+  await k.as('fin'); await k.open('admin/AdmWithdraw.html'); eq(await js(k, async () => { const S = ['a', 'p', 'done', 'rej', 'back'], r = []; for (const f of S) for (const t of S) { Payout.set({ st: f }); if ((await Payout.act(Payout.req().id, f, t, { slip: 'DEMO-W', from: '打款账户 B' })).ok) r.push(f + '>' + t); } return r.join(); }), 'a>p,a>rej,p>done,p>back', '走法'); eq(await js(k, async () => !!(await Payout.act('NO-SUCH', 'a', 'p')).ok), false, '没有的单号');
 });
 test('五轮01 正常的审核、出款、驳回、退回都能走完，余额和账单跟着对', WEB, async k => {
   await k.as('fin'); await payAll(k, 'DEMO-B1'); ok(await k.has('已打款：宁远'), '没有打款'); ok((await now(k)).endsWith('|done|DEMO-B1|128650|已到账') || (await now(k)).includes('|done|DEMO-B1|128650|'), '打款后：' + await now(k));

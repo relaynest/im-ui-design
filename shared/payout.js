@@ -4,7 +4,11 @@
  * 收款资料状态：none 没添加 / wait 等待生效 / ok 可用 / stale 实名变更，要重新绑定
  * 提现单状态：a 待审核 / p 待打款 / done 已打款 / rej 已驳回 / back 打款失败，已退回
  * 只能这样走：a → p 或 rej，p → done 或 back。结束的单不能再动，钱也只退一次。
- * 后台的每一步都走 Payout.act(单号, 看到的状态, 改成什么)：按单号重新取这张单，和看到的不一样就不改，返回最新的那张。
+ * 后台的每一步都走 Payout.act(单号, 看到的状态, 改成什么, { slip 流水号, from 打款账户, why, note }, 记进日志的原因)，返回 Promise。
+ * 先排队（Page.turn），轮到了再重新查权限、品牌、原单、状态和流水号，然后把单子、零钱、账单和操作日志一起写进去。结果是下面几种，除了 ok 都没有改动：
+ *   { ok } 办成了  { stop, now } 和看到的不一样，now 是最新的那张  { dup } 流水号已经记在这张单上  { no } 不能办的原因
+ * 同一个品牌、同一个打款账户，一个流水号只能记在一张单上。别的品牌、别的账户不管。
+ * 日志只写单号、金额、状态和尾号，不写完整卡号、完整流水号、收款码和回单。
  * 甲、乙两个示例品牌各有各的提现单和收款资料。
  * 提现不收手续费。等待时长、单笔上限都是配置示例。
  */
@@ -14,18 +18,20 @@
   const ST = { none: ['未添加', 'none'], wait: ['等待生效', 'wait'], ok: ['可用', 'ok'], stale: ['需要重新绑定', 'bad'] };
   const WD = { a: ['待审核', 'wait'], p: ['待打款', 'info'], done: ['已打款', 'ok'], rej: ['已驳回', 'bad'], back: ['已退回零钱', 'none'] };
   const S = Acct.S, NEXT = { a: ['p', 'rej'], p: ['done', 'back'] }, held = st => ['a', 'p', 'done'].includes(st); // 这几种状态钱已经从零钱里扣出去
+  const DO = { p: '通过提现', rej: '驳回提现', done: '确认打款', back: '退回提现' }, plain = x => String(x || '').normalize('NFKC').replace(/\s/g, '').toUpperCase(), tail = x => { const t = plain(x); return t.slice(t.length - Math.min(4, t.length >> 1)) || '＊'; };
+  const day = at => { const t = String(at).replace('今天', '12-28'); return t.startsWith('12-28') ? t : ''; }; // 日志时间排在提交之后；前一天的单不用
   /* 后台示例：其他用户的提现单 */
   const OTHERS = [
-    { id: 'TX20261227223814052', st: 'a', n: '高手张', i: 'bamboo', at: '12-27 22:38', fen: 980000, m: 'card', to: '银行卡 8830', name: '张＊＊', src: '近 7 天收到 63 人转账，多为 800 元', old: '5 笔，共 36,400.00 元', tip: '短时间内多笔同额收款，又被 6 人举报', frz: 1 },
-    { id: 'TX20261228091006318', st: 'a', n: '周建', i: 'sail', at: '12-28 09:10', fen: 1200000, m: 'wx', to: '微信收款码', name: '周＊', src: '本人充值 15,000.00 元', old: '3 笔，都已到账' },
-    { id: 'TX20261228092641770', st: 'a', n: 'Tan Wei Ming', i: 'tea', at: '12-28 09:26', fen: 1050000, m: 'ali', to: '支付宝收款码', name: 'T＊＊ W＊＊ M＊＊＊', src: '群收款和转账', old: '8 笔，都已到账' },
-    { id: 'TX20261228094127905', st: 'a', n: '安然', i: 'persimmon', at: '12-28 09:41', fen: 300000, m: 'wx', to: '微信收款码', name: '安＊', codeName: '李＊', src: '本人充值', old: '2 笔，都已到账', tip: '收款码上的姓名和实名不一致' },
-    { id: 'TX20261228100233146', st: 'a', n: '林晓雨', i: 'cat', at: '12-28 10:02', fen: 146000, m: 'card', to: '银行卡 5518', name: '林＊＊', src: '红包和转账', old: '4 笔，都已到账' },
-    { id: 'TX20261228084711903', st: 'p', n: '何建军', i: 'tea', at: '12-28 08:47', fen: 200000, m: 'card', to: '银行卡 3306', name: '何＊＊' },
-    { id: 'TX20261228085920477', st: 'p', n: 'Ahmad Faiz', i: 'sail', at: '12-28 08:59', fen: 120000, m: 'ali', to: '支付宝收款码', name: 'A＊＊＊＊ F＊＊＊' },
-    { id: 'TX20261227162008631', st: 'done', n: '苏念', i: 'orchid', at: '12-27 16:20', fen: 100000, m: 'wx', to: '微信收款码', name: '苏＊', slip: '0000 1227 0021' }];
+    { id: 'TX20261227223814052', n: '高手张', i: 'bamboo', at: '12-27 22:38', fen: 980000, m: 'card', to: '银行卡 8830', name: '张＊＊', src: '近 7 天收到 63 人转账，多为 800 元', old: '5 笔，共 36,400.00 元', tip: '短时间内多笔同额收款，又被 6 人举报', frz: 1 },
+    { id: 'TX20261228091006318', n: '周建', i: 'sail', at: '12-28 09:10', fen: 1200000, m: 'wx', to: '微信收款码', name: '周＊', src: '本人充值 15,000.00 元', old: '3 笔，都已到账' },
+    { id: 'TX20261228092641770', n: 'Tan Wei Ming', i: 'tea', at: '12-28 09:26', fen: 1050000, m: 'ali', to: '支付宝收款码', name: 'T＊＊ W＊＊ M＊＊＊', src: '群收款和转账', old: '8 笔，都已到账' },
+    { id: 'TX20261228094127905', n: '安然', i: 'persimmon', at: '12-28 09:41', fen: 300000, m: 'wx', to: '微信收款码', name: '安＊', codeName: '李＊', src: '本人充值', old: '2 笔，都已到账', tip: '收款码上的姓名和实名不一致' },
+    { id: 'TX20261228100233146', n: '林晓雨', i: 'cat', at: '12-28 10:02', fen: 146000, m: 'card', to: '银行卡 5518', name: '林＊＊', src: '红包和转账', old: '4 笔，都已到账' },
+    { id: 'TX20261228084711903', n: '何建军', i: 'tea', at: '12-28 08:47', fen: 200000, m: 'card', to: '银行卡 3306', name: '何＊＊' },
+    { id: 'TX20261228085920477', n: 'Ahmad Faiz', i: 'sail', at: '12-28 08:59', fen: 120000, m: 'ali', to: '支付宝收款码', name: 'A＊＊＊＊ F＊＊＊' },
+    { id: 'TX20261227162008631', n: '苏念', i: 'orchid', at: '12-27 16:20', fen: 100000, m: 'wx', to: '微信收款码', name: '苏＊', slip: '0000 1227 0021', from: '打款账户 B' }].map(r => ({ ...r, st: Adm.PAYS[r.id] }));
   const Payout = {
-    KIND, ST, WD, WAIT: '24 小时', MAX: 5000000, get BAL() { return Acct.bal(); },
+    KIND, ST, WD, DO, plain, WAIT: '24 小时', MAX: 5000000, get BAL() { return Acct.bal(); },
     WHY: ['收款人姓名与实名认证姓名不一致', '收款码看不清，请重新上传', '收款码渠道不对，请换对应的收款码', '银行卡无法收款', '需要补充资金来源说明'],
     acc: k => { const a = { ...ACC, ...S.get('payacc', {}) }; return k ? a[k] : a; },
     setAcc(k, o) { S.set('payacc', { ...S.get('payacc', {}), [k]: { ...Payout.acc(k), ...o } }); },
@@ -35,25 +41,35 @@
     /* 提现页记住选的收款方式，只在当前标签页有效 */
     pick: Page.sample.of(Page.mem),
     /* 演示面板用：直接把我这张单改成某个状态，零钱跟着对上 */
-    set(o) { S.load(); const { slip, from, note, by, ...r } = Payout.req(), n = { ...r, ...o }; S.set('wd', n); if (held(r.st) !== held(n.st)) Acct.move(held(r.st) ? r.fen : -r.fen); },
+    set(o) { S.load(); const { slip, from, note, by, when, ...r } = Payout.req(), n = { ...r, ...o }; S.set('wd', n); if (held(r.st) !== held(n.st)) Acct.move(held(r.st) ? r.fen : -r.fen); },
     /* 我的提现单，新的在前 */
     mine: () => [Payout.req()].concat(S.get('wds', [])),
     /* 后台看到的全部提现单：示例里其他人的，加上我的（mine） */
     all() { S.load(); const q = S.get('wdq', {}); return OTHERS.map(r => ({ ...r, ...q[r.id] })).concat(Payout.mine().map(r => ({ n: '宁远', i: 'koi', m: r.k, src: '本人充值、红包', old: '3 笔，都已到账', tip: r.again ? '上次驳回后重新提交' : '', ...r, name: '宁＊', mine: 1 }))); },
     find: id => Payout.all().find(r => r.id === id),
-    act(id, from, to, o = {}) {
-      const r = Payout.find(id);
-      if (!r || r.st !== from || !(NEXT[from] || []).includes(to)) return { stop: 1, now: r };
-      const n = { ...o, st: to };
+    /* 这个流水号在同一个打款账户里已经记在哪张单上，没有就是 undefined。只在当前品牌里找，别的账户不算 */
+    used: (no, from, id) => plain(no) && Payout.all().find(r => r.id !== id && r.slip && plain(r.slip) === plain(no) && r.from === from),
+    act: (id, from, to, o = {}, memo = '') => Page.turn(() => {
+      if (!Adm.can('payout')) return { no: Adm.deny };
+      const r = Payout.find(id); if (!r || r.st !== from || !(NEXT[from] || []).includes(to)) return { stop: 1, now: r };
+      if (to === 'p' && (r.frz || r.codeName)) return { no: r.frz ? '零钱已经冻结，要先解冻，才能提现。' : '姓名不一致，不能通过。' };
+      if (to === 'done') { if (!plain(o.slip) || !o.from) return { no: '请填写付款流水号和打款账户。' }; const dup = Payout.used(o.slip, o.from, id); if (dup) return { dup }; }
+      const back = held(from) && !held(to), when = Adm.log(DO[to], id, [r.n + '，' + K.yuan(r.fen) + ' 元，' + WD[from][0] + ' → ' + WD[to][0], to === 'done' && o.from + '，流水号尾号 ' + tail(o.slip), back && memo && '原因：' + memo, back && '钱退回零钱', '结果：成功'].filter(Boolean).join('。'), undefined, day(r.at)), n = { ...o, by: Adm.who, when, st: to };
       if (!r.mine) S.set('wdq', { ...S.get('wdq', {}), [id]: { ...S.get('wdq', {})[id], ...n } });
       else {
         if (Payout.req().id === id) S.set('wd', { ...Payout.req(), ...n }); else S.set('wds', S.get('wds', []).map(x => (x.id === id ? { ...x, ...n } : x)));
-        if (held(from) && !held(to)) Acct.move(r.fen);
+        if (back) Acct.move(r.fen);
       }
       return { ok: 1 };
-    },
+    }),
+    /* 看收款资料（what：查看完整卡号、查看收款码）。先记日志，记上了才显示。日志里只有尾号 */
+    seen: (id, what) => Page.turn(() => {
+      if (!Adm.can('payout')) return { no: Adm.deny };
+      const r = Payout.find(id); if (!r || !NEXT[r.st]) return { stop: 1, now: r };
+      Adm.log(what, id, r.n + '，' + (r.m === 'card' ? '银行卡尾号 ' + r.to.replace(/\D/g, '') : KIND[r.m][0]) + '。结果：已查看', undefined, day(r.at)); return { ok: 1 };
+    }),
     create(fen, k) { S.set('wds', [Payout.req()].concat(S.get('wds', []))); Acct.move(-fen); S.set('wd', { id: 'TX' + String(Date.now()).padStart(17, '0'), fen, k, to: Payout.label(k), name: '宁*', st: 'a', at: '今天 10:32', again: Payout.req().st === 'rej' }); },
-    /* 最后提交。余额、锁定、有没有在处理的单，都按这一刻的重新看。返回 { ok } / { lock } / { e 密码不对 } / { stop 没有提交的原因 } */
+    /* 最后提交。余额、锁定、有没有在处理的单，都按这一刻的重新看。要放在 Page.turn 里调用，免得两个窗口各提一笔。返回 { ok } / { lock } / { e 密码不对 } / { stop 没有提交的原因 } */
     submit(pin, fen, k) {
       const c = PayPin.now(), stop = c.pin === 'none' ? '还没有设置支付密码' : !Feat.get('wallet') ? '零钱暂未开放' : Payout.live() ? '还有一笔提现在处理' : Payout.acc(k).st !== 'ok' ? '收款方式现在不能用' : fen > Acct.bal() ? '零钱不够，最多可提 ' + K.yuan(Acct.bal()) + ' 元' : '';
       if (c.pin === 'locked') return { lock: 1 };

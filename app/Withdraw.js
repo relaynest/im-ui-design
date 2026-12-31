@@ -16,7 +16,7 @@ class Component extends Page {
   layers = {
     ok({ fen }) { const S = this.state; return K.sheet(this, { title: '核对提现', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), K.kv([['转到', P.label(S.k)], ['收款人', '宁*（本人）'], ['手续费', '不收'], ['提交后', '这笔钱会先冻结']])], foot: [K.btn('返回修改', () => this.close(), 'plain'), K.btn('确认提现', () => { this.close(); this.setState({ pin: '', e: '' }); this.open('pin', { fen }); })] }); },
     pin({ fen }) {
-      const S = this.state, on = pin => { this.setState({ pin, e: '' }); if (pin.length < 6) return; const r = P.submit(pin, fen, S.k); if (r.ok) { P.pick.set('wdto', undefined); return location.href = 'WithdrawDone.html'; } this.setState({ pin: '', e: r.e || '' }); if (r.stop) { this.close(); this.say(r.stop); } };
+      const S = this.state, on = pin => { this.setState({ pin, e: '' }); if (pin.length < 6) return; this.turn(() => P.submit(pin, fen, S.k), r => { if (r.ok) { P.pick.set('wdto', undefined); return location.href = 'WithdrawDone.html'; } this.setState({ pin: '', e: r.e || '' }); if (r.stop || r.no) { this.close(); this.say(r.stop || r.no); } }); };
       if (PayPin.now().pin === 'locked') return K.sheet(this, { title: '支付密码已锁定', body: P.lockView(), foot: [K.btn('忘记密码', 'ForgotPin.html', 'plain'), K.btn('知道了', () => this.closeAll())] });
       return K.sheet(this, { title: '输入支付密码', body: [h('div.pay-amt', {}, '¥ ', K.yuan(fen)), h('a.k-link', { href: 'ForgotPin.html' }, '忘记密码'), K.pin(S.pin, on, S.e)] });
     }
