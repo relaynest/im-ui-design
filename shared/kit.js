@@ -108,7 +108,7 @@
     !rows.length && h('p.k-empty', {}, o.empty || '没有符合条件的内容'));
   K.ops = l => h('span.k-ops', {}, l.filter(Boolean).map(o => typeof o.go === 'string' ? h('a', { href: o.go }, o.t) : h('button', { type: 'button', class: o.red ? 'red' : null, disabled: !!o.off, title: o.off || null, onclick: o.go }, o.t)));
   K.toolbar = (...c) => h('div.k-toolbar', {}, c);
-  K.select = (label, v, opts, on) => h('select.k-select', { 'aria-label': label, value: v, onchange: e => on(e.target.value) }, opts.map(o => h('option', { value: arr(o)[0] }, arr(o)[1] ?? o)));
+  K.select = (label, v, opts, on, off) => h('select.k-select', { 'aria-label': label, value: v, disabled: !!off, onchange: e => on(e.target.value) }, opts.map(o => h('option', { value: arr(o)[0] }, arr(o)[1] ?? o)));
   K.input = (label, v, on, x = {}) => h('input.k-input', { 'aria-label': label, value: v, placeholder: x.ph || label, oninput: e => on(e.target.value), ...x, ph: null });
 
   /* ---------- 后台菜单和页面框架 ---------- */
@@ -141,8 +141,8 @@
    *   Adm.can('payout')           现在能不能做，每次重新读身份和登录状态
    *   Adm.deny                    不能做时弹窗里写的话
    *   this.ask(k, { power, old }) 确认前再查一次：没有权限、或 old() 说已经变了，就不执行 fn
-   * 演示用的划分，业务定了再改：limit 红包和转账额度，recon 确认对账，bonus 补发签到奖励，apply 运营提交处理申请，sign 签到规则。改规则和补发互不包含 */
-  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'], limit: ['fin'], recon: ['fin', 'acc'], bonus: ['fin', 'acc'], apply: ['ops'], sign: ['sup'] };
+   * 演示用的划分，业务定了再改：entry 零钱和充值的开关、充值上限，只有系统管理员（超级管理员）能改，能审核充值不等于能改开关；limit 红包和转账额度，recon 确认对账，bonus 补发签到奖励，apply 运营提交处理申请，sign 签到规则。改规则和补发互不包含 */
+  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'], limit: ['fin'], recon: ['fin', 'acc'], bonus: ['fin', 'acc'], apply: ['ops'], sign: ['sup'], entry: ['sup'] };
   const FUND = { AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'recon', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'limit' };
   const names = l => l.map(k => STAFF[k][0]).join('、'), here = () => FUND[location.pathname.split('/').pop().replace('.html', '')];
   Object.defineProperties(Adm, Object.getOwnPropertyDescriptors({
@@ -208,13 +208,14 @@
 
   /* ---------- 功能开关 ----------
    * 后台「功能开关和品牌」里改，App 和网页版读同一份 */
+  // 零钱另有一个按品牌分开的总开关，在「参数设置」里（params.wallet）。两处都开着才算开，Feat.get 已经合在一起；Feat.all 只是这一页存的值
   // 界面上：带 data-f="wallet" 的入口关掉后自动隐藏（kit.css），直接打开关掉的页面显示「暂未开放」
   const FEAT = { proposal: false, videoResume: false, videoMax: 500, voiceSave: false, seen: true, checkin: true, workbench: true, broadcast: true, wallet: true, packet: true, transfer: true };
   const PAGES = { wallet: ['零钱', 'Wallet Balance TopUp TopUpPay TopUpPin Withdraw WithdrawDone PayoutAccounts Cards AddCard ReceiveCode PayCode WebWallet'], packet: ['红包', 'SendPacket'], transfer: ['转账', 'Transfer TransferPin ElderTransfer'] };
   /* 页面里写 keep()：返回真时照常显示，例如上一笔还没查清、看收到的转账 */
   K.closed = p => { const f = location.pathname.split('/').pop().replace('.html', ''), k = Object.keys(PAGES).find(k => PAGES[k][1].split(' ').includes(f)); return k && !Feat.get(k) && !(p.keep && p.keep()) ? PAGES[k][0] : ''; };
-  K.closedView = t => { const web = !Page.inApp, big = /Elder/.test(location.pathname), home = web ? 'WebChat.html' : big ? 'Elder.html' : 'Main.html'; return h('div.k-closed', { key: 'closed' }, !web && K.navbar(t, home), h('div.k-body', {}, h('span.k-grow'), K.state({ icon: 'lock', t: t + '暂未开放', s: '平台现在没有开启这个功能。', btns: K.btn('回到消息', home, 'tint') }), h('span.k-grow', { style: 'flex:2' }))); };
-  window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => ({ ...FEAT, ...Page.store.get('feat', {}) })[k], all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => { Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }); Page.look(); } };
+  K.closedView = t => { const web = !Page.inApp, big = /Elder/.test(location.pathname), home = web ? 'WebChat.html' : big ? 'Elder.html' : 'Main.html', left = t === '零钱' && window.TopUp && TopUp.left(); return h('div.k-closed', { key: 'closed' }, !web && K.navbar(t, home), h('div.k-body', {}, !left && h('span.k-grow'), K.state({ icon: 'lock', t: t + '暂未开放', s: '平台现在没有开启这个功能。', btns: K.btn('回到消息', home, 'tint') }), left ? h('div.k-left', {}, left) : h('span.k-grow', { style: 'flex:2' }))); };
+  window.Feat = { pro: () => document.documentElement.hasAttribute('data-pro'), get: k => (k === 'wallet' && Page.sample.of(Page.store, 1).get('params', {}).wallet === '关闭' ? false : Feat.all()[k]), all: () => ({ ...FEAT, ...Page.store.get('feat', {}) }), set: (k, v) => { Page.store.set('feat', { ...Page.store.get('feat', {}), [k]: v }); Page.look(); } };
 
   /* 草稿：只记自己改过的项，其他一律现读，保存时才不会把别人刚改的写回去。L 是现在的值 { 项: 值 }，seen 是改的那一刻屏幕上的值
    *   put(项, 屏幕上的文字, 读出来的值, seen)   改了一项。改回当时看到的值就等于没改
@@ -243,7 +244,7 @@
   };
   K.draft.same = same;
   /* 设置页保存前的确认和核对，配合 K.draft。画面上的和最新的不一样、或同一项两边都改了，先停下来，再点一次才保存
-   * o：d 草稿，live() 现读，name(项)，word(项, 值)，row(项, 原来, 现在) 可不写，wrong(合并后的, 页面) 哪里不对，set(要写的几项)，log(说明)，title、ok、done 文字，note(合并后的)
+   * o：d 草稿，live() 现读，name(项)，word(项, 值)，row(项, 原来, 现在) 可不写，wrong(合并后的, 页面) 哪里不对，set(要写的几项)，log(说明)，title、ok、done 文字，note(合并后的)，no(要写的几项) 返回一句话就不保存，denied(要写的几项) 没保存之后做什么
    *   layers 里写 sv: () => K.review(this, o)，打开前 this.setState({ rv: null })
    *   演示：state.out 是 fail 先失败一次，old 先替别人改一项（从 sample 里挑），再走同一套核对 */
   const rowOf = o => (k, a, b) => [o.name(k), o.row && o.row(k, a, b) || o.word(k, a) + ' → ' + o.word(k, b)];
@@ -251,19 +252,26 @@
     const { d } = o, S = page.state, R = S.rv || {}, N = o.live(), ch = d.keys(N), V = d.merge(N), both = ch.filter(k => d.clash(k, N)), moved = d.moved(N), row = rowOf(o), now = JSON.stringify(N);
     const end = x => { page.setState({ rv: null, ...x }); page.close(); }, line = (l, from) => l.map(([k, v]) => row(k, from[k], v).join('：')).join('；');
     if (!ch.length) return K.sheet(page, { title: '没有要保存的修改', w: 480, body: K.note('你改的内容，和现在的设置一样。'), foot: K.btn('知道了', () => { d.clear(); end(); }) });
-    const e = o.wrong(V, page), put = (l, as) => { o.set(Object.fromEntries(l)); if (o.log) o.log(line(l, N), as); };
-    const ok = () => {
-      if (S.out === 'old') { const C = o.sample, k = [...ch, ...Object.keys(C)].find(k => (C[k] || []).some(x => x !== N[k] && x !== V[k])); put([[k, C[k].find(x => x !== N[k] && x !== V[k])]], 'sup'); page.setState({ out: '' }); }
-      const L = JSON.stringify(o.live()); if (L !== now || (R.step ? L !== R.ack : both.length)) return page.setState({ rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0 } });
-      if (S.out === 'fail' && !R.tried) return page.setState({ rv: { ...R, tried: 1, bad: 1 } });
-      put(ch.map(k => [k, V[k]])); d.clear(); end(); page.say(o.done);
-    };
+    const e = o.wrong(V, page), put = (l, as) => { o.set(Object.fromEntries(l)); if (o.log) o.log(line(l, N), as, l.map(x => x[0])); };
+    /* 排队，轮到了再核对最新的设置和身份，改动和日志一起存 */
+    const ok = () => page.turn(() => {
+      const no = o.no && o.no(ch); if (no) return { no, deny: 1 };
+      if (S.out === 'old') { const C = o.sample, k = [...ch, ...Object.keys(C)].find(k => (C[k] || []).some(x => x !== N[k] && x !== V[k])); put([[k, C[k].find(x => x !== N[k] && x !== V[k])]], 'sup'); }
+      const L = JSON.stringify(o.live()); if (L !== now || (R.step ? L !== R.ack : both.length)) return { rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0 } };
+      if (S.out === 'fail' && !R.tried) return { rv: { ...R, tried: 1, bad: 1 } };
+      put(ch.map(k => [k, V[k]]));
+    }, r => {
+      if (S.out === 'old') page.setState({ out: '' }); if (r && r.rv) return page.setState({ rv: r.rv });
+      if (r && r.deny) { end(); page.ask('no', page.no_(r.no)); return o.denied && o.denied(ch); }
+      if (r && r.no) return page.setState({ rv: { ...R, bad: 1, no: r.no } });
+      d.clear(); end(); page.say(o.done);
+    });
     return K.sheet(page, { title: R.step ? '请再核对一遍' : o.title, w: 480, body: [
       R.step > 0 && K.tip((R.step > 1 ? '刚刚又有人改过，已经换成最新的。' : '有几项刚刚在别处改过。') + '这次还没有保存，你的修改还在。', 'wait'),
       K.note('你要改的'), K.kv(ch.map(k => row(k, N[k], V[k]))),
       both.map(k => { const w = d.was(k)[k]; return [K.tip('「' + o.name(k) + '」两边都改了，保存后以你的为准。', 'wait'), K.kv([['你开始改时', o.word(k, w)], ['现在', o.word(k, N[k])], ['保存后', o.word(k, V[k])]])]; }),
       moved.length > 0 && [K.note('别处改过的，会保留'), K.kv(moved.map(m => row(...m)))],
-      e ? K.tip((both.length + moved.length ? '和最新的设置合在一起不对：' : '') + e, 'bad') : K.note(o.note(V)), R.bad > 0 && !e && K.tip('没有保存成功，你的修改还在，可以重试。', 'bad')],
+      e ? K.tip((both.length + moved.length ? '和最新的设置合在一起不对：' : '') + e, 'bad') : K.note(o.note(V)), R.bad > 0 && !e && K.tip(R.no || '没有保存成功，你的修改还在，可以重试。', 'bad')],
     foot: [K.btn(e ? '回去修改' : '再看看', () => end(e ? { e } : {}), 'plain'), !e && K.btn(R.bad ? '重试' : (R.step ? '核对过了，' : '') + o.ok, ok)] });
   };
   /* 页面上方的说明：我还没保存，别处已经改过 */

@@ -2,7 +2,7 @@
 const { test, eq, ok, APP, WEB } = require('../test.js');
 const DLG = '[role=dialog]', dlg = k => k.p.locator(DLG).last().innerText(), pin = async (k, v = '123456') => { await k.p.locator('.k-pin input').first().fill(v); await k.wait(60); };
 /* 后台「功能开关和品牌」：点开关、改上限、保存 */
-const feat = async (k, names, max) => { await k.open('admin/AdmFeatures.html?clean=1'); for (const n of names) await k.tap(n); if (max) await k.fill('单个视频最大', String(max)); await k.tap('保存修改'); await k.tap('保存'); ok(await k.has('已保存'), '没有保存'); };
+const feat = async (k, names, max) => { if (names.includes('零钱')) await k.as('sup'); /* 第十二轮起，零钱开关只有系统管理员能改 */ await k.open('admin/AdmFeatures.html?clean=1'); for (const n of names) await k.tap(n); if (max) await k.fill('单个视频最大', String(max)); await k.tap('保存修改'); await k.tap('保存'); ok(await k.has('已保存'), '没有保存'); };
 const limit = async (k, o) => { await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); for (const n in o) await k.fill(n, String(o[n])); await k.tap('保存', { has: 1, first: 1 }); await k.tap('保存'); ok(await k.has('已保存，已生效'), '额度没有保存'); };
 const webPay = async (k, who, kind, amt, x = {}) => { await k.open('web/WebChat.html?clean=1&c=' + who); await k.tap(kind, { in: '.w-tools' }); await k.fill(x.label || '金额（元）', String(amt)); if (x.count) await k.fill('红包个数', String(x.count)); await k.tap('下一步'); };
 const webDone = async k => { await k.tap('确认，去付款'); await pin(k); await k.tap('付款', { wait: 850 }); ok(await k.has('已发出'), '没有付成'); return ((await dlg(k)).match(/SAMPLE\d+/) || [])[0]; };

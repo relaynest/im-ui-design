@@ -21,16 +21,30 @@
   const box = () => { T.load(); return T.get('adm-topup', { done: {}, used: ['B771204418820'] }); }, plain = x => String(x || '').replace(/\s/g, '').toUpperCase();
   const mine = o => ({ k: o.id, id: o.id, n: '宁远', i: av('koi'), s: TopUp.time(o), a: K.yuan(o.fen), fen: o.fen, code: o.code, f: '还没核对', name: '实名是宁＊，请和流水核对', card: '以银行流水为准', old: '6 笔，都正常', tip: '用户刚提交，还没核对流水' });
   const all = () => TopUp.all().slice().reverse();
+  const WAS = { done: '这笔刚刚已经在别处处理过，这次没有改动。请重新核对。', off: '用户刚刚撤回了这笔充值，这次没有改动。请重新核对。' };
   const Todo = window.Todo = {
     rows: () => { const d = box().done; return all().filter(o => o.st === 'wait').map(mine).concat(D.filter(r => !d[r.k])); },
     gone(k) { const o = typeof k === 'string' ? TopUp.get(k) : null; return o ? (o.st === 'wait' ? '' : o.st === 'off' ? 'off' : 'done') : box().done[k] ? 'done' : ''; },
     used: no => box().used.map(plain).includes(plain(no)),
-    end(r, x) {
-      if (Todo.gone(r.k) || (x.no && Todo.used(x.no))) return false;
-      const ok = x.st === 'ok', at = Adm.log(ok ? '充值存入零钱' : '驳回充值', r.id, '附言 ' + r.code + '，申请 ' + r.a + ' 元，' + (ok ? '存入 ' + K.yuan(x.real) + ' 元，流水号 ' + x.no : '原因：' + x.why), undefined, r.s), o = { ...x, by: Adm.who, done: at }, g = box();
-      if (typeof r.k === 'string') TopUp.settle(r.k, o); else if (ok && r.k === 1) Acct.got({ id: r.id, k: '充值', n: '充值到零钱', i: '', fen: x.real, st: '成功', at: r.s });
-      T.set('adm-topup', { done: typeof r.k === 'string' ? g.done : { ...g.done, [r.k]: o }, used: x.no ? g.used.concat(x.no) : g.used }); return true;
+    /* 这一下能不能办，不能就返回一句话。点的时候查一次，轮到自己写之前再查一次 */
+    check(r, x) {
+      const g = Todo.gone(r.k), o = typeof r.k === 'string' ? TopUp.get(r.k) : D.find(d => d.k === r.k);
+      if (!Adm.can('topup')) return Adm.deny; if (g || !o) return WAS[g || 'done']; if (x.st !== 'ok') return x.why ? '' : '请写驳回的原因。';
+      if (!plain(x.no)) return '请填写银行流水号。'; if (Todo.used(x.no)) return '这个流水号刚刚已经用过了，这次没有存入。请重新核对。';
+      return Todo.gap(o, x.real);
     },
+    /* 实际到账和申请金额对不对得上。差一分也不能存入，也不改原单的金额 */
+    gap(o, real) {
+      if (!TopUp.okFen(real)) return '金额不对，系统只能记 0.01 到 ' + K.yuan(TopUp.TECH) + ' 元，这次不能存入。';
+      return real === o.fen ? '' : '金额对不上，不能存入。申请 ' + K.yuan(o.fen) + ' 元，实收 ' + K.yuan(real) + ' 元，' + (real < o.fen ? '少了 ' : '多了 ') + K.yuan(Math.abs(real - o.fen)) + ' 元。请再核对流水；确实不是这个数，就驳回，并告诉用户怎么处理。';
+    },
+    /* 处理一笔。先排队，轮到了重新读订单、流水号、身份，再把订单、零钱、账单、流水号和日志一起写进去。没办成返回 { no 原因 }，什么都不写 */
+    end: (r, x) => Page.turn(() => {
+      const no = Todo.check(r, x); if (no) return { no };
+      const ok = x.st === 'ok', at = Adm.log(ok ? '充值存入零钱' : '驳回充值', r.id, '附言 ' + r.code + '，申请 ' + r.a + ' 元，' + (ok ? '存入 ' + K.yuan(x.real) + ' 元，流水号 ' + x.no : '原因：' + x.why), undefined, r.s), o = { ...x, by: Adm.who, done: at }, g = box();
+      if (typeof r.k === 'string') { if (!TopUp.settle(r.k, o)) return { no: WAS.done }; } else if (ok && r.k === 1) Acct.got({ id: r.id, k: '充值', n: '充值到零钱', i: '', fen: x.real, st: '成功', at: r.s });
+      T.set('adm-topup', { done: typeof r.k === 'string' ? g.done : { ...g.done, [r.k]: o }, used: x.no ? g.used.concat(x.no) : g.used }); return true;
+    }),
     past() {
       const d = box().done, l = all().filter(o => o.st === 'ok' || o.st === 'rej').map(o => ({ ...mine(o), ...o, fen: o.fen })).concat(D.filter(r => d[r.k]).map(r => ({ ...r, ...d[r.k] })));
       return l.sort((a, b) => ((a.done || '') < (b.done || '') ? 1 : -1));

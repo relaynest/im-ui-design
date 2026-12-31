@@ -66,7 +66,7 @@ test('五轮02 财务能处理充值、提现、调账和账户；冻结、风�
   for (const [who, no] of [['fin', []], ['acc', ['AdmFreeze', 'AdmRisk', 'AdmLimits']]]) { await k.as(who); for (const [f, L] of MONEY) { await k.open('admin/' + f + '.html?clean=1'); const n = await acts(k, L); no.includes(f) ? eq(n, 0, who + ' 不该能动 ' + f) : ok(n > 0, who + ' 在 ' + f + ' 没有操作按钮'); eq(await k.has('这一页只能看'), no.includes(f), f + ' 的说明'); } }
 });
 test('五轮02 资金权限和「角色权限」页的表一致', WEB, async k => {
-  await k.open('admin/AdmRoles.html?clean=1'); const R = { sup: '系统管理员', cs: '客服', ops: '运营', fin: '财务主管', acc: '财务' }, T = { trade: '查看交易流水', topup: '确认充值到账', payout: '提现审核、打款', adjust: '调账、改收付款账户', freeze: '冻结、解冻零钱', rule: '修改风控规则', limit: '修改红包、转账额度和频率', recon: '确认资金对账', bonus: '补发签到奖励', apply: '申请处理签到奖励', sign: '修改签到规则' };
+  await k.open('admin/AdmRoles.html?clean=1'); const R = { sup: '系统管理员', cs: '客服', ops: '运营', fin: '财务主管', acc: '财务' }, T = { trade: '查看交易流水', topup: '确认充值到账', payout: '提现审核、打款', adjust: '调账、改收付款账户', freeze: '冻结、解冻零钱', rule: '修改风控规则', limit: '修改红包、转账额度和频率', recon: '确认资金对账', bonus: '补发签到奖励', apply: '申请处理签到奖励', sign: '修改签到规则', entry: '改零钱和充值开关、充值上限' };
   eq(await js(k, ([R, T]) => { const bad = []; for (const r in R) for (const p in T) { const b = document.querySelector(`[aria-label="${R[r]}：${T[p]}"]`); Adm.set(r); if (!b) bad.push('表里没有 ' + R[r] + T[p]); else if ((b.checked ?? b.getAttribute('aria-checked') === 'true') !== Adm.can(p)) bad.push(R[r] + T[p]); } return bad.join(); }, [R, T]), '', '不一致');
 });
 for (const [name, deaf] of [['收到通知', null], ['没收到通知', DEAF]])

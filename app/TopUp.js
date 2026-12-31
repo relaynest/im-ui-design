@@ -11,9 +11,9 @@ class Component extends Page {
     if (w) return { brand, none: true, why: TopUp.card(w, w => (w.go === 'new' ? fresh : TopUp.link(w))) };
     const add = t => { let a = S.a; if (t === '⌫') a = a.slice(0, -1); else if (t === '.') a = a.includes('.') ? a : (a || '0') + '.'; else if (a.includes('.') ? !/\.\d\d$/.test(a) : a.length < 9) a = a === '0' ? t : a + t; this.setState({ a }); };
     /* 点的时候才重读原单、开关和上限。开出来以后记住单号：返回修改、连点两下都还是这一笔 */
-    const next = () => { const fen = K.fen(S.a), r = fen ? TopUp.make(fen, this.id) : { e: K.moneyErr(S.a) }; if (r.stop) return this.forceUpdate(); if (r.e) return this.say(r.e); this.id = r.o.id; TopUp.at(this.id); location.href = 'TopUpPay.html?o=' + this.id; };
+    const next = () => { const fen = K.fen(S.a); if (!fen) return this.say(K.moneyErr(S.a)); this.turn(() => TopUp.make(fen, this.id), r => { if (r.stop) return; if (r.e || r.no) return this.say(r.e || r.no); this.id = r.o.id; TopUp.at(this.id); location.href = 'TopUpPay.html?o=' + this.id; }); };
     const keys = [...'123456789.0⌫'].map(t => ({ t: t === '⌫' ? '删除' : t, a: t === '⌫' ? '删除' : t, bg: t === ' ' ? 'transparent' : t === '⌫' ? 'var(--key-gray)' : 'var(--surface-card)', go: () => add(t) }));
-    return { brand, ok: true, keys, next, fz: S.a.length > 8 ? 'var(--txt-30)' : 'var(--txt-46)', a: S.a || '0', quick: ['100', '300', '500', '1000'].map(t => ({ t, go: () => this.setState({ a: t }) })) };
+    return { brand, ok: true, soon: TopUp.soon() && K.tip(TopUp.soon(), 'wait'), keys, next, fz: S.a.length > 8 ? 'var(--txt-30)' : 'var(--txt-46)', a: S.a || '0', quick: ['100', '300', '500', '1000'].map(t => ({ t, go: () => this.setState({ a: t }) })) };
   }
 }
 

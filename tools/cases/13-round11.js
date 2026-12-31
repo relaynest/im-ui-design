@@ -1,34 +1,6 @@
 // 第十一轮：同一笔充值在两处修改、用户提交和后台确认接成同一单、停用充值
 const { test, eq, ok, APP, WEB } = require('../test.js');
-const tab = async (k, size, init) => { const p = await k.ctx.newPage(); p.setDefaultTimeout(4000); if (init) await p.addInitScript(init); const [w, h] = size || WEB; await p.setViewportSize({ width: w, height: h }); return k.on(p); };
-const DLG = '[role=dialog]', js = (k, fn, x) => k.p.evaluate(fn, x), front = async k => { await k.p.bringToFront(); await k.wait(60); }, txt = async k => (await k.text()).replace(/\s+/g, ' ');
-/* 挡住标签页之间的通知，模拟一直停在旧画面的标签页 */
-const DEAF = () => addEventListener('storage', e => e.stopImmediatePropagation(), true), TWO = [['收到通知', null], ['没收到通知', DEAF]];
-const ST = 'admin/AdmSettings.html?clean=1', CAP = '单笔充值最多', field = (k, l) => k.p.getByLabel(l, { exact: true }).first(), put = async (k, l, v) => { await field(k, l).fill(v); await k.wait(30); };
-const press = (k, t) => k.p.getByRole('button', { name: t, exact: true }).last().click().then(() => k.wait(60)), save = async k => { await press(k, '保存修改'); await press(k, '保存'); eq(await k.p.locator(DLG).count(), 0, '弹窗没关'); };
-const cap = async (a, v) => { await front(a); await put(a, CAP, v); await save(a); };
-const orders = k => js(k, () => { const S = Page.sample.of(Page.store, 1); S.load(); return S.get('topups', []); }), live = async k => (await orders(k)).filter(o => o.st === 'new' || o.st === 'wait'), oid = k => new URL(k.p.url()).searchParams.get('o');
-/* 两端的充值：type 填金额，next 点下一步，shot 传截图，send 提交，edit 返回修改，pay 看转账说明里的金额，done 看结果里的金额 */
-const E = {
-  App: { size: APP, open: k => k.open('app/TopUp.html?clean=1'), type: async (k, v) => { for (let i = 0; i < 14 && !(await txt(k)).includes('¥ 0 '); i++) await k.p.getByRole('button', { name: /^(删除|⌫)$/ }).click(); for (const c of v) await k.p.getByRole('button', { name: c, exact: true }).last().click(); await k.wait(30); }, next: k => k.p.getByText('下一步', { exact: true }).last().click().then(() => k.wait(180)), at: async k => k.p.url().includes('TopUpPay.html'), shot: async k => { await k.p.locator('button:has-text("上传转账截图")').first().click(); await k.wait(60); await k.tap('从相册选'); await k.wait(60); }, send: k => k.p.getByText('我已转账，提交', { exact: true }).last().click().then(() => k.wait(210)), edit: k => k.tap('返回', { wait: 120 }) },
-  网页版: { size: WEB, open: async k => { await k.open('web/WebWallet.html?clean=1'); await k.tap('充值', { in: '.ww-bal' }); }, type: (k, v) => put(k, '充值金额（元）', v), next: k => press(k, '下一步'), at: k => k.has('转账并上传凭证'), shot: k => press(k, '上传转账截图'), send: k => press(k, '我已转账，提交'), edit: k => press(k, '返回修改') }
-};
-const TOP = 'admin/AdmTopup.html', pays = (k, name) => (name === 'App' ? k.p.url().includes('TopUpPay.html') : k.has('转账并上传凭证'));
-const say = async k => { const d = k.p.locator(DLG); return (await d.count() ? await d.last().innerText() : await k.text()).replace(/\s+/g, ' '); };
-const has = async (k, t, w) => { const s = await say(k); ok(s.includes(t), w + '，应有「' + t + '」：' + s.slice(0, 200)); };
-const start = async (k, e, v) => { await e.open(k); await e.type(k, v); await e.next(k); return oid(k); };
-const sent = async (k, e, v) => { const id = await start(k, e, v); await e.shot(k); await e.send(k); return id; };
-const same = async (k, u, size, init) => { const b = await tab(k, size, init); await b.p.goto(u); await b.wait(120); return b; };
-const one = async (k, id) => (await orders(k)).find(o => o.id === id), list = async k => (await orders(k)).map(o => [o.fen, o.st].join(' ')).join('，');
-/* 余额和账单另开一页账单来看，等于重新打开 */
-const book = async (k, fn, x) => { const b = await tab(k); await b.open('app/Bills.html?clean=1'); const v = await js(b, fn, x); await b.p.close(); return v; }, bal = k => book(k, () => Acct.bal()), bills = (k, id) => book(k, id => Acct.bills().filter(b => b.id === id), id);
-/* 财务页：选中一笔，填流水号和到账金额，点存入，确认 */
-const rowOf = (a, code) => a.p.evaluate(code => Todo.rows().findIndex(r => r.code === code), code);
-const choose = async (a, id) => { const o = await one(a, id), i = await rowOf(a, o.code); ok(i >= 0, '待办里没有 ' + o.code); await a.p.locator('main .g > section').first().locator('button').nth(i).click(); await a.wait(40); await has(a, id, '选中的不是这一笔'); };
-const box = (a, i) => a.p.locator('main input:not([type=checkbox])').nth(i), fill = async (a, no, v) => { await box(a, 0).fill(no); await box(a, 1).fill(v); await a.p.locator('main input[type=checkbox]').first().check(); await a.wait(20); };
-const pass = async (a, no, v) => { await fill(a, no, v); await a.p.locator('main button').filter({ hasText: /^(存入零钱|按实际到账存入)$/ }).click(); await a.wait(40); }, yes = a => a.p.locator(DLG).last().getByRole('button', { name: '存入零钱' }).click().then(() => a.wait(80));
-const reject = async (a, why, memo) => { await a.p.locator('main button').filter({ hasText: /^驳回$/ }).first().click(); await a.wait(40); const d = a.p.locator(DLG).last(); if (why) await d.locator('select').selectOption(why); if (memo) await d.locator('textarea').fill(memo); return () => d.getByRole('button', { name: '确认驳回', exact: true }).click().then(() => a.wait(80)); };
-const menu = async a => +(await a.p.locator('.adm-links a', { hasText: '充值确认' }).innerText()).replace(/\D/g, '');
+const { tab, DLG, js, front, txt, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, live, oid, E, TOP, pays, say, has, start, sent, same, one, list, book, bal, bills, rowOf, choose, box, fill, pass, yes, reject, menu, sw } = require('../topup-kit.js');
 
 /* ---------- 01 同一笔在两处修改 ---------- */
 for (const [name, e] of Object.entries(E)) {
@@ -73,12 +45,12 @@ for (const [how, init] of TWO) test('十一轮02 存入：进度、余额、账�
   await k.as('fin'); const p = await tab(k, APP, init), w = await tab(k, null, init), x = await sent(p, E.App, '300'), y = await sent(w, E.网页版, '88.88'), was = await bal(p), a = await tab(k); eq((await bills(p, x))[0].st, '待核对', '提交后的账单'); await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await has(a, x, '确认框没写单号'); await yes(a); eq(await bal(a), was + 30000, '余额'); eq((await one(a, y)).st, 'wait', '另一笔'); eq(await box(a, 0).inputValue(), '', '流水号带给了下一笔');
   await front(p); if (init) await p.p.reload().then(() => p.wait(120)); await has(p, '已存入零钱', '进度'); await has(p, x, '进度单号'); await p.tap('看这笔账单', { wait: 150 }); for (const s of [x, '+300.00', '成功', (await one(p, x)).code]) await has(p, s, '账单'); eq((await bills(p, x)).length, 1, '账单笔数'); await p.open('app/Wallet.html?clean=1'); await has(p, '1,586.50', '钱包余额');
   await front(a); await choose(a, y); for (const s of ['B-1', ' b-1 ']) { await fill(a, s, '88.88'); await a.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await a.wait(40); await has(a, '这个流水号已经用过了', '流水号 ' + s); } eq((await one(a, y)).st, 'wait', '同流水存入了');
-  await a.p.reload(); await a.wait(100); eq(await js(a, ([id]) => [Todo.rows().some(r => r.id === id), Todo.end({ k: id, id, a: '300.00', code: '', s: '12-28 10:37' }, { st: 'ok', real: 30000, no: 'B-7' }), TopUp.settle(id, { st: 'ok', real: 30000 })].join(), [x]), 'false,false,false', '重放'); eq(await bal(a), was + 30000, '重复入账'); ok(!(await js(a, () => Todo.used('B-7'))), '没存入却占了流水号');
+  await a.p.reload(); await a.wait(100); eq(await js(a, async ([id]) => [Todo.rows().some(r => r.id === id), (await Todo.end({ k: id, id, a: '300.00', code: '', s: '12-28 10:37' }, { st: 'ok', real: 30000, no: 'B-7' })) === true, await TopUp.settle(id, { st: 'ok', real: 30000 })].join(), [x]), 'false,false,false', '重放'); eq(await bal(a), was + 30000, '重复入账'); ok(!(await js(a, () => Todo.used('B-7'))), '没存入却占了流水号');
   await has(a, x, '处理过的'); await a.open('admin/AdmTrades.html?clean=1'); ok((await a.p.locator('tr', { hasText: x }).innerText()).includes('成功'), '交易流水'); const l = (await js(a, () => Adm.logs())).filter(r => r.c[3] === x); eq(l.length, 1, '日志条数'); ok(l[0].c[4].includes('B-1') && l[0].c[0] > '12-28 10:37', '日志 ' + l[0].c);
 });
 test('十一轮02 驳回：用户看到原因，零钱不变；选「其他」要写说明；驳回的单不能再存入、再撤回', WEB, async k => {
   await k.as('acc'); const p = await tab(k, APP), w = await tab(k), x = await sent(p, E.App, '300'), y = await sent(w, E.网页版, '88.88'), was = await bal(p), a = await tab(k); await a.open(TOP); await choose(a, x); await (await reject(a, '付款人不是本人', '请用本人的卡'))(); await choose(a, y); const go = await reject(a, '其他'); await go(); await has(a, '请写给用户看的说明', '其他'); eq((await one(a, y)).st, 'wait', '没写说明就驳回了'); await a.p.locator(DLG + ' textarea').fill('示例说明'); await go();
-  await front(p); await has(p, '付款人不是本人。请用本人的卡', 'App 的原因'); ok(!(await p.has('撤回这次充值')), '还能撤回'); await front(w); await has(w, '示例说明', '网页的原因'); eq(await bal(p), was, '余额变了'); eq([(await bills(p, x))[0].st, (await bills(p, y))[0].st].join(), '已驳回,已驳回', '账单'); eq(await js(a, id => TopUp.settle(id, { st: 'ok', real: 1 }) || TopUp.cancel(id), x), false, '还能改'); await w.open('web/WebBills.html?clean=1&q=' + y); await w.p.getByText('充值到零钱').locator('visible=true').first().click(); await w.wait(60); await has(w, '示例说明', '网页账单'); await w.tap('看充值进度', { wait: 150 }); await has(w, '没有通过', '网页进度');
+  await front(p); await has(p, '付款人不是本人。请用本人的卡', 'App 的原因'); ok(!(await p.has('撤回这次充值')), '还能撤回'); await front(w); await has(w, '示例说明', '网页的原因'); eq(await bal(p), was, '余额变了'); eq([(await bills(p, x))[0].st, (await bills(p, y))[0].st].join(), '已驳回,已驳回', '账单'); eq(await js(a, async id => await TopUp.settle(id, { st: 'ok', real: 30000 }) || await TopUp.cancel(id), x), false, '还能改'); await w.open('web/WebBills.html?clean=1&q=' + y); await w.p.getByText('充值到零钱').locator('visible=true').first().click(); await w.wait(60); await has(w, '示例说明', '网页账单'); await w.tap('看充值进度', { wait: 150 }); await has(w, '没有通过', '网页进度');
 });
 test('十一轮02 两个窗口先后确认：同一笔只存一次，也不能一边存入一边驳回', WEB, async k => {
   await k.as('fin'); const p = await tab(k, APP), x = await sent(p, E.App, '300'), y = await sent(p, E.App, '200'), was = await bal(p), a = await tab(k, null, DEAF), b = await tab(k, null, DEAF); for (const t of [a, b]) { await t.open(TOP); await choose(t, x); } await pass(a, 'B-1', '300'); await b.p.bringToFront(); await pass(b, 'B-2', '300'); await yes(b); await a.p.bringToFront(); await yes(a); await has(a, '已经在别处处理过', '第二次'); eq(await bal(p), was + 30000, '余额');
@@ -90,9 +62,10 @@ test('十一轮02 确认时权限没了、登录过期、用户刚撤回，都�
   await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await p.p.bringToFront(); await p.tap('撤回这次充值'); await p.tap('撤回', { wait: 150 }); await a.p.bringToFront(); await yes(a); await has(a, '用户刚刚撤回了', '撤回'); eq([(await one(p, x)).st, await bal(p)].join(), 'off,' + was, '撤回后'); ok(!(await js(a, () => Todo.used('B-1'))), '占了流水号');
   const y = await sent(p, E.App, '200'); await p.tap('撤回这次充值'); await a.open(TOP); await choose(a, y); await pass(a, 'B-1', '200'); await yes(a); await p.p.bringToFront(); await p.tap('撤回', { wait: 150 }); await has(p, '不能再撤回', '处理后撤回'); eq([(await one(p, y)).st, await bal(p)].join(), 'ok,' + (was + 20000), '处理后');
 });
-test('十一轮02 两笔金额一样，倒着处理：一笔驳回，一笔按实际到账存入，各是各的', WEB, async k => {
-  await k.as('fin'); const p = await tab(k, APP), w = await tab(k), x = await sent(p, E.App, '300'), y = await sent(w, E.网页版, '300'), was = await bal(p), a = await tab(k); await a.open(TOP); await choose(a, y); await pass(a, 'B-1', '299.50'); await has(a, '按实际到账存入', '确认框'); await yes(a); eq((await one(a, x)).st, 'wait', '带上了另一笔'); await choose(a, x); await (await reject(a, '重复提交'))();
-  eq([(await one(a, y)).st, (await one(a, y)).real, (await one(a, x)).st, await bal(a)].join(), 'ok,29950,rej,' + (was + 29950), '结果'); await front(w); await has(w, '299.50', '网页看到实际到账'); await has(w, '300.00', '网页看到申请'); await front(p); await has(p, '重复提交', 'App 原因'); eq((await bills(p, y))[0].fen, 29950, '账单'); ok(await js(a, () => Todo.rows().some(r => r.code === 'CZ4791')), '同金额的示例被处理了');
+/* 第十二轮改了规则：差额不能再存入。这里保留「两笔金额一样，按单号各算各的」，差额改到第十二轮的用例里断言不能存入 */
+test('十一轮02 两笔金额一样，倒着处理：一笔驳回，一笔存入，各是各的', WEB, async k => {
+  await k.as('fin'); const p = await tab(k, APP), w = await tab(k), x = await sent(p, E.App, '300'), y = await sent(w, E.网页版, '300'), was = await bal(p), a = await tab(k); await a.open(TOP); await choose(a, y); await pass(a, 'B-1', '300'); await has(a, y, '确认框'); await yes(a); eq((await one(a, x)).st, 'wait', '带上了另一笔'); await choose(a, x); await (await reject(a, '重复提交'))();
+  eq([(await one(a, y)).st, (await one(a, y)).real, (await one(a, x)).st, await bal(a)].join(), 'ok,30000,rej,' + (was + 30000), '结果'); await front(w); await has(w, '已存入零钱', '网页结果'); await front(p); await has(p, '重复提交', 'App 原因'); eq((await bills(p, y))[0].fen, 30000, '账单'); ok(await js(a, () => Todo.rows().some(r => r.code === 'CZ4791')), '同金额的示例被处理了');
 });
 for (const [how, init] of TWO) test('十一轮02 填了一半，这笔在别处处理或撤回，或新来一笔：流水号不带给别人（' + how + '）', WEB, async k => {
   await k.as('fin'); const p = await tab(k, APP), x = await sent(p, E.App, '300'), a = await tab(k, null, init); await a.open(TOP); await choose(a, x); await fill(a, 'B-9', '300'); await js(p, id => TopUp.cancel(id), x); await front(a); if (init) await box(a, 1).fill('301').then(() => a.wait(40)); await has(a, '用户已经撤回', '说明'); eq(await box(a, 0).inputValue(), '', '带给了下一笔');
@@ -100,7 +73,6 @@ for (const [how, init] of TWO) test('十一轮02 填了一半，这笔在别处�
 });
 
 /* ---------- 03 停用充值和降低上限 ---------- */
-const sw = async (a, v) => { await front(a); await field(a, '充值').selectOption(v); await a.wait(30); await save(a); };
 for (const [name, e] of Object.entries(E)) for (const [how, init] of TWO) test('十一轮03 ' + name + '：停用后不能新开、改金额、提交草稿；草稿不作废，已送审的照常处理；恢复后接着用（' + how + '）', e.size, async k => {
   await k.as('sup'); const a = await tab(k), q = await tab(k, e.size, init), d = await tab(k, e.size, init), n = await tab(k, e.size, init); await a.open(ST); const x = await sent(q, e, '300'), y = await start(d, e, '200'); await e.shot(d); await e.open(n); await e.type(n, '100'); await sw(a, '停用');
   await front(n); if (init) await e.next(n); await has(n, '现在不能充值', '新开'); await front(d); if (init) await e.send(d); await has(d, '充值暂时停用', '草稿'); for (const s of ['200.00', y, (await one(d, y)).code, '已保留', '没有作废', '客服']) await has(d, s, '草稿的说明'); ok(!(await d.has('我已转账，提交')), '还能提交'); if (name === 'App') { await d.p.goto(d.p.url().replace('TopUpPay', 'TopUp')); await d.wait(120); await has(d, '充值暂时停用', '改金额'); } eq((await list(a)).includes('20000 new'), true, '草稿状态 ' + await list(a)); eq((await orders(a)).length, 2, '多开了单');

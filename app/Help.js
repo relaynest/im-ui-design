@@ -5,7 +5,9 @@ class Component extends Page {
   renderVals() { return { ...this.ui(ACTS), ...this.vals() }; }
   vals() {
     const S = this.state, brand = 'var(--brand)';
-    return { brand };
+    /* 零钱关闭以后，已经转了钱的人从这里还能找到单号和附言 */
+    const left = !Feat.get('wallet') && TopUp.left();
+    return { brand, left: left && [K.title('没完结的充值'), left.slice(0, 2)] };
   }
 }
 

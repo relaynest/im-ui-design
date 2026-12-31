@@ -8,18 +8,21 @@ const eq = (a, b, m) => { if (a !== b) throw Error(m + '：应为 ' + JSON.strin
 module.exports = { test, eq, ok, APP, WEB };
 for (const f of require('fs').readdirSync(path.join(__dirname, 'cases')).sort()) require('./cases/' + f);
 
+/* 页面还在排队处理（data-busy）就再等等。在这边计时，后台标签页的计时器会被浏览器放慢 */
+const idle = async p => { for (let i = 0; i < 300; i++) { let on = true; try { on = await p.evaluate(() => document.documentElement.hasAttribute('data-busy')); } catch (e) { if (p.isClosed()) return; } if (!on) return; await new Promise(r => setTimeout(r, 25)); } };
 /* 页面小工具 */
 const kit = (p, ctx) => ({
   p, ctx, on: q => kit(q, ctx), // on：换到另一个标签页
-  open: q => p.goto(url(q)).then(() => p.waitForTimeout(120)),
-  tap: async (t, o = {}) => { const s = o.in ? p.locator(o.in) : p, exact = !o.has; for (const role of ['button', 'link', 'tab', 'radio', 'switch', 'checkbox']) { const l = s.getByRole(role, { name: t, exact }).locator('visible=true'); if (await l.count()) { await (o.first ? l.first() : l.last()).click({ force: (await l.last().getAttribute('aria-disabled')) === 'true' }); return p.waitForTimeout(o.wait || 60); } } throw Error('找不到按钮「' + t + '」'); },
-  css: (s, w = 60) => p.locator(s).locator('visible=true').first().click().then(() => p.waitForTimeout(w)),
+  open: q => p.goto(url(q)).then(() => kit(p, ctx).wait(120)),
+  tap: async (t, o = {}) => { const s = o.in ? p.locator(o.in) : p, exact = !o.has; for (const role of ['button', 'link', 'tab', 'radio', 'switch', 'checkbox']) { const l = s.getByRole(role, { name: t, exact }).locator('visible=true'); if (await l.count()) { await (o.first ? l.first() : l.last()).click({ force: (await l.last().getAttribute('aria-disabled')) === 'true' }); return kit(p, ctx).wait(o.wait || 60); } } throw Error('找不到按钮「' + t + '」'); },
+  css: (s, w = 60) => p.locator(s).locator('visible=true').first().click().then(() => kit(p, ctx).wait(w)),
   fill: (label, v) => p.getByLabel(label, { exact: true }).locator('visible=true').last().fill(v).then(() => p.waitForTimeout(30)),
   text: () => p.evaluate(() => document.body.innerText),
   has: async t => (await p.evaluate(() => document.body.innerText)).includes(t),
   /* 后台换成另一个演示身份，走演示面板：fin 财务主管、acc 财务、sup 系统管理员、ops 运营、cs 客服 */
   as: async who => { await kit(p, ctx).open('admin/AdmHome.html'); for (const t of ['演示', { fin: '陈立（财务主管）', acc: '许静（财务）', sup: '系统管理员', ops: '阿明（运营）', cs: '小何（客服）' }[who], '收起']) await kit(p, ctx).tap(t); },
-  wait: ms => p.waitForTimeout(ms),
+  /* 等一会儿；正在排队处理的（data-busy）等到有结果 */
+  wait: ms => p.waitForTimeout(ms).then(() => idle(p)),
   /* 元素是否完整落在屏幕里 */
   inView: async s => p.locator(s).locator('visible=true').first().evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }),
   noScroll: () => p.evaluate(() => { const e = document.scrollingElement; return [e.scrollWidth <= innerWidth + 1, e.scrollHeight <= innerHeight + 1]; }),

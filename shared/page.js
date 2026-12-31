@@ -33,14 +33,24 @@
   const inApp = /\/app\/[^/]*$/.test(location.pathname);
 
   /* ---------- 演示数据 ---------- */
+  const LOST = '没有保存成功，这次没有改动。请重试。', BUSY = '另一个窗口正在处理，这次没有改动，填的内容还在。请稍后再试。';
   const box = (area, key) => {
-    let data = {}, st = null, raw;
-    const load = () => { try { st = window[area]; const now = st.getItem(key) || '{}'; if (now === raw) return; data = JSON.parse(now) || {}; raw = now; } catch (e) { /* 浏览器不让存就只留在内存里 */ } };
+    let data = {}, st = null, raw, hold = false, dirty = false;
+    const load = () => { if (hold) return; try { st = window[area]; const now = st.getItem(key) || '{}'; if (now === raw) return; data = JSON.parse(now) || {}; raw = now; } catch (e) { /* 浏览器不让存就只留在内存里 */ } };
     load();
     return {
       get: (k, d) => (k in data ? data[k] : d),
-      set(k, v) { load(); if (v === undefined) delete data[k]; else data[k] = v; try { st.setItem(key, raw = JSON.stringify(data)); } catch (e) { /* 同上 */ } },
-      reset() { data = {}; raw = undefined; try { st.removeItem(key); } catch (e) { /* 同上 */ } }, load
+      set(k, v) { load(); if (v === undefined) delete data[k]; else data[k] = v; if (hold) { dirty = true; return; } try { st.setItem(key, raw = JSON.stringify(data)); } catch (e) { /* 同上 */ } },
+      reset() { data = {}; raw = undefined; try { st.removeItem(key); } catch (e) { /* 同上 */ } }, load,
+      /* fn 里不管写几项，最后合成一次写入。fn 返回 false 或 { no: 原因 }、出错、存不进去，一项都不写。返回 [结果, 这一次的记号] */
+      whole(fn) {
+        load(); const was = raw || '{}'; let r, id = '', done = false; hold = true; dirty = false;
+        try {
+          r = fn();
+          if (dirty && r !== false && !(r && r.no)) { id = data.tick = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); const now = JSON.stringify(data); try { st.setItem(key, now); } catch (e) { return [{ no: LOST }, '']; } raw = now; done = true; }
+          return [r, id];
+        } finally { hold = false; if (dirty && !done) data = JSON.parse(was); }
+      }
     };
   };
   const store = box('localStorage', 'im-ui-demo'), mem = box('sessionStorage', 'im-ui-demo');
@@ -60,9 +70,38 @@
     later(fn, ms) { const id = sample.id(); return setTimeout(() => sample.run(id, fn), ms); }
   };
   /* 品牌换了：没关的弹窗、填了一半的内容都属于上一个品牌，这一页重新开始，免得确认到另一个品牌里。别的标签页整页重新打开 */
-  const sampled = () => { if (!page || page.at === sample.id()) return; page.at = sample.id(); page.stack = []; page.moved(); };
+  const sampled = () => { if (!page || page.at === sample.id()) return; page.at = sample.id(); page.stack = []; applyLook(); page.moved(); };
   /* 这一页打开以后品牌已经换了，但还没来得及刷新：这一下点击不算数，先刷新 */
   const stale = () => { if (!page || page.at === sample.id()) return false; location.reload(); return true; };
+
+  /* ---------- 几个窗口排队改 ----------
+   * Page.turn(fn) 轮到自己才执行 fn：重新读最新的数据，核对和写入都在 fn 里做，几项一起写进去；写完稍等再读一遍，确认没有被别的窗口盖掉，才把 fn 的结果交出来。
+   * fn 要同步，返回 false 或 { no: 原因 } 就是没办成，一项都不写。排不上、存不进、品牌换了，也返回 { no }。返回 Promise；在另一个 turn 里面调用时直接执行。
+   * 排队用浏览器的 Web Locks。没有的浏览器退一步：先占位再看是不是自己，占不到就不办（Page.solo 为真，后台提示只用一个窗口）。
+   * 这是本地演示的做法。真实系统要靠服务端的事务，不能照搬。 */
+  const locks = navigator.locks, KEEP = 50, nap = ms => new Promise(r => setTimeout(r, ms));
+  let inside = false, busy = 0;
+  async function commit(fn, brand) {
+    for (let i = 0; i < 3; i++) {
+      store.load(); if (sample.id() !== brand) return { no: '示例品牌刚刚换了，这次没有改动。' };
+      const [r, id] = store.whole(() => { inside = true; try { return fn(); } finally { inside = false; } });
+      if (!id) return r;
+      await nap(KEEP); store.load(); if (store.get('tick') === id) return r;
+    }
+    return { no: LOST };
+  }
+  async function claim(work) {
+    const K = 'im-ui-demo-turn', me = Math.random().toString(36), st = window.localStorage, read = () => JSON.parse(st.getItem(K) || '{}'), t = read();
+    if (Date.now() - (t.at || 0) < 8000) return { no: BUSY };
+    st.setItem(K, JSON.stringify({ me, at: Date.now() })); await nap(300); if (read().me !== me) return { no: BUSY };
+    try { return await work(); } finally { if (read().me === me) st.removeItem(K); }
+  }
+  async function turn(fn) {
+    const brand = sample.id(), work = () => commit(fn, brand), stop = new AbortController(), t = setTimeout(() => stop.abort(), 5000); root.toggleAttribute('data-busy', ++busy > 0);
+    try { return await (locks ? locks.request('im-ui-demo', { signal: stop.signal }, () => { clearTimeout(t); return work(); }) : claim(work)); }
+    catch (e) { if (e.name === 'AbortError') return { no: BUSY }; if (!(e instanceof DOMException)) setTimeout(() => { throw e; }); return { no: LOST }; }
+    finally { clearTimeout(t); root.toggleAttribute('data-busy', --busy > 0); }
+  }
 
   const q0 = new URLSearchParams(location.search);
   /* 网页版字号：整体放大。放大后能用的地方变小，高度（--zoom）和断点（data-w、data-h）都按能用的尺寸算，输入栏才不会被挤出屏幕 */
@@ -89,7 +128,7 @@
     // 没核定的设计提案默认不显示：带 data-p 的入口要在演示面板或总览里打开「设计提案」才出现
     (q0.get('proposal') === '1' || store.get('feat', {}).proposal) ? root.setAttribute('data-pro', '') : root.removeAttribute('data-pro');
     // 后台关掉的功能：带 data-f 的入口隐藏
-    const feat = store.get('feat', {}); root.setAttribute('data-off', Object.keys(feat).filter(k => feat[k] === false).join(' '));
+    const feat = store.get('feat', {}); root.setAttribute('data-off', Object.keys(feat).filter(k => feat[k] === false).concat(sample.of(store, 1).get('params', {}).wallet === '关闭' ? 'wallet' : []).join(' ')); // 「参数设置」里的零钱总开关也算，甲、乙分开
     const fs = +(q0.get('fs') || store.get('fs', 1));
     if (inApp && fs !== 1) root.style.setProperty('--fs', fs); else root.style.removeProperty('--fs');
   }
@@ -307,7 +346,7 @@
   }
   function onKey(e) {
     if (e.isComposing) return;
-    const top = topDialog(); if (!top) return;
+    const top = topDialog(); if (!top) return; if (e.key === 'Escape' && page && page.run_) return e.preventDefault(); // 正在处理，等结果
     if (e.key === 'Tab') {
       if (document.activeElement && document.activeElement.closest('.k-demo')) return;
       const l = stops(top), at = document.activeElement, i = l.indexOf(at), to = !l.length ? top : e.shiftKey ? (i <= 0 ? l[l.length - 1] : null) : i === l.length - 1 || (i < 0 && at !== top) ? l[0] : null;
@@ -373,6 +412,7 @@
      * ask('key', { title, text, ok, danger, input, opts, sel, go, info, fn, toast })
      * 样式在各页 HTML 末尾的 role="dialog" 和 role="status" 两段。
      * power：后台权限名，打开和确认时都查；old()：返回一句话表示内容已经变了，不执行 fn。
+     * 带 power 或 turn 的，确认后先排队（Page.turn），轮到了再查一遍 power 和 old，才执行 fn 和 log，几项一起生效。fn 返回 { no: 原因 } 就是没办成；办成了才执行 done、出 toast。
      * App 端：带 opts 时从底部弹出；网页和后台（centerDialog = true）：总在中间。 */
     say(t) {
       clearTimeout(this.tm);
@@ -380,6 +420,8 @@
       this.tm = setTimeout(() => this.setState(s => ({ u: { ...(s.u || {}), toast: '' } })), 2200);
     }
     ask(k, d) { if (d.power && !Adm.can(d.power)) d = this.no_(Adm.deny); this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
+    /* 排队办一件事，办完把结果给 done。上一件还没结果时，再点不算 */
+    turn(fn, done) { if (this.run_) return; this.run_ = true; Page.turn(fn).then(r => { this.run_ = false; if (done) done(r); this.forceUpdate(); Page.flush(); }); }
     no_(text) { return { title: '没有生效', text, info: true }; }
     componentWillUnmount() { clearTimeout(this.tm); }
     ui(A) {
@@ -391,26 +433,26 @@
         if ('val' in a) r['v_' + k] = V[k] ?? a.val;
       });
       const end = v => {
-        const no = d.power && !Adm.can(d.power) ? Adm.deny : d.old && d.old(); if (no) return put({ d: this.no_(no), err: '' });
+        const stop = () => (d.power && !Adm.can(d.power) ? Adm.deny : d.old && d.old()), off = no => put({ d: this.no_(no), err: '' }), no = stop(); if (no) return off(no);
         const t = String(v ?? '').trim();
         if (d.input && !d.opt && !t) return put({ err: d.need || '请先填写' });
         if (d.num) { const x = K.money(t), no = K.moneyErr(x); if (no) return put({ err: no }); v = x; }
         const bad = d.bad && d.bad(t); if (bad) return put({ err: bad }); // 自定义检查：返回提示文字就不关弹窗
-        put({ d: null, err: '', v: { ...V, [u.k]: v } });
-        if (d.fn) d.fn(v, u.sel);
-        if (d.log) Adm.log(...(typeof d.log === 'function' ? d.log(v, u.sel) : d.log)); // 后台：记一条操作日志
-        if (d.toast) this.say(d.toast.replace('%s', v));
+        const go = () => { put({ d: null, err: '', v: { ...V, [u.k]: v } }); const r = d.fn && d.fn(v, u.sel); if (r && r.no) return r; if (d.log) Adm.log(...(typeof d.log === 'function' ? d.log(v, u.sel) : d.log)); }; // log：后台记一条操作日志
+        const end = () => { if (d.done) d.done(v); if (d.toast) this.say(d.toast.replace('%s', v)); };
+        if (!d.power && !d.turn) { go(); return end(); }
+        this.forceUpdate(); this.turn(() => { const no = stop(); return no ? { no } : go(); }, r => (r && r.no ? off(r.no) : end()));
       };
       if (window.K && K.nav) r.nav = K.nav(this);
       if (window.Adm) { r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.here; r.cant = !r.can; }
-      const o = d && d.opts, sheet = o && !web;
+      const o = d && d.opts, sheet = o && !web, wait = !!this.run_;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',
         input: !!(d && d.input), val: u.val ?? '', ph: d ? d.ph || '' : '', onVal: e => put({ val: e.target.value, err: '' }), err: u.err || '',
         hasSel: !!(d && d.sel), sel: u.sel || '', sels: d && d.sel ? d.sel : [], onSel: e => put({ sel: e.target.value }),
         hasOpts: !!o, opts: (o || []).map(t => ({ t, m: t === u.val ? '✓' : '', c: d.red && d.red.includes(t) ? 'var(--danger-text)' : 'var(--ink)', go: () => end(t) })),
-        showOk: !!d && !o && !d.go && !d.info, showGo: !!(d && d.go), goHref: d && d.go ? d.go : '#', ok: d ? d.ok || '确定' : '', no: d && d.info ? '知道了' : '取消', okBg: d && d.danger ? 'var(--danger)' : 'var(--brand)',
-        close: () => put({ d: null, err: '' }), yes: () => end(u.val)
+        showOk: !!d && !o && !d.go && !d.info, showGo: !!(d && d.go), goHref: d && d.go ? d.go : '#', ok: d ? wait ? '处理中…' : d.ok || '确定' : '', no: d && d.info ? '知道了' : '取消', okBg: d && d.danger ? 'var(--danger)' : 'var(--brand)',
+        close: () => this.run_ || put({ d: null, err: '' }), yes: () => this.run_ || end(u.val)
       };
       return r;
     }
@@ -443,6 +485,8 @@
   };
 
   Page.store = store;
+  Page.turn = fn => (inside ? fn() : turn(fn));
+  Page.solo = !locks;
   Page.mem = mem;
   Page.sample = sample;
   Page.look = applyLook;

@@ -18,20 +18,20 @@ class Component extends Page {
   layers = { ...Pay.layers,
     who() { return K.sheet(this, { title: '转账给谁', body: K.cells(Chats.P.map(p => ({ t: p.n, s: '账号 ' + p.acc, img: p.i, go: () => Pay.open(this, { k: p.k, kind: 'tr' }) }))) }); },
     up() {
-      const S = this.state.up, set = o => this.setState(s => ({ up: { ...s.up, ...o } })), fen = Pay.fen(S.a), quit = () => this.close(), see = id => { TopUp.at(id); set({ id, a: '500', ed: 0, e: '' }); };
+      const S = this.state.up, set = o => this.setState(s => ({ up: { ...s.up, ...o } })), fen = Pay.fen(S.a), quit = () => this.close(), soon = TopUp.soon() && K.tip(TopUp.soon(), 'wait'), see = id => { TopUp.at(id); set({ id, a: '500', ed: 0, e: '' }); };
       const say = w => K.sheet(this, { title: '充值', body: K.state({ kind: 'wait', t: w.t, s: w.go === 'help' ? w.s + '客服在手机 App 的「帮助」里。' : w.s, more: w.o && h('div', { style: 'align-self:stretch;margin-top:6px;text-align:left' }, K.kv(TopUp.rows(w.o))) }), foot: [w.again && K.btn('另开一笔', () => see(''), 'plain'), w.go === 'help' ? K.btn('知道了', quit) : w.go === 'bills' ? K.btn(w.b, 'WebBills.html') : K.btn(w.b, () => see(w.id || ''))] });
       if (!S.id || S.ed) {
         const w = S.id ? TopUp.why(TopUp.get(S.id), 'edit') : TopUp.closed(); if (w) return say(w);
-        const go = () => { const r = fen ? TopUp.make(fen, TopUp.here() || S.id) : { e: K.moneyErr(S.a) }; if (r.stop) return set({ e: '' }); if (r.e) return set({ e: r.e }); TopUp.at(r.o.id); set({ id: r.o.id, ed: 0, e: '' }); };
-        return K.sheet(this, { title: '充值到零钱', body: [K.moneyField({ label: '充值金额（元）', value: S.a, on: a => set({ a, e: '' }), err: S.e, enter: go }), K.note('转到平台收款账户，财务核对后存入零钱。')], foot: K.btn('下一步', go) });
+        const go = () => { if (!fen) return set({ e: K.moneyErr(S.a) }); this.turn(() => TopUp.make(fen, TopUp.here() || S.id), r => { if (r.stop) return set({ e: '' }); if (r.e || r.no) return set({ e: r.e || r.no }); TopUp.at(r.o.id); set({ id: r.o.id, ed: 0, e: '' }); }); };
+        return K.sheet(this, { title: '充值到零钱', body: [soon, K.moneyField({ label: '充值金额（元）', value: S.a, on: a => set({ a, e: '' }), err: S.e, enter: go }), K.note('转到平台收款账户，财务核对后存入零钱。')], foot: K.btn('下一步', go) });
       }
       const o = TopUp.get(S.id), done = TopUp.sent(o), w = TopUp.why(o, done ? 'done' : 'pay'), E = o && TopUp.END[o.st]; if (w) return say(w);
       if (E) return K.sheet(this, { title: '充值结果', body: [K.state({ kind: o.st === 'ok' ? 'ok' : 'bad', icon: o.st === 'ok' ? 'check' : 'close', t: E[0], s: E[1] }), K.kv(TopUp.result(o))], foot: [o.st === 'rej' && K.btn('重新充值', () => see(''), 'plain'), K.btn('知道了', quit)] });
       const row = [['附言', h('b', {}, o.code)], ['单号', o.id]];
       if (done) return K.sheet(this, { title: '已提交', body: [K.state({ kind: 'wait', icon: 'clock', t: '等财务核对', s: '核对后存入零钱，会在「支付助手」通知你。' }), K.kv([['充值金额', K.yuan(o.fen) + ' 元'], ...row])], foot: K.btn('知道了', quit) });
       /* 每一步都先读最新状态：在别处改过金额、撤回或提交过，上面会换成说明，这里就不再往下走 */
-      const send = () => { const x = TopUp.get(S.id); if (x && x.st === 'new' && !x.pic) return set({ e: '请先上传转账截图' }); TopUp.submit(S.id); set({ e: '' }); };
-      return K.sheet(this, { title: '转账并上传凭证', w: 460, body: [h('div.pay-amt', {}, '¥ ', K.yuan(o.fen)), K.kv([['银行', '[后台填写收款银行]'], ['户名', '[后台填写公司户名]'], ['账号', '0000 0000 0000 0000'], ...row]), K.note('用你本人的银行卡转。附言一定要写，财务靠它找到你的钱。'), K.btn(o.pic ? '转账截图已上传，点一下可换' : '上传转账截图', () => { TopUp.pic(S.id); set({ e: '' }); }, 'plain'), K.err(S.e)], foot: [K.btn('返回修改', () => set({ ed: 1, a: TopUp.text(o.fen), e: '' }), 'plain'), K.btn('我已转账，提交', send)] });
+      const send = () => { const x = TopUp.get(S.id); if (x && x.st === 'new' && !x.pic) return set({ e: '请先上传转账截图' }); this.turn(() => TopUp.submit(S.id), r => set({ e: (r && r.no) || '' })); };
+      return K.sheet(this, { title: '转账并上传凭证', w: 460, body: [soon, h('div.pay-amt', {}, '¥ ', K.yuan(o.fen)), K.kv([['银行', '[后台填写收款银行]'], ['户名', '[后台填写公司户名]'], ['账号', '0000 0000 0000 0000'], ...row]), K.note('用你本人的银行卡转。附言一定要写，财务靠它找到你的钱。'), K.btn(o.pic ? '转账截图已上传，点一下可换' : '上传转账截图', () => this.turn(() => TopUp.pic(S.id), r => set({ e: (r && r.no) || '' })), 'plain'), K.err(S.e)], foot: [K.btn('返回修改', () => set({ ed: 1, a: TopUp.text(o.fen), e: '' }), 'plain'), K.btn('我已转账，提交', send)] });
     },
     wd() {
       const S = this.state.wd, set = o => this.setState(s => ({ wd: { ...s.wd, ...o } })), quit = () => this.close(), fen = Pay.fen(S.a), a = P.acc(S.k || 'card'), r = P.req();
