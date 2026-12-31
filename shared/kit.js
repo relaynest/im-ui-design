@@ -148,6 +148,9 @@
   Object.defineProperties(Adm, Object.getOwnPropertyDescriptors({
     can: k => !Page.mem.get('gate', '') && POWER[k].includes(Adm.id()),
     get deny() { return Page.mem.get('gate', '') ? '登录状态已经变了，这次没有改动。请重新登录后再试。' : '现在的身份是' + Adm.name + '，没有这项权限。这次没有改动。'; },
+    /* 点确认的人和轮到时的人是不是同一个。不是就返回一句话：两个人都有权限也不能接着办，免得记到后一个人名下 */
+    other: who => (who === Adm.id() ? '' : '操作的人换了：点的时候是' + STAFF[who][0] + '，现在是' + Adm.name + '。这次没有改动，请现在的人重新核对、重新确认。'),
+    staff: id => STAFF[id][0].split('（')[0],
     /* 这一页的按钮出不出现；不是资金页的都出现 */
     get here() { const k = here(); return !k || Adm.can(k); },
     /* 资金页顶上的一句说明，有权限时不出现 */
