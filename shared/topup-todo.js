@@ -12,14 +12,14 @@
 (function () {
   const av = n => '../assets/avatars/' + n + '.svg', T = Page.sample.of(Page.store), MINE = 'CZ20261228103512044';
   const D = [
-    { k: 1, n: '宁远', i: av('koi'), s: '12-28 10:35', a: '500.00', code: 'CZ4817', f: '附言对得上', name: '宁＊，和实名一致', card: '银行卡 6021', old: '6 笔，都正常', tip: '没有异常', id: MINE },
-    { k: 2, n: '李文博', i: av('mountain'), s: '12-28 09:52', a: '2,000.00', code: '没有写', risk: 1, f: '没写附言', name: '李＊＊，和实名一致', card: '银行卡 2205', old: '1 笔异常', tip: '没写附言，请按户名和金额在银行流水里找', id: 'CZ20261228095214731' },
-    { k: 3, n: '周建', i: av('sail'), s: '12-28 09:30', a: '20,000.00', code: 'CZ4802', f: '附言对得上', name: '周＊，和实名一致', card: '银行卡 1175', old: '4 笔，都正常', tip: '没有异常', id: 'CZ20261228093026418' },
-    { k: 4, n: 'Ahmad Faiz', i: av('sail'), s: '12-28 09:18', a: '800.00', code: 'CZ4799', risk: 1, f: '付款人不同', name: '陈＊＊，和实名不一致', card: '银行卡 5580', old: '2 笔，都正常', tip: '付款人不是本人，应该退回', id: 'CZ20261228091841205' },
-    { k: 5, n: '林晓雨', i: av('cat'), s: '12-28 09:05', a: '300.00', code: 'CZ4791', f: '附言对得上', name: '林＊＊，和实名一致', card: '银行卡 5518', old: '9 笔，都正常', tip: '没有异常', id: 'CZ20261228090533862' }
+    { k: 1, u: 'ningyuan_88', n: '宁远', i: av('koi'), s: '12-28 10:35', a: '500.00', code: 'CZ4817', f: '附言对得上', name: '宁＊，和实名一致', card: '银行卡 6021', old: '6 笔，都正常', tip: '没有异常', id: MINE },
+    { k: 2, u: 'liwenbo_88', n: '李文博', i: av('mountain'), s: '12-28 09:52', a: '2,000.00', code: '没有写', risk: 1, f: '没写附言', name: '李＊＊，和实名一致', card: '银行卡 2205', old: '1 笔异常', tip: '没写附言，请按户名和金额在银行流水里找', id: 'CZ20261228095214731' },
+    { k: 3, u: 'laozhou', n: '周建', i: av('sail'), s: '12-28 09:30', a: '20,000.00', code: 'CZ4802', f: '附言对得上', name: '周＊，和实名一致', card: '银行卡 1175', old: '4 笔，都正常', tip: '没有异常', id: 'CZ20261228093026418' },
+    { k: 4, u: 'ahmadfaiz', n: 'Ahmad Faiz', i: av('sail'), s: '12-28 09:18', a: '800.00', code: 'CZ4799', risk: 1, f: '付款人不同', name: '陈＊＊，和实名不一致', card: '银行卡 5580', old: '2 笔，都正常', tip: '付款人不是本人，应该退回', id: 'CZ20261228091841205' },
+    { k: 5, u: 'xiaoyu_lin', n: '林晓雨', i: av('cat'), s: '12-28 09:05', a: '300.00', code: 'CZ4791', f: '附言对得上', name: '林＊＊，和实名一致', card: '银行卡 5518', old: '9 笔，都正常', tip: '没有异常', id: 'CZ20261228090533862' }
   ].map(r => ({ ...r, fen: K.fen(r.a.replace(/,/g, '')) }));
   const box = () => { T.load(); return T.get('adm-topup', { done: {}, used: ['B771204418820'] }); }, plain = x => String(x || '').replace(/\s/g, '').toUpperCase();
-  const mine = o => ({ k: o.id, id: o.id, n: '宁远', i: av('koi'), s: TopUp.time(o), a: K.yuan(o.fen), fen: o.fen, code: o.code, f: '还没核对', name: '实名是宁＊，请和流水核对', card: '以银行流水为准', old: '6 笔，都正常', tip: '用户刚提交，还没核对流水' });
+  const mine = o => ({ k: o.id, id: o.id, u: 'ningyuan_88', n: '宁远', i: av('koi'), s: TopUp.time(o), a: K.yuan(o.fen), fen: o.fen, code: o.code, f: '还没核对', name: '实名是宁＊，请和流水核对', card: '以银行流水为准', old: '6 笔，都正常', tip: '用户刚提交，还没核对流水' });
   const all = () => TopUp.all().slice().reverse();
   const WAS = { done: '这笔刚刚已经在别处处理过，这次没有改动。请重新核对。', off: '用户刚刚撤回了这笔充值，这次没有改动。请重新核对。' };
   const Todo = window.Todo = {

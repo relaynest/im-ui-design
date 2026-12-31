@@ -9,7 +9,7 @@ const read = k => js(k, () => { Page.store.load(); const r = Payout.req(), w = P
 const same = (v, was, m) => eq(JSON.stringify([v.st, v.bal, v.bill, v.n, v.done]), JSON.stringify([was.st, was.bal, was.bill, was.n, was.done]), m);
 const toPay = async (k, n = NY) => { await k.open(W); await part(k, '待打款'); await pick(k, n); };
 /* 宁远 500 元走到待打款 */
-const begin = async k => { await k.as('fin'); await k.open(W); await pick(k, NY); await press(k, '通过，转去打款'); await toPay(k); };
+const begin = async k => { await k.as('fin'); await k.open(W); await pick(k, NY); await press(k, '审核通过'); await toPay(k); };
 /* 用这个流水号打款，没收到结果，再按单号查：系统里没有记上 */
 const lost = async (k, no, check = 1) => { await slot(k, '付款流水号').fill(no); if (await btn(k, '上传付款回单').count()) await press(k, '上传付款回单'); await press(k, '已经转好，确认打款'); if (await tick(k).count()) await tick(k).check(); await set(k, { net: 'lost' }); await press(k, '确认打款'); await k.wait(60); if (check) await press(k, '按单号查结果'); };
 /* 停在最后一下之前，核对已经勾上。x：退回，或换一个流水号打款 */
@@ -36,7 +36,7 @@ test('十六轮F1 绕过弹窗：没有核对、拿别的动作、别的流水�
 
 /* ---------- F2 充值排队换人 ---------- */
 const T = 'admin/AdmTopup.html', ME = 'CZ20261228103512044', state = k => js(k, () => { Page.store.load(); return JSON.stringify([Todo.rows().map(r => r.id), Acct.bal(), Acct.bills().length, Page.sample.of(Page.store).get('adm-topup', 0), Adm.logs().length]); });
-const fill = async (k, no = 'SIM-IN-1') => { await k.open(T); const i = k.p.locator('main input:not([type=checkbox])'); await i.nth(0).fill(no); await i.nth(1).fill('500'); await k.p.locator('main input[type=checkbox]').first().check(); await k.p.locator('main').getByRole('button', { name: IN[0], exact: true }).click(); await k.wait(40); return k.p.locator(DLG).getByRole('button', { name: IN[1] }); }, IN = ['存入零钱', '存入零钱'];
+const fill = async (k, no = 'SIM-IN-1') => { await k.open(T); const i = k.p.locator('main input:not([type=checkbox])'); await i.nth(0).fill(no); await i.nth(1).fill('500'); await k.p.locator('main input[type=checkbox]').first().check(); await k.p.locator('main').getByRole('button', { name: IN[0], exact: true }).click(); await k.wait(40); return k.p.locator(DLG).getByRole('button', { name: IN[1] }); }, IN = ['核对入账', /^确认存入/];
 const deny = async k => { await k.open(T); await k.p.locator('main').getByRole('button', { name: '驳回', exact: true }).click(); await k.wait(40); return btn(k, '确认驳回'); };
 for (const [x, go] of [['存入', fill], ['驳回', deny]]) for (const to of ['acc', 'cs']) for (const [how, init] of TWO) test('十六轮F2 充值' + x + '排队时换成' + (to === 'acc' ? '另一名财务' : '客服') + '：停下，单子、余额、账单、待办、流水号、日志都不变（' + how + '）', WEB, async k => {
   await k.as('fin'); await k.open(T); const a = await tab(k, null, init), B = await go(a), was = await state(k); await hold(k); await front(a); await B.click(); await still(a); await js(k, v => Adm.set(v), to); await let_(k); await a.wait(150); await has(a, to === 'acc' ? '换了' : '没有这项权限', '说明'); eq(await state(a), was, '动了'); ok(!(await a.has('已存入')) && !(await a.has('已处理')), '说了办成');

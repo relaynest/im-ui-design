@@ -9,19 +9,19 @@ const CS = '小何（客服）', SUP = '系统管理员', ACC = 'liu_dashan', ID
 
 /* ---------- 01 身份 ---------- */
 test('四轮01 客服从菜单、详情页、直接打开地址，都进不了群好友权限，身份不变', WEB, async k => {
-  await k.open('admin/AdmUser.html'); await demo(k, '乙'); eq(await me(k), CS, '开始的身份'); await js(k, () => Friend.grant('gao', true, '系统管理员')); await k.open('admin/AdmUser.html?clean=1');
+  await k.open('admin/AdmUser.html?id=gaoshou_z'); await demo(k, '乙'); eq(await me(k), CS, '开始的身份'); await js(k, () => Friend.grant('gao', true, '系统管理员')); await k.open('admin/AdmUser.html?id=gaoshou_z&clean=1');
   const card = await k.p.locator('.k-card:has-text("直接加好友授权")').innerText(); ok(card.includes('由系统管理员处理'), '没有引导'); ok(!/已授权|没有授权/.test(card), '客服看到了授权状态'); eq(await k.p.locator('main a[href="AdmFriend.html"], nav a[href="AdmFriend.html"]').count(), 0, '还有入口');
   await k.open('admin/AdmFriend.html?clean=1'); eq(await me(k), CS, '直接打开后身份变了'); ok(await k.has('没有权限看这一页'), '没有拦住'); ok(!(await k.has('高手张')) && !(await k.has('授权记录')), '看到了授权资料'); eq(await k.p.locator('main [role=switch]').count(), 0, '还能改默认');
   for (const f of ['AdmHome', 'AdmRoles', 'AdmLogs', 'AdmWithdraw', 'AdmAudit', 'AdmUsers']) { await k.open('admin/' + f + '.html?clean=1'); eq(await me(k), CS, f + ' 的身份'); }
 });
 test('四轮01 在演示面板换成系统管理员后能授权和收回，记录写当时的身份', WEB, async k => {
-  await k.open('admin/AdmUser.html'); await demo(k, '乙', SUP); eq(await me(k), SUP, '页头'); ok((await k.p.locator('.k-card:has-text("直接加好友授权")').innerText()).includes('没有授权'), '管理员看不到状态'); ok(await k.p.locator('nav a:has-text("群好友权限")').count(), '菜单没有入口');
-  await k.tap('去群好友权限', { wait: 200 }); eq(await me(k), SUP, '跳转后身份变了'); await k.css('tr:has-text("高手张") button:has-text("授权")'); await k.tap('授权'); const log = () => k.p.locator('table').last().innerText(); ok((await log()).includes(SUP), '记录没有身份'); await k.css('tr:has-text("高手张") button:has-text("收回")'); await k.tap('收回'); ok((await log()).includes('收回'), '没有收回记录');
+  await k.open('admin/AdmUser.html?id=gaoshou_z'); await demo(k, '乙', SUP); eq(await me(k), SUP, '页头'); ok((await k.p.locator('.k-card:has-text("直接加好友授权")').innerText()).includes('没有授权'), '管理员看不到状态'); ok(await k.p.locator('nav a:has-text("群内加好友权限")').count(), '菜单没有入口');
+  await k.tap('去给授权', { wait: 200 }); eq(await me(k), SUP, '跳转后身份变了'); await k.css('tr:has-text("高手张") button:has-text("授权")'); await k.tap('授权'); const log = () => k.p.locator('table').last().innerText(); ok((await log()).includes(SUP), '记录没有身份'); await k.css('tr:has-text("高手张") button:has-text("收回")'); await k.tap('收回'); ok((await log()).includes('收回'), '没有收回记录');
   await k.p.reload(); await k.wait(120); eq(await me(k), SUP, '刷新后身份变了'); await demo(k, CS); ok(await k.has('没有权限看这一页') && !(await k.has('高手张')), '换回客服还能看'); await demo(k, SUP); ok((await log()).includes('高手张'), '记录没了');
 });
 test('四轮01 确认时被降权：授权、收回、改默认都不生效', WEB, async k => {
   await k.open('admin/AdmFriend.html'); await demo(k, '乙', SUP); await js(k, () => Friend.grant('meng', true, '系统管理员')); await k.p.reload(); await k.wait(100); const n = () => js(k, () => Friend.logs().length), was = await n();
-  await k.css('tr:has-text("高手张") button:has-text("授权")'); const b = await tab(k, WEB); await b.open('admin/AdmUser.html'); await demo(b, CS); await k.p.bringToFront(); await k.wait(80); ok((await dlg(k)).includes('你现在不能授权') && (await dlg(k)).includes(CS), '弹窗没有跟着变'); await k.tap('知道了'); eq(await js(k, () => Friend.granted('gao')), false, '还是授权了');
+  await k.css('tr:has-text("高手张") button:has-text("授权")'); const b = await tab(k, WEB); await b.open('admin/AdmUser.html?id=gaoshou_z'); await demo(b, CS); await k.p.bringToFront(); await k.wait(80); ok((await dlg(k)).includes('你现在不能授权') && (await dlg(k)).includes(CS), '弹窗没有跟着变'); await k.tap('知道了'); eq(await js(k, () => Friend.granted('gao')), false, '还是授权了');
   // 没收到通知的旧页面，提交时也要重新读身份
   const c = await tab(k, WEB, () => addEventListener('storage', e => e.stopImmediatePropagation(), true)), sup = async () => { await js(k, () => Adm.set('sup')); await c.open('admin/AdmFriend.html?clean=1'); await c.p.bringToFront(); }, drop = () => js(k, () => Adm.set('cs'));
   await sup(); await c.css('tr:has-text("高手张") button:has-text("授权")'); await drop(); await c.tap('授权'); ok(await c.has('没有保存'), '授权没拦住'); eq(await js(c, () => Friend.granted('gao')), false, '授权生效了');
@@ -29,7 +29,7 @@ test('四轮01 确认时被降权：授权、收回、改默认都不生效', WE
   await sup(); await drop(); await c.p.getByRole('switch', { name: '默认禁止互相加好友' }).click(); await c.wait(60); ok(await c.has('没有保存'), '改默认没拦住'); eq(await js(c, () => Friend.def()), true, '默认被改了'); eq(await n(), was, '多了记录');
 });
 test('四轮01 其他后台页的操作记录也写当时的身份', WEB, async k => {
-  await k.open('admin/AdmImport.html'); await demo(k, '阿明（运营）'); eq(await me(k), '阿明（运营）', '页头'); await k.open('admin/AdmLines.html?clean=1'); eq(await me(k), '阿明（运营）', '换页后'); await k.open('admin/AdmAudit.html?clean=1'); await k.fill('用户或群', '高手张'); await k.p.getByLabel(/原因/).last().fill('核对投诉内容'); await k.p.locator('main .k-btn').last().click(); await k.wait(650); await k.tap('查询记录'); ok((await k.p.locator('tbody tr').first().innerText()).includes('阿明（运营）'), '记录的身份不对');
+  await k.open('admin/AdmImport.html'); await demo(k, SUP); eq(await me(k), SUP, '页头'); await k.open('admin/AdmLines.html?clean=1'); eq(await me(k), SUP, '换页后'); await k.open('admin/AdmAudit.html?clean=1'); await k.fill('用户或群', '高手张'); await k.p.getByLabel(/原因/).last().fill('核对投诉内容'); await k.p.locator('main .k-btn').last().click(); await k.wait(650); await k.tap('查询记录'); ok((await k.p.locator('tbody tr').first().innerText()).includes(SUP), '记录的身份不对');
 });
 
 /* ---------- 02 示例品牌 ---------- */

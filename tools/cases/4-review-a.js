@@ -21,7 +21,7 @@ test('复审01 打完一笔自动跳到下一笔，不带上一笔的凭据', WE
 });
 test('复审01 换单后收款码要重新看，勾选要重新勾', WEB, async k => {
   await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await pick(k, '周建'); await k.tap('查看收款码', { wait: 500 }); for (const l of await k.p.locator('.k-agree input').all()) await l.click();
-  await pick(k, 'Tan Wei Ming'); ok(await k.has('查看收款码') && !(await k.p.locator('.k-agree').count()), '新单沿用了看码状态'); await pick(k, '周建'); await k.tap('通过，转去打款'); ok(await k.has('请先查看并核对收款码'), '回来后没有重新核对');
+  await pick(k, 'Tan Wei Ming'); ok(await k.has('查看收款码') && !(await k.p.locator('.k-agree').count()), '新单沿用了看码状态'); await pick(k, '周建'); await k.tap('审核通过'); ok(await k.has('请先查看并核对收款码'), '回来后没有重新核对');
   await k.tap('查看收款码', { wait: 500 }); eq(await k.p.locator('.k-agree input:checked').count(), 0, '旧勾选还在');
 });
 
@@ -29,21 +29,21 @@ test('复审01 换单后收款码要重新看，勾选要重新勾', WEB, async 
 const QR = '**/qr-receive.svg';
 test('复审02 收款码裂图：不能通过，重试成功后才能核对', WEB, async k => {
   let hit = 0; await k.p.route(QR, r => { hit++; return r.abort(); }); await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await pick(k, '周建'); await k.tap('查看收款码', { wait: 500 }); ok(hit, '没有请求图片');
-  ok(await k.has('图片没加载出来') && await k.has('重试'), '没有原因或重试'); eq(await k.p.locator('.k-agree').count(), 0, '还能勾选'); await k.tap('通过，转去打款'); ok(await k.has('收款码没有显示出来') && !(await k.has('已通过：周建')), '裂图还能通过');
-  await k.p.unroute(QR); await k.tap('重试', { wait: 500 }); ok(await k.p.locator('.po-code img').evaluate(e => e.naturalWidth > 0), '重试后没有图'); await k.tap('通过，转去打款'); ok(await k.has('请先核对姓名和渠道'), '重试后没有要求重新勾选');
-  for (const l of await k.p.locator('.k-agree input').all()) await l.click(); await k.tap('通过，转去打款'); ok(await k.has('已通过：周建'), '正常图不能通过');
+  ok(await k.has('图片没加载出来') && await k.has('重试'), '没有原因或重试'); eq(await k.p.locator('.k-agree').count(), 0, '还能勾选'); await k.tap('审核通过'); ok(await k.has('收款码没有显示出来') && !(await k.has('已通过：周建')), '裂图还能通过');
+  await k.p.unroute(QR); await k.tap('重试', { wait: 500 }); ok(await k.p.locator('.po-code img').evaluate(e => e.naturalWidth > 0), '重试后没有图'); await k.tap('审核通过'); ok(await k.has('请先核对姓名和渠道'), '重试后没有要求重新勾选');
+  for (const l of await k.p.locator('.k-agree input').all()) await l.click(); await k.tap('审核通过'); ok(await k.has('已通过：周建'), '正常图不能通过');
 });
 test('复审02 裂图同样拦住打款', WEB, async k => {
   await k.p.route(QR, r => r.abort()); await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await tab(k, '待打款'); await pick(k, 'Ahmad'); await k.fill('付款流水号', 'DEMO-1'); await k.tap('上传付款回单'); await k.tap('查看收款码', { wait: 500 }); await k.tap('已经转好，确认打款'); eq(await k.p.locator(DLG).count(), 0, '弹出了确认框'); ok(await k.has('请重试后再核对'), '没有提示');
 });
 test('复审02 过期、没权限都清掉旧确认', WEB, async k => {
   await k.as('fin'); await k.open('admin/AdmWithdraw.html'); await pick(k, '周建'); await k.tap('查看收款码', { wait: 500 }); for (const l of await k.p.locator('.k-agree input').all()) await l.click();
-  await demo(k, '已过期'); await k.tap('查看收款码', { wait: 700 }); ok(await k.has('图片链接过期了'), '没有过期说明'); await k.tap('通过，转去打款'); ok(await k.has('请重新获取后再核对') && !(await k.has('已通过')), '过期还能通过'); await k.tap('重新获取', { wait: 500 }); eq(await k.p.locator('.k-agree input:checked').count(), 0, '旧勾选还在');
-  await demo(k, '没有权限'); await k.tap('通过，转去打款'); ok(await k.has('没有权限看收款码，不能通过'), '无权还能通过');
+  await demo(k, '已过期'); await k.tap('查看收款码', { wait: 700 }); ok(await k.has('图片链接过期了'), '没有过期说明'); await k.tap('审核通过'); ok(await k.has('请重新获取后再核对') && !(await k.has('已通过')), '过期还能通过'); await k.tap('重新获取', { wait: 500 }); eq(await k.p.locator('.k-agree input:checked').count(), 0, '旧勾选还在');
+  await demo(k, '没有权限'); await k.tap('审核通过'); ok(await k.has('没有权限看收款码，不能通过'), '无权还能通过');
 });
 test('复审02 上一单的图片晚回来，不影响新单', WEB, async k => {
-  let n = 0; await k.p.route(QR, async r => { if (!n++) await new Promise(f => setTimeout(f, 900)); return r.continue().catch(() => {}); }); await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await pick(k, '周建'); await k.tap('查看收款码'); ok(await k.has('正在加载收款码'), '没有加载中'); await k.tap('通过，转去打款'); ok(await k.has('请等一下'), '加载中就能通过');
-  await pick(k, 'Tan Wei Ming'); await k.wait(1300); ok(await k.has('查看收款码') && !(await k.p.locator('.k-agree').count()), '旧图片打开了新单的核对'); await k.tap('通过，转去打款'); ok(await k.has('请先查看并核对收款码'), '新单没拦住');
+  let n = 0; await k.p.route(QR, async r => { if (!n++) await new Promise(f => setTimeout(f, 900)); return r.continue().catch(() => {}); }); await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await pick(k, '周建'); await k.tap('查看收款码'); ok(await k.has('正在加载收款码'), '没有加载中'); await k.tap('审核通过'); ok(await k.has('请等一下'), '加载中就能通过');
+  await pick(k, 'Tan Wei Ming'); await k.wait(1300); ok(await k.has('查看收款码') && !(await k.p.locator('.k-agree').count()), '旧图片打开了新单的核对'); await k.tap('审核通过'); ok(await k.has('请先查看并核对收款码'), '新单没拦住');
 });
 
 /* ---------- 03 金额 ---------- */
@@ -63,7 +63,7 @@ test('复审03 网页充值、提现，后台额度、调账、签到同一规�
   await k.open('web/WebWallet.html?clean=1'); for (const [b, l] of [['充值', '充值金额（元）'], ['提现', '提现金额（元）']]) { await k.tap(b); if (b === '提现' && !(await k.p.getByLabel(l).count())) { await k.tap('知道了'); continue; } await k.fill(l, '-60'); await k.tap('下一步'); eq(await k.p.getByLabel(l).inputValue(), '-60', b + ' 改了输入'); ok(await k.has('金额不能是负数'), b + ' 没有报错'); await k.tap('关闭'); }
   await k.as('fin'); await k.open('admin/AdmLimits.html?clean=1'); await k.fill('转账 单笔转账最多', '1e2'); await k.tap('保存', { has: 1 }); ok(await k.has('要填大于 0 的整数'), '额度没拦住'); eq(await k.p.getByLabel('转账 单笔转账最多').inputValue(), '1e2', '额度改了输入'); eq(await k.p.locator(DLG).count(), 0, '额度还能保存');
   await k.as('sup'); await k.open('admin/AdmCheckin.html?clean=1'); await k.fill('每天奖励', '1e1'); await k.tap('保存修改'); ok(await k.has('奖励要在 0.01 到 100 元之间'), '签到没拦住');
-  await k.as('fin'); await k.open('admin/AdmTopup.html?clean=1'); await k.p.locator('main input:not([type=checkbox])').first().fill('B99'); await k.p.locator('main input:not([type=checkbox])').nth(1).fill('12。5。0'); await k.tap('存入零钱'); ok(await k.has('小数点只能有一个'), '充值确认没拦住');
+  await k.as('fin'); await k.open('admin/AdmTopup.html?clean=1'); await k.p.locator('main input:not([type=checkbox])').first().fill('B99'); await k.p.locator('main input:not([type=checkbox])').nth(1).fill('12。5。0'); await k.tap('核对入账'); ok(await k.has('小数点只能有一个'), '充值确认没拦住');
 });
 
 /* ---------- 04 同一笔付款 ---------- */

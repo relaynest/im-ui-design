@@ -9,7 +9,7 @@ const read = k => js(k, () => { Page.store.load(); const o = {}; Payout.all().fo
 const DOES = ['通过提现', '驳回提现', '确认打款', '退回提现'], logs = (v, n) => v.logs.filter(l => l[3] === v.o[n].id).reverse(), acts = (v, n) => logs(v, n).filter(l => DOES.includes(l[2])).map(l => l[2] + '/' + l[1]).join(), ends = (v, n) => logs(v, n).filter(l => l[2] === '查看收款码').map(l => l[4].split('结果：')[1]).join('|');
 const bill = async (k, no, from) => { if (from) await slot(k, '从哪个账户打款').selectOption(from); await slot(k, '付款流水号').fill(no); if (await btn(k, '上传付款回单').count()) await press(k, '上传付款回单'); await press(k, '已经转好，确认打款'); };
 const GO = {
-  通过: async (k, n) => { await k.open(W); await pick(k, n); return btn(k, '通过，转去打款'); },
+  通过: async (k, n) => { await k.open(W); await pick(k, n); return btn(k, '审核通过'); },
   驳回: async (k, n) => { await k.open(W); await pick(k, n); await press(k, '驳回'); return btn(k, '确认驳回'); },
   打款: async (k, n, no = SLIP, from) => { await k.open(W); await part(k, '待打款'); await pick(k, n); await bill(k, no, from); return btn(k, '确认打款'); },
   退回: async (k, n) => { await k.open(W); await part(k, '待打款'); await pick(k, n); await press(k, '没转成功'); return btn(k, '退回零钱'); }
@@ -20,7 +20,7 @@ const hold = k => js(k, () => new Promise(on => navigator.locks.request('im-ui-d
 /* 这个窗口办一次，但没收到结果；net：lost 没有记上，late 记上了 */
 const lose = async (k, how, n, net = 'lost', no) => { const B = await GO[how](k, n, no); await js(k, v => Page.now.setState({ net: v }), net); await k.wait(20); await B.click(); await k.wait(100); await has(k, UNK, '没说没收到结果'); };
 const later = async k => { await press(k, '稍后再查'); }, demo = (k, o) => js(k, o => Page.now.setState(o), o).then(() => k.wait(30));
-const NO = ['已经转好，确认打款', '没转成功', '通过，转去打款', '驳回', '确认打款', '退回零钱'], locked = async (k, id, m) => { ok(await k.has('按单号查结果') && await k.has(id), m + '：没要求先查'); for (const t of NO) eq(await btn(k, t).count(), 0, m + '，还能点「' + t + '」'); };
+const NO = ['已经转好，确认打款', '没转成功', '审核通过', '驳回', '确认打款', '退回零钱'], locked = async (k, id, m) => { ok(await k.has('按单号查结果') && await k.has(id), m + '：没要求先查'); for (const t of NO) eq(await btn(k, t).count(), 0, m + '，还能点「' + t + '」'); };
 /* 单子、流水、余额、账单、数量都没动 */
 const same = (v, was, m) => eq(JSON.stringify([v.o, v.bal, v.bill, v.n]), JSON.stringify([was.o, was.bal, was.bill, was.n]), m);
 
@@ -86,7 +86,7 @@ for (const to of ['acc', 'cs']) test('十五轮02 看卡号、看收款码排队
   await begin(k, 0); const n = (await read(k)).logs.length, a = await tab(k, null, DEAF); await a.open(W); for (const [who, b, s] of [[NY, '显示完整卡号', '0000 0000 0000 6021'], [ZJ, '查看收款码', '渠道正确，图片清楚完整']]) { await js(k, () => Adm.set('fin')); await a.p.reload(); await a.wait(80); await pick(a, who); await hold(k); await front(a); await btn(a, b).click(); await still(a); await js(k, v => Adm.set(v), to); await let_(k); await a.wait(200); ok(!(await a.has(s)) && !(await a.p.locator('.po-code img').count()), b + ' 显示了'); await has(a, to === 'acc' ? '换了' : '没有这项权限', b); eq((await read(k)).logs.length, n, b + ' 记了日志'); }
 });
 test('十五轮02 看着收款资料时换成另一个财务：收起来，要自己重新看', WEB, async k => {
-  await begin(k, 0); const a = await tab(k); await a.open(W); await pick(a, NY); await press(a, '显示完整卡号'); ok(await a.has('0000 0000 0000 6021'), '没显示'); await js(k, () => Adm.set('acc')); await a.wait(60); ok(!(await a.has('0000 0000 0000 6021')), '卡号还在'); await js(k, () => Adm.set('fin')); await a.wait(60); await pick(a, ZJ); await press(a, '查看收款码'); await a.wait(200); for (const l of await a.p.locator('.k-agree input').all()) await l.click(); await js(k, () => Adm.set('acc')); await a.wait(60); eq(await a.p.locator('.po-code img').count(), 0, '收款码还在'); await a.tap('通过，转去打款'); ok(await a.has('请先查看并核对收款码'), '用别人的核对通过了'); eq((await read(a)).o[ZJ].st, 'a', '状态');
+  await begin(k, 0); const a = await tab(k); await a.open(W); await pick(a, NY); await press(a, '显示完整卡号'); ok(await a.has('0000 0000 0000 6021'), '没显示'); await js(k, () => Adm.set('acc')); await a.wait(60); ok(!(await a.has('0000 0000 0000 6021')), '卡号还在'); await js(k, () => Adm.set('fin')); await a.wait(60); await pick(a, ZJ); await press(a, '查看收款码'); await a.wait(200); for (const l of await a.p.locator('.k-agree input').all()) await l.click(); await js(k, () => Adm.set('acc')); await a.wait(60); eq(await a.p.locator('.po-code img').count(), 0, '收款码还在'); await a.tap('审核通过'); ok(await a.has('请先查看并核对收款码'), '用别人的核对通过了'); eq((await read(a)).o[ZJ].st, 'a', '状态');
 });
 test('十五轮02 排队时换了示例品牌：马上换回来也不会自动补办，只要求先查', WEB, async k => {
   const was = await begin(k), a = await tab(k), B = await GO.打款(a, NY); await hold(k); await front(a); await B.click(); await still(a); await js(k, () => Page.sample.set('b')); await let_(k); await a.wait(200); await js(k, () => Page.sample.set('')); await a.wait(200); await a.p.reload(); await a.wait(200); same(await read(a), was, '自动办了'); await part(a, '待打款'); await pick(a, NY); await locked(a, was.id, '换回来');

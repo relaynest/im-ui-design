@@ -72,7 +72,7 @@ for (const [n, s] of [['1366×768', [1366, 768]], ['125% 缩放（1093×614）',
 test('公共组件：深色、主色、大字版可以一起切', [390, 844], async k => { await k.open('components/index.html'); await k.tap('深色'); await k.tap('藤紫'); await k.tap('大字版'); eq(await k.p.locator('.board[data-theme=dark][data-brand=violet][data-mode=elder]').count(), await k.p.locator('.board').count(), '有的没切'); ok((await k.noScroll())[0], '窄屏溢出'); ok(await k.p.locator('[data-kit] > *').count() > 12, '组件没显示出来'); });
 test('从总览点进页面，再继续往下点', WEB, async k => {
   await k.open('index.html'); await k.p.locator('button[data-f=p]').click(); ok(await k.p.locator('.c:not([hidden]) em').first().innerText() !== '按品牌启用', '筛选不对'); await k.p.locator('button[data-f=""]').click();
-  for (const [href, go, to] of [['app/Main.html', 'a[href*="Chat.html"]', 'Chat.html'], ['web/WebChat.html', 'a[href="WebContacts.html"]', 'WebContacts.html'], ['admin/AdmHome.html', 'a[href="AdmWithdraw.html"]', 'AdmWithdraw.html']]) {
+  for (const [href, go, to] of [['app/Main.html', 'a[href*="Chat.html"]', 'Chat.html'], ['web/WebChat.html', 'a[href="WebContacts.html"]', 'WebContacts.html'], ['admin/AdmHome.html', 'a[href="AdmFeedback.html"]', 'AdmFeedback.html']]) {
     const [p] = await Promise.all([k.ctx.waitForEvent('page'), k.p.locator(`a.c[href="${href}"]`).click()]); await p.waitForLoadState(); await p.locator(go).locator('visible=true').first().click(); await p.waitForURL('**/*' + to + '*'); await p.close();
   }
 });

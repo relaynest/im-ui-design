@@ -81,13 +81,13 @@ test('04 驳回后，App 看到原因，看不到内部备注', WEB, async k => 
   await k.open('app/WithdrawDone.html?clean=1'); ok(await k.has('请换成本人的收款码'), '用户看不到原因'); ok(!(await k.has('疑似代收')), '内部备注泄露给用户');
 });
 test('04 看不到收款码就不能通过', WEB, async k => {
-  await k.as('fin'); await k.open('admin/AdmWithdraw.html'); await k.css('.adm-q button:has-text("周建")'); await k.tap('通过，转去打款'); ok(await k.has('请先查看并核对收款码'), '没有拦住');
-  await k.tap('演示'); await k.tap('没有权限'); await k.tap('收起'); await k.tap('通过，转去打款'); ok(await k.has('没有权限看收款码，不能通过'), '无权时没有拦住');
+  await k.as('fin'); await k.open('admin/AdmWithdraw.html'); await k.css('.adm-q button:has-text("周建")'); await k.tap('审核通过'); ok(await k.has('请先查看并核对收款码'), '没有拦住');
+  await k.tap('演示'); await k.tap('没有权限'); await k.tap('收起'); await k.tap('审核通过'); ok(await k.has('没有权限看收款码，不能通过'), '无权时没有拦住');
 });
-test('04 姓名不一致不能通过', WEB, async k => { await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await k.css('.adm-q button:has-text("安然")'); await k.tap('查看收款码', { wait: 800 }); ok(await k.has('姓名不一致'), '没有提醒'); await k.tap('通过，转去打款'); ok(await k.has('姓名不一致，不能通过'), '没有拦住'); });
+test('04 姓名不一致不能通过', WEB, async k => { await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await k.css('.adm-q button:has-text("安然")'); await k.tap('查看收款码', { wait: 800 }); ok(await k.has('姓名不一致'), '没有提醒'); await k.tap('审核通过'); ok(await k.has('姓名不一致，不能通过'), '没有拦住'); });
 test('04 看清并勾选后才能通过', WEB, async k => {
-  await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await k.css('.adm-q button:has-text("周建")'); await k.tap('查看收款码', { wait: 800 }); await k.tap('通过，转去打款'); ok(await k.has('请先核对姓名和渠道'), '没勾选也能通过');
-  for (const l of await k.p.locator('.k-agree').all()) await l.locator('input,[role=checkbox]').first().click(); await k.tap('通过，转去打款'); ok(await k.has('已通过：周建'), '没有通过');
+  await k.as('fin'); await k.open('admin/AdmWithdraw.html?clean=1'); await k.css('.adm-q button:has-text("周建")'); await k.tap('查看收款码', { wait: 800 }); await k.tap('审核通过'); ok(await k.has('请先核对姓名和渠道'), '没勾选也能通过');
+  for (const l of await k.p.locator('.k-agree').all()) await l.locator('input,[role=checkbox]').first().click(); await k.tap('审核通过'); ok(await k.has('已通过：周建'), '没有通过');
 });
 test('04 提现可以选银行卡和两种收款码', APP, async k => { await k.open('app/PayoutAccounts.html?clean=1'); for (const t of ['银行', '微信', '支付宝']) ok(await k.has(t), '缺少 ' + t); });
 

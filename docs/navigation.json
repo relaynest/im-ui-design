@@ -1449,24 +1449,48 @@
   ]
  },
  "AdmHome": {
-  "title": "数据概览",
+  "title": "首页（搜索、待办）",
   "file": "admin/AdmHome.html",
   "group": "概览",
   "status": "现有能力",
   "links": [
    "AdmTopup",
    "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
    "AdmReports",
    "AdmKyc",
-   "AdmFunds"
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmUsers": {
-  "title": "用户管理",
+  "title": "用户列表和详情",
   "file": "admin/AdmUsers.html",
   "group": "用户",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmGroups",
+   "AdmTrades",
+   "AdmImport"
+  ]
  },
  "AdmUser": {
   "title": "用户详情",
@@ -1474,10 +1498,20 @@
   "group": "用户",
   "status": "现有能力",
   "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
    "AdmUsers",
-   "AdmAdjust",
-   "AdmTrades",
-   "AdmFriend"
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmImport": {
@@ -1490,14 +1524,29 @@
   ]
  },
  "AdmBans": {
-  "title": "封禁列表",
+  "title": "封禁记录",
   "file": "admin/AdmBans.html",
   "group": "用户",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmFriend": {
-  "title": "群好友权限",
+  "title": "群内加好友权限",
   "file": "admin/AdmFriend.html",
   "group": "用户",
   "status": "按品牌启用",
@@ -1510,14 +1559,43 @@
   "file": "admin/AdmKyc.html",
   "group": "用户",
   "status": "按品牌启用",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmGroups": {
-  "title": "群组管理",
+  "title": "群聊列表和详情",
   "file": "admin/AdmGroups.html",
   "group": "用户",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmTrades",
+   "AdmHome"
+  ]
  },
  "AdmGroup": {
   "title": "群详情",
@@ -1525,8 +1603,21 @@
   "group": "用户",
   "status": "现有能力",
   "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
    "AdmGroups",
-   "AdmAudit"
+   "AdmTrades",
+   "AdmHome"
   ]
  },
  "AdmInvite": {
@@ -1543,7 +1634,21 @@
   "file": "admin/AdmFeedback.html",
   "group": "用户",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmReports": {
   "title": "举报处理",
@@ -1551,7 +1656,19 @@
   "group": "内容",
   "status": "现有能力",
   "links": [
-   "AdmAudit"
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmMoments": {
@@ -1568,14 +1685,46 @@
   "status": "现有能力",
   "links": []
  },
+ "AdmRecharge": {
+  "title": "人工充值",
+  "file": "admin/AdmRecharge.html",
+  "group": "资金",
+  "status": "按品牌启用",
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
+ },
  "AdmTopup": {
-  "title": "充值确认",
+  "title": "充值审核",
   "file": "admin/AdmTopup.html",
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmAccounts",
-   "AdmUser"
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmWithdraw": {
@@ -1584,8 +1733,19 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
+   "AdmTopup",
+   "AdmRecharge",
+   "AdmTrade",
    "AdmFreeze",
-   "AdmUser"
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmPayout": {
@@ -1594,16 +1754,43 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
    "AdmFreeze",
-   "AdmUser"
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
   ]
  },
  "AdmAdjust": {
-  "title": "人工调账",
+  "title": "资金调整",
   "file": "admin/AdmAdjust.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmFunds": {
   "title": "资金对账",
@@ -1630,7 +1817,20 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
-   "AdmTopup"
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmHome"
   ]
  },
  "AdmTrade": {
@@ -1639,8 +1839,20 @@
   "group": "资金",
   "status": "按品牌启用",
   "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
    "AdmTrades",
-   "AdmUser"
+   "AdmHome"
   ]
  },
  "AdmPackets": {
@@ -1660,11 +1872,25 @@
   ]
  },
  "AdmFreeze": {
-  "title": "冻结记录",
+  "title": "冻结申请",
   "file": "admin/AdmFreeze.html",
   "group": "资金",
   "status": "按品牌启用",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmLimits": {
   "title": "红包和转账额度",
@@ -1685,6 +1911,13 @@
  "AdmNotice": {
   "title": "系统通知",
   "file": "admin/AdmNotice.html",
+  "group": "运营",
+  "status": "现有能力",
+  "links": []
+ },
+ "AdmStats": {
+  "title": "数据统计",
+  "file": "admin/AdmStats.html",
   "group": "运营",
   "status": "现有能力",
   "links": []
@@ -1746,11 +1979,26 @@
   ]
  },
  "AdmAudit": {
-  "title": "查询审计 · 密码重置记录",
+  "title": "查聊天记录 · 密码重置记录",
   "file": "admin/AdmAudit.html",
   "group": "系统",
   "status": "现有能力",
-  "links": []
+  "links": [
+   "AdmTopup",
+   "AdmWithdraw",
+   "AdmRecharge",
+   "AdmTrade",
+   "AdmFreeze",
+   "AdmFunds",
+   "AdmCheckin",
+   "AdmFeedback",
+   "AdmReports",
+   "AdmKyc",
+   "AdmHealth",
+   "AdmUsers",
+   "AdmGroups",
+   "AdmTrades"
+  ]
  },
  "AdmLines": {
   "title": "网络线路",

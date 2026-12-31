@@ -1,7 +1,7 @@
 // 第十二轮：几个窗口同一刻处理充值、差额不能存入、零钱总开关和充值开关合在一起、开关按身份控制
 const { test, eq, ok, APP, WEB } = require('../test.js');
 const { undo, tab, DLG, js, front, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, E, TOP, has, start, sent, same, one, list, bal, choose, box, fill, pass, yes, reject, sw } = require('../topup-kit.js');
-const SAY = { done: '已经在别处处理过', off: '用户刚刚撤回', no: '流水号刚刚已经用过' }, okBtn = a => a.p.locator(DLG).last().getByRole('button', { name: '存入零钱', exact: true });
+const SAY = { done: '已经在别处处理过', off: '用户刚刚撤回', no: '流水号刚刚已经用过' }, okBtn = a => a.p.locator(DLG).last().getByRole('button', { name: /^确认存入/ });
 /* 几个窗口在同一刻点。先各自就位，再约好同一个时间 */
 const burst = async (...l) => { const at = Date.now() + 260; const r = await Promise.all(l.map(b => b.evaluate((el, t) => new Promise(done => setTimeout(() => { const on = el.isConnected; if (on) el.click(); done(on); }, Math.max(0, t - Date.now()))), at))); ok(r.every(Boolean), '有的按钮没点到'); };
 /* 对账：余额增加的正好是存入的几单，每单一条成功账单、一条日志、一个流水号；没存入的一样都没有 */
@@ -27,7 +27,7 @@ for (const [how, init] of TWO) for (const n of [1, 2]) {
 for (const [how, init] of TWO) test('十二轮01 两笔不同的单填了同一个流水号，同一刻点：只成一笔，另一笔还在等核对，换流水号能再存（' + how + '）', WEB, async k => {
   const { x, y, was } = await two(k, '300', '88.88'), T = [[await desk(k, init), x, '300'], [await desk(k, init), y, '88.88']]; for (const [t, id, v] of T) { await choose(t, id); await pass(t, 'SIM-A', v); }
   await burst(...T.map(([t]) => okBtn(t))); for (const [t] of T) await t.wait(120); const st = (await orders(k)).map(o => o.st); eq(st.slice().sort().join(), 'ok,wait', '状态'); const i = [x, y].findIndex((id, i) => st[i] === 'wait'), [t, id, v] = T[i]; await has(t, SAY.no, '没成的那边'); await t.tap('知道了'); eq(await box(t, 0).inputValue(), 'SIM-A', '填的内容没了');
-  await box(t, 0).fill('SIM-C'); await t.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await t.wait(40); await yes(t); await books(k, [x, y], was, 'ok,ok');
+  await box(t, 0).fill('SIM-C'); await t.p.locator('main button').filter({ hasText: /^核对入账$/ }).click(); await t.wait(40); await yes(t); await books(k, [x, y], was, 'ok,ok');
 });
 for (const n of [1, 2]) test('十二轮01 同一刻一边存入一边驳回，结果只有一个，用户看到的和账上一致（第 ' + n + ' 遍）', WEB, async k => {
   const { p, x, was } = await two(k, '300'), a = await desk(k, DEAF), b = await desk(k, DEAF); await choose(a, x); await pass(a, 'SIM-A', '300'); await choose(b, x); await reject(b); await burst(okBtn(a), b.p.locator(DLG).last().getByRole('button', { name: '确认驳回', exact: true })); await a.wait(120); await b.wait(120);
@@ -58,18 +58,18 @@ test('十二轮01 排队时身份换了、登录过期：轮到时重新核对�
 test('十二轮01 别的窗口一直占着：说明没有改动，不提示成功，填的内容还在，之后能重试', WEB, async k => {
   const { x, was } = await two(k, '300'), a = await desk(k), b = await tab(k); await b.open('app/About.html'); await choose(a, x); await pass(a, 'SIM-A', '300'); await js(b, () => { navigator.locks.request('im-ui-demo', () => new Promise(r => { window.free = r; })); });
   await okBtn(a).evaluate(e => e.click()); await a.p.waitForTimeout(300); ok(await a.has('处理中…'), '没有显示处理中'); await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(40); ok(await a.has('处理中…'), '按 Esc 关掉了'); await a.p.waitForFunction(() => document.body.innerText.includes('另一个窗口正在处理'), null, { timeout: 7000 }); ok(!(await a.has('已存入，并通知用户')), '提示了成功'); await books(k, [x], was, 'wait');
-  await js(b, () => window.free()); await a.tap('知道了'); eq(await box(a, 0).inputValue() + ' ' + await box(a, 1).inputValue(), 'SIM-A 300', '填的内容'); await a.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await a.wait(40); await yes(a); await books(k, [x], was, 'ok');
+  await js(b, () => window.free()); await a.tap('知道了'); eq(await box(a, 0).inputValue() + ' ' + await box(a, 1).inputValue(), 'SIM-A 300', '填的内容'); await a.p.locator('main button').filter({ hasText: /^核对入账$/ }).click(); await a.wait(40); await yes(a); await books(k, [x], was, 'ok');
 });
 test('十二轮01 浏览器存不进去：几项都不变，说没有保存成功；恢复后能重试', WEB, async k => {
   const { x, was } = await two(k, '300'), a = await desk(k); await choose(a, x); await pass(a, 'SIM-A', '300'); await js(a, () => { window.real = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('满了', 'QuotaExceededError'); }; }); await yes(a); await has(a, '没有保存成功', '说明'); eq(await js(a, () => [Acct.bal(), Todo.used('SIM-A'), Adm.logs().length].join()), was + ',false,0', '这个窗口里'); await books(k, [x], was, 'wait');
-  await js(a, () => { Storage.prototype.setItem = window.real; }); await a.tap('知道了'); await a.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await a.wait(40); await yes(a); await books(k, [x], was, 'ok');
+  await js(a, () => { Storage.prototype.setItem = window.real; }); await a.tap('知道了'); await a.p.locator('main button').filter({ hasText: /^核对入账$/ }).click(); await a.wait(40); await yes(a); await books(k, [x], was, 'ok');
 });
 test('十二轮01 刚写完就被没排队的旧窗口整份盖掉：能发现，重新核对后补上，不会只剩一半', WEB, async k => {
   const { x, was } = await two(k, '300'), a = await desk(k); await choose(a, x); await pass(a, 'SIM-A', '300'); await js(a, () => { const real = Storage.prototype.setItem, old = localStorage.getItem('im-ui-demo'); let n = 0; Storage.prototype.setItem = function (k, v) { real.call(this, k, v); if (this === localStorage && k === 'im-ui-demo' && !n++) setTimeout(() => real.call(localStorage, k, old), 10); }; }); await yes(a); await a.wait(200); await books(k, [x], was, 'ok'); await has(a, '已存入，并通知用户', '提示');
 });
 test('十二轮01 不支持排队的浏览器：页面说明只用一个窗口；两边同一刻点，不会两边都成，没成的能重试', WEB, async k => {
   const NO = () => { Object.defineProperty(Navigator.prototype, 'locks', { get: () => undefined }); }; const { x, y, was } = await two(k, '300', '88.88'), T = [[await desk(k, NO), x, '300'], [await desk(k, NO), y, '88.88']]; for (const [i, [t, id, v]] of T.entries()) { await has(t, '请只在一个窗口里处理充值', '说明'); await choose(t, id); await pass(t, 'SIM-' + i, v); }
-  await burst(...T.map(([t]) => okBtn(t))); for (const [t] of T) await t.wait(450); const st = (await orders(k)).map(o => o.st); eq(st.filter(s => s === 'ok').length, 1, '成了几笔 ' + st); await books(k, [x, y], was, st.join()); const [t] = T[st.indexOf('wait')]; await has(t, '另一个窗口正在处理', '没成的那边'); await t.tap('知道了'); await t.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await t.wait(40); await yes(t); await t.wait(300); await books(k, [x, y], was, 'ok,ok');
+  await burst(...T.map(([t]) => okBtn(t))); for (const [t] of T) await t.wait(450); const st = (await orders(k)).map(o => o.st); eq(st.filter(s => s === 'ok').length, 1, '成了几笔 ' + st); await books(k, [x, y], was, st.join()); const [t] = T[st.indexOf('wait')]; await has(t, '另一个窗口正在处理', '没成的那边'); await t.tap('知道了'); await t.p.locator('main button').filter({ hasText: /^核对入账$/ }).click(); await t.wait(40); await yes(t); await t.wait(300); await books(k, [x, y], was, 'ok,ok');
 });
 test('十二轮01 确认按钮连点两下，只办一次', WEB, async k => {
   const { x, was } = await two(k, '300'), a = await desk(k); await choose(a, x); await pass(a, 'SIM-A', '300'); await okBtn(a).evaluate(e => { e.click(); e.click(); }); await a.wait(120); await books(k, [x], was, 'ok'); ok(!(await a.has(SAY.done)), '自己处理的说成别处处理的');
@@ -86,7 +86,7 @@ test('十二轮02 金额超出系统能记的范围：输入、开单、提交�
   await js(p, () => TopUp.S.set('params', { topup: '100000000' })); eq(await js(p, async () => [(await TopUp.make(10000000001)).e, (await TopUp.make(1.5)).e, (await TopUp.make(10000000000)).o.fen].join('|')), '金额太大了，最多 100,000,000.00 元|金额太大了，最多 100,000,000.00 元|10000000000', '开单'); eq(await js(p, async () => { const o = TopUp.all().slice(-1)[0]; await TopUp.pic(o.id); TopUp.S.set('topups', TopUp.all().map(y => (y.id === o.id ? { ...y, fen: 10000000001 } : y))); return (await TopUp.submit(o.id)).st; }), 'new', '超范围还能提交');
 });
 test('十二轮02 固定示例里的充值也一样：差一分不能存入；一致才能，用户的零钱和账单跟着变', WEB, async k => {
-  await k.as('fin'); const was = await bal(k), a = await desk(k); await a.p.locator('main .g > section').first().locator('button').first().click(); await pass(a, 'SIM-F', '499.99'); await has(a, '少了 0.01 元', '示例'); eq(await js(a, async () => !!(await Todo.end(Todo.rows()[0], { st: 'ok', real: 49999, no: 'SIM-F' })).no), true, '直接调用'); eq(await bal(k), was, '余额'); await pass(a, 'SIM-F', '500'); await yes(a); eq(await bal(k), was + 50000, '存入后');
+  await k.as('fin'); const was = await bal(k), a = await desk(k); await a.p.locator('main .adm-q').first().locator('button').first().click(); await pass(a, 'SIM-F', '499.99'); await has(a, '少了 0.01 元', '示例'); eq(await js(a, async () => !!(await Todo.end(Todo.rows()[0], { st: 'ok', real: 49999, no: 'SIM-F' })).no), true, '直接调用'); eq(await bal(k), was, '余额'); await pass(a, 'SIM-F', '500'); await yes(a); eq(await bal(k), was + 50000, '存入后');
 });
 test('十二轮02 差额的那笔驳回：零钱不变，用户看到怎么处理；调低上限后，已经受理的等额原单照常存入', WEB, async k => {
   const { p, w, x, y, was } = await two(k, '300', '300'), a = await desk(k); await choose(a, x); await pass(a, 'SIM-D', '299.50'); await (await reject(a, '其他', '实收少了 0.50 元，已原路退回，请重新充值'))(); await front(p); await has(p, '实收少了 0.50 元', '用户看到'); await k.as('sup'); const s = await tab(k); await s.open(ST); await cap(s, '100'); await k.as('fin'); await a.open(TOP); await choose(a, y); await pass(a, 'SIM-E', '300'); await yes(a); await books(k, [x, y], was, 'rej,ok'); await front(w); await has(w, '已存入零钱', '网页');

@@ -24,11 +24,11 @@ const one = async (k, id) => (await orders(k)).find(o => o.id === id), list = as
 const book = async (k, fn, x) => { const b = await tab(k); await b.open('app/Bills.html?clean=1'); const v = await js(b, fn, x); await b.p.close(); return v; }, bal = k => book(k, () => Acct.bal()), bills = (k, id) => book(k, id => Acct.bills().filter(b => b.id === id), id);
 /* 财务页：选中一笔，填流水号和到账金额，点存入，确认 */
 const rowOf = (a, code) => a.p.evaluate(code => Todo.rows().findIndex(r => r.code === code), code);
-const choose = async (a, id) => { const o = await one(a, id), i = await rowOf(a, o.code); ok(i >= 0, '待办里没有 ' + o.code); await a.p.locator('main .g > section').first().locator('button').nth(i).click(); await a.wait(40); await has(a, id, '选中的不是这一笔'); };
+const choose = async (a, id) => { const o = await one(a, id), i = await rowOf(a, o.code); ok(i >= 0, '待办里没有 ' + o.code); await a.p.locator('main .adm-q').first().locator('button').nth(i).click(); await a.wait(40); await has(a, id, '选中的不是这一笔'); };
 const box = (a, i) => a.p.locator('main input:not([type=checkbox])').nth(i), fill = async (a, no, v) => { await box(a, 0).fill(no); await box(a, 1).fill(v); await a.p.locator('main input[type=checkbox]').first().check(); await a.wait(20); };
-const pass = async (a, no, v) => { await fill(a, no, v); await a.p.locator('main button').filter({ hasText: /^存入零钱$/ }).click(); await a.wait(40); }, yes = a => a.p.locator(DLG).last().getByRole('button', { name: '存入零钱' }).click().then(() => a.wait(80));
+const pass = async (a, no, v) => { await fill(a, no, v); await a.p.locator('main button').filter({ hasText: /^核对入账$/ }).click(); await a.wait(40); }, yes = a => a.p.locator(DLG).last().getByRole('button', { name: /^确认存入/ }).click().then(() => a.wait(80));
 const reject = async (a, why, memo) => { await a.p.locator('main button').filter({ hasText: /^驳回$/ }).first().click(); await a.wait(40); const d = a.p.locator(DLG).last(); if (why) await d.locator('select').selectOption(why); if (memo) await d.locator('textarea').fill(memo); return () => d.getByRole('button', { name: '确认驳回', exact: true }).click().then(() => a.wait(80)); };
-const menu = async a => +(await a.p.locator('.adm-links a', { hasText: '充值确认' }).innerText()).replace(/\D/g, '');
+const menu = async a => +(await a.p.locator('.adm-links a', { hasText: '充值审核' }).innerText()).replace(/\D/g, '');
 /* 后台改「充值」开关 */
 const sw = async (a, v) => { await front(a); await field(a, '充值').selectOption(v); await a.wait(30); await save(a); };
 /* 提交以后自己撤回是设计提案，默认不显示，要先打开 */

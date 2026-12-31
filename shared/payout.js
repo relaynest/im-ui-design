@@ -44,14 +44,14 @@
   };
   /* 后台示例：其他用户的提现单 */
   const OTHERS = [
-    { id: 'TX20261227223814052', n: '高手张', i: 'bamboo', at: '12-27 22:38', fen: 980000, m: 'card', to: '银行卡 8830', name: '张＊＊', src: '近 7 天收到 63 人转账，多为 800 元', old: '5 笔，共 36,400.00 元', tip: '短时间内多笔同额收款，又被 6 人举报', frz: 1 },
-    { id: 'TX20261228091006318', n: '周建', i: 'sail', at: '12-28 09:10', fen: 1200000, m: 'wx', to: '微信收款码', name: '周＊', src: '本人充值 15,000.00 元', old: '3 笔，都已到账' },
-    { id: 'TX20261228092641770', n: 'Tan Wei Ming', i: 'tea', at: '12-28 09:26', fen: 1050000, m: 'ali', to: '支付宝收款码', name: 'T＊＊ W＊＊ M＊＊＊', src: '群收款和转账', old: '8 笔，都已到账' },
-    { id: 'TX20261228094127905', n: '安然', i: 'persimmon', at: '12-28 09:41', fen: 300000, m: 'wx', to: '微信收款码', name: '安＊', codeName: '李＊', src: '本人充值', old: '2 笔，都已到账', tip: '收款码上的姓名和实名不一致' },
-    { id: 'TX20261228100233146', n: '林晓雨', i: 'cat', at: '12-28 10:02', fen: 146000, m: 'card', to: '银行卡 5518', name: '林＊＊', src: '红包和转账', old: '4 笔，都已到账' },
-    { id: 'TX20261228084711903', n: '何建军', i: 'tea', at: '12-28 08:47', fen: 200000, m: 'card', to: '银行卡 3306', name: '何＊＊' },
-    { id: 'TX20261228085920477', n: 'Ahmad Faiz', i: 'sail', at: '12-28 08:59', fen: 120000, m: 'ali', to: '支付宝收款码', name: 'A＊＊＊＊ F＊＊＊' },
-    { id: 'TX20261227162008631', n: '苏念', i: 'orchid', at: '12-27 16:20', fen: 100000, m: 'wx', to: '微信收款码', name: '苏＊', slip: '0000 1227 0021', from: '打款账户 B' }].map(r => ({ ...r, st: Adm.PAYS[r.id] }));
+    { id: 'TX20261227223814052', u: 'gaoshou_z', n: '高手张', i: 'bamboo', at: '12-27 22:38', fen: 980000, m: 'card', to: '银行卡 8830', name: '张＊＊', src: '近 7 天收到 63 人转账，多为 800 元', old: '5 笔，共 36,400.00 元', tip: '短时间内多笔同额收款，又被 6 人举报', frz: 1 },
+    { id: 'TX20261228091006318', u: 'laozhou', n: '周建', i: 'sail', at: '12-28 09:10', fen: 1200000, m: 'wx', to: '微信收款码', name: '周＊', src: '本人充值 15,000.00 元', old: '3 笔，都已到账' },
+    { id: 'TX20261228092641770', u: 'tanwm', n: 'Tan Wei Ming', i: 'tea', at: '12-28 09:26', fen: 1050000, m: 'ali', to: '支付宝收款码', name: 'T＊＊ W＊＊ M＊＊＊', src: '群收款和转账', old: '8 笔，都已到账' },
+    { id: 'TX20261228094127905', u: 'anran_01', n: '安然', i: 'persimmon', at: '12-28 09:41', fen: 300000, m: 'wx', to: '微信收款码', name: '安＊', codeName: '李＊', src: '本人充值', old: '2 笔，都已到账', tip: '收款码上的姓名和实名不一致' },
+    { id: 'TX20261228100233146', u: 'xiaoyu_lin', n: '林晓雨', i: 'cat', at: '12-28 10:02', fen: 146000, m: 'card', to: '银行卡 5518', name: '林＊＊', src: '红包和转账', old: '4 笔，都已到账' },
+    { id: 'TX20261228084711903', u: 'he-shifu', n: '何建军', i: 'tea', at: '12-28 08:47', fen: 200000, m: 'card', to: '银行卡 3306', name: '何＊＊' },
+    { id: 'TX20261228085920477', u: 'ahmadfaiz', n: 'Ahmad Faiz', i: 'sail', at: '12-28 08:59', fen: 120000, m: 'ali', to: '支付宝收款码', name: 'A＊＊＊＊ F＊＊＊' },
+    { id: 'TX20261227162008631', u: 'sunian', n: '苏念', i: 'orchid', at: '12-27 16:20', fen: 100000, m: 'wx', to: '微信收款码', name: '苏＊', slip: '0000 1227 0021', from: '打款账户 B' }].map(r => ({ ...r, st: Adm.PAYS[r.id] }));
   const Payout = {
     KIND, ST, WD, DO, plain, WAIT: '24 小时', MAX: 5000000, get BAL() { return Acct.bal(); },
     WHY: ['收款人姓名与实名认证姓名不一致', '收款码看不清，请重新上传', '收款码渠道不对，请换对应的收款码', '银行卡无法收款', '需要补充资金来源说明'],
@@ -67,7 +67,7 @@
     /* 我的提现单，新的在前 */
     mine: () => [Payout.req()].concat(S.get('wds', [])),
     /* 后台看到的全部提现单：示例里其他人的，加上我的（mine） */
-    all() { S.load(); const q = S.get('wdq', {}); return OTHERS.map(r => ({ ...r, ...q[r.id] })).concat(Payout.mine().map(r => ({ n: '宁远', i: 'koi', m: r.k, src: '本人充值、红包', old: '3 笔，都已到账', tip: r.again ? '上次驳回后重新提交' : '', ...r, name: '宁＊', mine: 1 }))); },
+    all() { S.load(); const q = S.get('wdq', {}); const f = r => (window.Dir ? { frz: Dir.user(r.u).frz ? 1 : 0 } : {}); return OTHERS.map(r => ({ ...r, ...f(r), ...q[r.id] })).concat(Payout.mine().map(r => ({ u: 'ningyuan_88', n: '宁远', i: 'koi', m: r.k, src: '本人充值、红包', old: '3 笔，都已到账', tip: r.again ? '上次驳回后重新提交' : '', ...r, name: '宁＊', mine: 1 }))); },
     find: id => Payout.all().find(r => r.id === id),
     /* 待查的单：点了确认，没收到结果。按品牌和单号存一份，所有窗口都看得到，关掉窗口也还在。{ 单号: { n 第几次（每次都不一样，同一个流水号再试一次也算新的）, from 原来的状态, to 要改成的, o { slip, from }, who 谁点的, at 时间, ok } }
      * 没有 ok：还没查清，这张单谁都不能再办，流水号也不能给别的单用。ok：打款查过了，系统里没有记上，但银行有没有转出去还不知道，所以流水号继续留着，要换流水号或退回得先勾选核对过银行 */

@@ -140,15 +140,15 @@ WebMoments=动态@p
 [admin]
 ## 概览
 AdmLogin=登录 · 验证码和二次验证
-AdmHome=数据概览
+AdmHome=首页（搜索、待办）
 ## 用户
-AdmUsers=用户管理
+AdmUsers=用户列表和详情
 AdmUser=用户详情
 AdmImport=新增和导入用户
-AdmBans=封禁列表
-AdmFriend=群好友权限@b
+AdmBans=封禁记录
+AdmFriend=群内加好友权限@b
 AdmKyc=实名审核@b
-AdmGroups=群组管理
+AdmGroups=群聊列表和详情
 AdmGroup=群详情
 AdmInvite=邀请码
 AdmFeedback=反馈和申诉
@@ -157,21 +157,23 @@ AdmReports=举报处理
 AdmMoments=动态审核@p
 AdmWords=敏感词
 ## 资金
-AdmTopup=充值确认@b
+AdmRecharge=人工充值@b
+AdmTopup=充值审核@b
 AdmWithdraw=提现 · 审核@b
 AdmPayout=提现 · 打款@b
-AdmAdjust=人工调账@b
+AdmAdjust=资金调整@b
 AdmFunds=资金对账@b
 AdmAccounts=收付款账户@b
 AdmTrades=交易流水@b
 AdmTrade=交易详情@b
 AdmPackets=红包管理@b
 AdmPacket=红包领取明细@b
-AdmFreeze=冻结记录@b
+AdmFreeze=冻结申请@b
 AdmLimits=红包和转账额度@b
 AdmRisk=风控规则@p
 ## 运营
 AdmNotice=系统通知
+AdmStats=数据统计
 AdmCheckin=签到规则和记录@b
 AdmApps=工作台应用@b
 AdmServices=服务号@p
@@ -180,7 +182,7 @@ AdmVersion=版本更新
 AdmFeatures=功能开关和品牌
 AdmRoles=角色权限
 AdmAdmins=管理员和登录安全
-AdmAudit=查询审计 · 密码重置记录
+AdmAudit=查聊天记录 · 密码重置记录
 AdmLines=网络线路
 AdmHealth=第三方服务、诊断、网页版性能
 AdmLogs=操作日志

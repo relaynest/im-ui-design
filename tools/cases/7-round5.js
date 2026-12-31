@@ -11,8 +11,8 @@ const now = k => js(k, () => { const r = Payout.req(); return [r.id, r.st, r.sli
 const orders = async (k, who = '宁远') => { await k.open('admin/AdmWithdraw.html'); await pick(k, who); };
 const bill = async (k, no) => { await k.fill('付款流水号', no); await k.tap('上传付款回单'); await k.tap('已经转好，确认打款'); };
 /* 从审核一路走到打款，宁远绑的是银行卡，不用看收款码 */
-const payAll = async (k, no) => { await orders(k); await k.tap('通过，转去打款'); await part(k, '待打款'); await pick(k); await bill(k, no); await k.tap('确认打款'); };
-const toPay = async k => { await k.tap('通过，转去打款'); await part(k, '待打款'); await pick(k); };
+const payAll = async (k, no) => { await orders(k); await k.tap('审核通过'); await part(k, '待打款'); await pick(k); await bill(k, no); await k.tap('确认打款'); };
+const toPay = async k => { await k.tap('审核通过'); await part(k, '待打款'); await pick(k); };
 const again = async k => { await k.open('app/Withdraw.html?clean=1'); await k.tap('提现 500.00 元'); await k.tap('确认提现'); await k.p.locator('.k-pin input').first().fill('123456'); await k.wait(250); };
 
 /* ---------- 01 提现按单号和最新状态 ---------- */
@@ -35,7 +35,7 @@ for (const who of ['fin', 'acc'])
   });
 test('五轮01 旧的审核和打款画面也一样：驳回过的单不能再通过、不能再打款', WEB, async k => {
   await k.as('fin'); const a = await tab(k, null, DEAF), b = await tab(k, null, DEAF); await orders(a); await orders(b); await toPay(b); await k.open('admin/AdmPayout.html'); await pick(k); await k.tap('没转成功'); await bill(b, 'DEMO-A4'); await k.tap('退回零钱'); const was = await now(k); ok(was.includes('|back||178650|'), '没有退回：' + was);
-  await a.p.bringToFront(); await a.tap('通过，转去打款'); ok((await dlg(a)).includes('打款失败，已退回') || (await dlg(a)).includes('已退回'), '旧画面还能通过'); eq(await now(a), was, '通过'); await b.p.bringToFront(); await b.tap('确认打款'); ok((await dlg(b)).includes('这张单已经变了'), '旧画面还能打款'); eq(await now(b), was, '打款');
+  await a.p.bringToFront(); await a.tap('审核通过'); ok((await dlg(a)).includes('打款失败，已退回') || (await dlg(a)).includes('已退回'), '旧画面还能通过'); eq(await now(a), was, '通过'); await b.p.bringToFront(); await b.tap('确认打款'); ok((await dlg(b)).includes('这张单已经变了'), '旧画面还能打款'); eq(await now(b), was, '打款');
 });
 test('五轮01 重复确认只算一次，钱只退一次', WEB, async k => {
   await k.as('fin'); const a = await tab(k, null, DEAF); await orders(a); await a.tap('驳回'); await orders(k); await k.tap('驳回'); await k.p.getByRole('button', { name: '确认驳回' }).dblclick().catch(() => {}); await k.wait(80); const was = await now(k); ok(was.includes('|rej||178650|'), '驳回：' + was); await a.p.bringToFront(); await a.tap('确认驳回'); eq(await now(a), was, '第二次驳回');
@@ -53,17 +53,18 @@ test('五轮01 其他用户的单同样处理：另一边打过款，旧弹窗�
   await k.as('fin'); const a = await tab(k, null, DEAF); for (const t of [a, k]) { await t.open('admin/AdmPayout.html'); await pick(t, '何建军'); } await a.tap('没转成功'); await k.p.bringToFront(); await bill(k, 'DEMO-HE'); await k.tap('确认打款'); await a.p.bringToFront(); await a.tap('退回零钱'); ok((await dlg(a)).includes('DEMO-HE'), '没有提示重新核对'); await a.p.reload(); await a.wait(120); eq(await a.p.locator('.adm-q button:has-text("何建军")').count(), 0, '又回到待打款'); await part(a, '已结束'); await pick(a, '何建军'); ok(await a.has('DEMO-HE') && await a.has('陈立'), '流水号或处理人不见了');
 });
 test('五轮01 正在看的单在别处处理掉，画面不会悄悄换成下一单', WEB, async k => {
-  await k.as('fin'); const a = await tab(k); await orders(a, '林晓雨'); await orders(k, '林晓雨'); await k.tap('通过，转去打款'); await front(a); ok(await a.has('这张单刚刚在别处处理过') && await a.has('林晓雨'), '没有说明'); eq(await a.p.getByRole('button', { name: '通过，转去打款' }).count() + await a.p.getByRole('button', { name: '驳回' }).count(), 0, '下一单的按钮直接露出来了'); await a.tap('看下一单'); eq(await a.p.getByRole('button', { name: '驳回' }).count(), 1, '看不了下一单');
+  await k.as('fin'); const a = await tab(k); await orders(a, '林晓雨'); await orders(k, '林晓雨'); await k.tap('审核通过'); await front(a); ok(await a.has('这张单刚刚在别处处理过') && await a.has('林晓雨'), '没有说明'); eq(await a.p.getByRole('button', { name: '审核通过' }).count() + await a.p.getByRole('button', { name: '驳回' }).count(), 0, '下一单的按钮直接露出来了'); await a.tap('看下一单'); eq(await a.p.getByRole('button', { name: '驳回' }).count(), 1, '看不了下一单');
 });
 
 /* ---------- 02 后台资金权限 ---------- */
-const MONEY = [['AdmWithdraw', ['通过，转去打款', '驳回']], ['AdmPayout', ['已经转好，确认打款', '没转成功', '上传付款回单']], ['AdmTopup', ['存入零钱', '驳回']], ['AdmAdjust', ['确认调账', '提交调账', '提交']], ['AdmAccounts', ['录入余额', '停用', '添加账户', '添加']], ['AdmFunds', ['确认对账一致', '下载对账单']], ['AdmTrade', ['补入账', '原路退回', '退回']], ['AdmFreeze', ['同意', '驳回']], ['AdmRisk', ['修改条件', '修改处理', '停用']], ['AdmLimits', ['保存修改']]];
+const MONEY = [['AdmWithdraw', ['审核通过', '驳回']], ['AdmPayout', ['已经转好，确认打款', '没转成功', '上传付款回单']], ['AdmTopup', ['核对入账', '驳回']], ['AdmAdjust', ['确认调账', '提交调账', '提交']], ['AdmAccounts', ['录入余额', '停用', '添加账户', '添加']], ['AdmFunds', ['确认对账一致', '下载对账单']], ['AdmTrade', ['补入账', '原路退回', '退回']], ['AdmFreeze', ['同意', '驳回']], ['AdmRisk', ['修改条件', '修改处理', '停用']], ['AdmLimits', ['保存修改']]];
+const PG = f => 'admin/' + f + '.html?clean=1' + (f === 'AdmTrade' ? '&id=CZ20261226141503318' : ''); // 交易详情要带单号
 const acts = (k, L) => js(k, L => [...document.querySelectorAll('main button, .adm-body button, .adm-head button, body button')].filter(b => b.offsetParent && !b.closest('[role=dialog]') && L.some(t => b.textContent.trim().startsWith(t))).length, L);
 test('五轮02 直接打开每个资金页：客服、运营、系统管理员只能看，没有任何操作按钮', WEB, async k => {
-  for (const who of ['cs', 'ops', 'sup']) { await k.as(who); for (const [f, L] of MONEY) { await k.open('admin/' + f + '.html?clean=1'); eq(await acts(k, L), 0, who + ' 在 ' + f + ' 还有操作按钮'); ok(await k.has('这一页只能看'), f + ' 没有说明'); if (/Topup|Adjust|Accounts|Limits/.test(f)) eq(await js(k, () => [...document.querySelectorAll('input, select')].filter(e => e.offsetParent && !e.disabled && !e.closest('[role=dialog], .k-demo') && !/用户或原因|账户名称|方向|状态|用途/.test(e.getAttribute('aria-label') || '')).length), 0, f + ' 的表单还能填'); } }
+  for (const who of ['cs', 'ops', 'sup']) { await k.as(who); for (const [f, L] of MONEY) { await k.open(PG(f)); eq(await acts(k, L), 0, who + ' 在 ' + f + ' 还有操作按钮'); ok(await k.has('这一页只能看'), f + ' 没有说明'); if (/Topup|Adjust|Accounts|Limits/.test(f)) eq(await js(k, () => [...document.querySelectorAll('input, select')].filter(e => e.offsetParent && !e.disabled && !e.closest('[role=dialog], .k-demo') && !/用户或原因|账户名称|方向|状态|用途/.test(e.getAttribute('aria-label') || '')).length), 0, f + ' 的表单还能填'); } }
 });
 test('五轮02 财务能处理充值、提现、调账和账户；冻结、风控、额度只有财务主管', WEB, async k => {
-  for (const [who, no] of [['fin', []], ['acc', ['AdmFreeze', 'AdmRisk', 'AdmLimits']]]) { await k.as(who); for (const [f, L] of MONEY) { await k.open('admin/' + f + '.html?clean=1'); const n = await acts(k, L); no.includes(f) ? eq(n, 0, who + ' 不该能动 ' + f) : ok(n > 0, who + ' 在 ' + f + ' 没有操作按钮'); eq(await k.has('这一页只能看'), no.includes(f), f + ' 的说明'); } }
+  for (const [who, no] of [['fin', []], ['acc', ['AdmFreeze', 'AdmRisk', 'AdmLimits']]]) { await k.as(who); for (const [f, L] of MONEY) { await k.open(PG(f)); const n = await acts(k, L); no.includes(f) ? eq(n, 0, who + ' 不该能动 ' + f) : ok(n > 0, who + ' 在 ' + f + ' 没有操作按钮'); eq(await k.has('这一页只能看'), no.includes(f), f + ' 的说明'); } }
 });
 test('五轮02 资金权限和「角色权限」页的表一致', WEB, async k => {
   await k.open('admin/AdmRoles.html?clean=1'); const R = { sup: '系统管理员', cs: '客服', ops: '运营', fin: '财务主管', acc: '财务' }, T = { trade: '查看交易流水', topup: '确认充值到账', payout: '提现审核、打款', adjust: '调账、改收付款账户', freeze: '冻结、解冻零钱', rule: '修改风控规则', limit: '修改红包、转账额度和频率', recon: '确认资金对账', bonus: '补发签到奖励', apply: '申请处理签到奖励', sign: '修改签到规则', entry: '改零钱和充值开关、充值上限' };
@@ -72,20 +73,20 @@ test('五轮02 资金权限和「角色权限」页的表一致', WEB, async k =
 for (const [name, deaf] of [['收到通知', null], ['没收到通知', DEAF]])
   test('五轮02 提现确认前被降权：不生效，也不提示成功（' + name + '）', WEB, async k => {
     await k.as('fin'); const a = await tab(k, null, deaf), b = await tab(k, null, deaf); await orders(a); await a.tap('驳回'); await b.open('admin/AdmPayout.html'); await pick(b, '何建军'); await bill(b, 'DEMO-C'); const was = await now(a); await k.as('cs');
-    await front(a); if (deaf) await a.tap('确认驳回'); ok((await dlg(a)).includes('没有这项权限'), '驳回没有拦住'); ok(!(await a.has('已通知用户')), '提示了成功'); eq(await now(a), was, '数据'); await front(b); if (deaf) await b.tap('确认打款'); ok((await dlg(b)).includes('没有这项权限'), '打款没有拦住'); eq(await js(b, () => Payout.find('TX20261228084711903').st), 'p', '何建军的单'); ok(!(await b.has('已完成，并通知用户')), '提示了成功');
+    await front(a); if (deaf) await a.tap('确认驳回'); ok((await dlg(a)).includes('没有这项权限'), '驳回没有拦住'); ok(!(await a.has('已通知用户')), '提示了成功'); eq(await now(a), was, '数据'); await front(b); if (deaf && await b.p.locator(DLG).getByRole('button', { name: '确认打款', exact: true }).count()) await b.tap('确认打款'); /* 提示到时间会重画，重画后弹窗已经是「没有这项权限」 */ ok((await dlg(b)).includes('没有这项权限'), '打款没有拦住'); eq(await js(b, () => Payout.find('TX20261228084711903').st), 'p', '何建军的单'); ok(!(await b.has('已完成，并通知用户')), '提示了成功');
   });
 test('五轮02 登录过期后，开着的确认同样不生效', WEB, async k => {
   await k.as('fin'); await orders(k); await k.tap('驳回'); const was = await now(k); await js(k, () => Page.mem.set('gate', 'out')); await k.tap('确认驳回'); eq(await now(k), was, '数据'); ok(!(await k.has('已通知用户')), '提示了成功');
 });
 test('五轮02 充值、调账、冻结、账户、补入账：确认时没有权限就不生效', WEB, async k => {
-  const L = [['AdmTopup', async a => { const i = a.p.locator('main input:not([type=checkbox])'); await i.first().fill('B-DEMO-1'); await i.nth(1).fill('500'); await a.p.locator('main input[type=checkbox]').first().check(); await a.tap('存入零钱'); }, '存入零钱', '已存入'], ['AdmFreeze', a => a.tap('同意', { first: 1 }), /^同意/, '已通知用户'], ['AdmAccounts', a => a.tap('停用', { first: 1 }), '停用', '已停用'], ['AdmTrade', a => a.css('button:has-text("补入账")'), '补入账', '已存入'], ['AdmRisk', a => a.tap('停用', { first: 1 }), '停用', '已更新']];
+  const L = [['AdmTopup', async a => { const i = a.p.locator('main input:not([type=checkbox])'); await i.first().fill('B-DEMO-1'); await i.nth(1).fill('500'); await a.p.locator('main input[type=checkbox]').first().check(); await a.tap('核对入账'); }, /^确认存入/, '已存入'], ['AdmFreeze', a => a.tap('同意', { first: 1 }), /^同意/, '已通知用户'], ['AdmAccounts', a => a.tap('停用', { first: 1 }), '停用', '已停用'], ['AdmTrade', a => a.css('button:has-text("补入账")'), '补入账', '已存入'], ['AdmRisk', a => a.tap('停用', { first: 1 }), '停用', '已更新']];
   for (const [f, go, yes, said] of L) {
-    await k.as('fin'); const a = await tab(k, null, DEAF); await a.open('admin/' + f + '.html'); await go(a); const n = a.p.locator(DLG).last(); if (await n.locator('input').count()) await n.locator('input').first().fill('已核对'); const was = await js(a, () => JSON.stringify([localStorage.length, Object.keys(localStorage).map(x => localStorage[x].replace(/"adm":"\w+"/, ''))])); await k.as('cs'); await a.p.bringToFront(); await n.getByRole('button', { name: yes }).last().click(); await a.wait(80);
+    await k.as('fin'); const a = await tab(k, null, DEAF); await a.open(PG(f).replace('clean=1&', '').replace('?clean=1', '')); await go(a); const n = a.p.locator(DLG).last(); if (await n.locator('input').count()) await n.locator('input').first().fill('已核对'); const was = await js(a, () => JSON.stringify([localStorage.length, Object.keys(localStorage).map(x => localStorage[x].replace(/"adm":"\w+"/, ''))])); await k.as('cs'); await a.p.bringToFront(); await n.getByRole('button', { name: yes }).last().click(); await a.wait(80);
     ok((await dlg(a)).includes('没有这项权限'), f + ' 没有拦住：' + await dlg(a)); eq(await a.p.getByText(said, { exact: false }).locator('visible=true').count() > 0 && !/没有/.test(await dlg(a)), false, f + ' 提示了成功'); eq(await js(a, () => JSON.stringify([localStorage.length, Object.keys(localStorage).map(x => localStorage[x].replace(/"adm":"\w+"/, ''))])), was, f + ' 的数据'); await a.p.close();
   }
 });
 test('五轮02 充值确认：两边都开着，同一笔只存一次；App 余额跟着变', WEB, async k => {
-  await k.as('acc'); const go = async (a, no) => { const i = a.p.locator('main input:not([type=checkbox])'); await i.first().fill(no); await i.nth(1).fill('500'); await a.p.locator('main input[type=checkbox]').first().check(); await a.tap('存入零钱'); }, yes = a => a.p.locator(DLG).last().getByRole('button', { name: '存入零钱' }).click().then(() => a.wait(80)), bal = () => js(k, () => Acct.bal());
+  await k.as('acc'); const go = async (a, no) => { const i = a.p.locator('main input:not([type=checkbox])'); await i.first().fill(no); await i.nth(1).fill('500'); await a.p.locator('main input[type=checkbox]').first().check(); await a.tap('核对入账'); }, yes = a => a.p.locator(DLG).last().getByRole('button', { name: /^确认存入/ }).click().then(() => a.wait(80)), bal = () => js(k, () => Acct.bal());
   const a = await tab(k, null, DEAF), b = await tab(k); for (const t of [a, b, k]) await t.open('admin/AdmTopup.html'); await go(a, 'B-1'); await b.p.locator('main input:not([type=checkbox])').first().fill('B-9'); await go(k, 'B-2'); await yes(k); eq(await bal(), 178650, '存入后'); await a.p.bringToFront(); await yes(a); ok((await dlg(a)).includes('已经在别处处理过'), '又存了一次'); eq(await bal(), 178650, '第二次之后');
   await front(b); ok(await b.has('刚才那笔已经在别处处理过'), '没有说明'); eq(await b.p.locator('main input:not([type=checkbox])').first().inputValue(), '', '上一笔的流水号带给了下一位'); const u = await tab(k, APP); await u.open('app/Wallet.html?clean=1'); ok(await u.has('1,786.50'), 'App 余额没变');
 });
@@ -94,7 +95,7 @@ test('五轮02 充值驳回的是打开弹窗时那一笔', WEB, async k => {
 });
 test('五轮02 冻结申请、补入账和退回：两边都开着，只有第一次算数', WEB, async k => {
   await k.as('fin'); const a = await tab(k, null, DEAF); for (const t of [a, k]) { await t.open('admin/AdmFreeze.html'); await t.tap('同意', { first: 1 }); } await k.p.locator(DLG).last().getByRole('button', { name: /^同意/ }).click(); await k.wait(60); await a.p.bringToFront(); await a.p.locator(DLG).last().getByRole('button', { name: /^同意/ }).click(); await a.wait(60); ok((await dlg(a)).includes('刚刚在别处改过'), '冻结又处理了一次');
-  for (const t of [a, k]) await t.open('admin/AdmTrade.html'); await a.css('button:has-text("退回")'); await k.css('button:has-text("补入账")'); const d = k.p.locator(DLG).last(); await d.locator('input,textarea').first().fill('已核对'); await d.getByRole('button', { name: '补入账' }).click(); await k.wait(60); await a.p.bringToFront(); await a.tap('已经转好'); ok((await dlg(a)).includes('这笔已经处理过'), '补过账又退回了一次');
+  for (const t of [a, k]) await t.open('admin/AdmTrade.html?id=CZ20261226141503318'); await a.css('button:has-text("退回")'); await k.css('button:has-text("补入账")'); const d = k.p.locator(DLG).last(); await d.locator('input,textarea').first().fill('已核对'); await d.getByRole('button', { name: '补入账' }).click(); await k.wait(60); await a.p.bringToFront(); await a.tap('已经转好'); ok((await dlg(a)).includes('这笔已经处理过'), '补过账又退回了一次');
 });
 
 /* ---------- 03 隐藏成员 ---------- */

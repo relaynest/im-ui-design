@@ -194,43 +194,45 @@
 
 | 页面 | 状态 | 能去的页面 |
 |---|---|---|
-| [登录 · 验证码和二次验证](../admin/AdmLogin.html) | 现有能力 | [数据概览](../admin/AdmHome.html) |
-| [数据概览](../admin/AdmHome.html) | 现有能力 | [充值确认](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[资金对账](../admin/AdmFunds.html) |
-| [用户管理](../admin/AdmUsers.html) | 现有能力 | 底栏或菜单 |
-| [用户详情](../admin/AdmUser.html) | 现有能力 | [用户管理](../admin/AdmUsers.html)、[人工调账](../admin/AdmAdjust.html)、[交易流水](../admin/AdmTrades.html)、[群好友权限](../admin/AdmFriend.html) |
-| [新增和导入用户](../admin/AdmImport.html) | 现有能力 | [用户管理](../admin/AdmUsers.html) |
-| [封禁列表](../admin/AdmBans.html) | 现有能力 | 底栏或菜单 |
-| [群好友权限](../admin/AdmFriend.html) | 按品牌启用 | [用户管理](../admin/AdmUsers.html) |
-| [实名审核](../admin/AdmKyc.html) | 按品牌启用 | 底栏或菜单 |
-| [群组管理](../admin/AdmGroups.html) | 现有能力 | 底栏或菜单 |
-| [群详情](../admin/AdmGroup.html) | 现有能力 | [群组管理](../admin/AdmGroups.html)、[查询审计 · 密码重置记录](../admin/AdmAudit.html) |
+| [登录 · 验证码和二次验证](../admin/AdmLogin.html) | 现有能力 | [首页（搜索、待办）](../admin/AdmHome.html) |
+| [首页（搜索、待办）](../admin/AdmHome.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [用户列表和详情](../admin/AdmUsers.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html)、[新增和导入用户](../admin/AdmImport.html) |
+| [用户详情](../admin/AdmUser.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [新增和导入用户](../admin/AdmImport.html) | 现有能力 | [用户列表和详情](../admin/AdmUsers.html) |
+| [封禁记录](../admin/AdmBans.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [群内加好友权限](../admin/AdmFriend.html) | 按品牌启用 | [用户列表和详情](../admin/AdmUsers.html) |
+| [实名审核](../admin/AdmKyc.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [群聊列表和详情](../admin/AdmGroups.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[交易流水](../admin/AdmTrades.html)、[首页（搜索、待办）](../admin/AdmHome.html) |
+| [群详情](../admin/AdmGroup.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html)、[首页（搜索、待办）](../admin/AdmHome.html) |
 | [邀请码](../admin/AdmInvite.html) | 现有能力 | [参数设置（含注册方式、实名配置）](../admin/AdmSettings.html) |
-| [反馈和申诉](../admin/AdmFeedback.html) | 现有能力 | 底栏或菜单 |
-| [举报处理](../admin/AdmReports.html) | 现有能力 | [查询审计 · 密码重置记录](../admin/AdmAudit.html) |
+| [反馈和申诉](../admin/AdmFeedback.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [举报处理](../admin/AdmReports.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
 | [动态审核](../admin/AdmMoments.html) | 仅设计提案 | 底栏或菜单 |
 | [敏感词](../admin/AdmWords.html) | 现有能力 | 底栏或菜单 |
-| [充值确认](../admin/AdmTopup.html) | 按品牌启用 | [收付款账户](../admin/AdmAccounts.html)、[用户详情](../admin/AdmUser.html) |
-| [提现 · 审核](../admin/AdmWithdraw.html) | 按品牌启用 | [冻结记录](../admin/AdmFreeze.html)、[用户详情](../admin/AdmUser.html) |
-| [提现 · 打款](../admin/AdmPayout.html) | 按品牌启用 | [冻结记录](../admin/AdmFreeze.html)、[用户详情](../admin/AdmUser.html) |
-| [人工调账](../admin/AdmAdjust.html) | 按品牌启用 | 底栏或菜单 |
+| [人工充值](../admin/AdmRecharge.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [充值审核](../admin/AdmTopup.html) | 按品牌启用 | [提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [提现 · 审核](../admin/AdmWithdraw.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [提现 · 打款](../admin/AdmPayout.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [资金调整](../admin/AdmAdjust.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
 | [资金对账](../admin/AdmFunds.html) | 按品牌启用 | [收付款账户](../admin/AdmAccounts.html)、[操作日志](../admin/AdmLogs.html)、[交易详情](../admin/AdmTrade.html)、[交易流水](../admin/AdmTrades.html) |
 | [收付款账户](../admin/AdmAccounts.html) | 按品牌启用 | 底栏或菜单 |
-| [交易流水](../admin/AdmTrades.html) | 按品牌启用 | [充值确认](../admin/AdmTopup.html) |
-| [交易详情](../admin/AdmTrade.html) | 按品牌启用 | [交易流水](../admin/AdmTrades.html)、[用户详情](../admin/AdmUser.html) |
+| [交易流水](../admin/AdmTrades.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[首页（搜索、待办）](../admin/AdmHome.html) |
+| [交易详情](../admin/AdmTrade.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html)、[首页（搜索、待办）](../admin/AdmHome.html) |
 | [红包管理](../admin/AdmPackets.html) | 按品牌启用 | 底栏或菜单 |
 | [红包领取明细](../admin/AdmPacket.html) | 按品牌启用 | [红包管理](../admin/AdmPackets.html) |
-| [冻结记录](../admin/AdmFreeze.html) | 按品牌启用 | 底栏或菜单 |
-| [红包和转账额度](../admin/AdmLimits.html) | 按品牌启用 | [数据概览](../admin/AdmHome.html) |
+| [冻结申请](../admin/AdmFreeze.html) | 按品牌启用 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
+| [红包和转账额度](../admin/AdmLimits.html) | 按品牌启用 | [首页（搜索、待办）](../admin/AdmHome.html) |
 | [风控规则](../admin/AdmRisk.html) | 仅设计提案 | 底栏或菜单 |
 | [系统通知](../admin/AdmNotice.html) | 现有能力 | 底栏或菜单 |
+| [数据统计](../admin/AdmStats.html) | 现有能力 | 底栏或菜单 |
 | [签到规则和记录](../admin/AdmCheckin.html) | 按品牌启用 | 底栏或菜单 |
 | [工作台应用](../admin/AdmApps.html) | 按品牌启用 | [功能开关和品牌](../admin/AdmFeatures.html) |
 | [服务号](../admin/AdmServices.html) | 仅设计提案 | 底栏或菜单 |
 | [版本更新](../admin/AdmVersion.html) | 现有能力 | 底栏或菜单 |
 | [功能开关和品牌](../admin/AdmFeatures.html) | 现有能力 | [版本更新](../admin/AdmVersion.html) |
 | [角色权限](../admin/AdmRoles.html) | 现有能力 | 底栏或菜单 |
-| [管理员和登录安全](../admin/AdmAdmins.html) | 现有能力 | [角色权限](../admin/AdmRoles.html)、[查询审计 · 密码重置记录](../admin/AdmAudit.html) |
-| [查询审计 · 密码重置记录](../admin/AdmAudit.html) | 现有能力 | 底栏或菜单 |
+| [管理员和登录安全](../admin/AdmAdmins.html) | 现有能力 | [角色权限](../admin/AdmRoles.html)、[查聊天记录 · 密码重置记录](../admin/AdmAudit.html) |
+| [查聊天记录 · 密码重置记录](../admin/AdmAudit.html) | 现有能力 | [充值审核](../admin/AdmTopup.html)、[提现 · 审核](../admin/AdmWithdraw.html)、[人工充值](../admin/AdmRecharge.html)、[交易详情](../admin/AdmTrade.html)、[冻结申请](../admin/AdmFreeze.html)、[资金对账](../admin/AdmFunds.html)、[签到规则和记录](../admin/AdmCheckin.html)、[反馈和申诉](../admin/AdmFeedback.html)、[举报处理](../admin/AdmReports.html)、[实名审核](../admin/AdmKyc.html)、[第三方服务、诊断、网页版性能](../admin/AdmHealth.html)、[用户列表和详情](../admin/AdmUsers.html)、[群聊列表和详情](../admin/AdmGroups.html)、[交易流水](../admin/AdmTrades.html) |
 | [网络线路](../admin/AdmLines.html) | 现有能力 | 底栏或菜单 |
 | [第三方服务、诊断、网页版性能](../admin/AdmHealth.html) | 现有能力 | 底栏或菜单 |
 | [操作日志](../admin/AdmLogs.html) | 现有能力 | 底栏或菜单 |

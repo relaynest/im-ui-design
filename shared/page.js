@@ -445,7 +445,7 @@
         this.forceUpdate(); this.turn(() => { const no = stop(); return no ? { no } : go(); }, r => (r && r.no ? off(r.no) : end()));
       };
       if (window.K && K.nav) r.nav = K.nav(this);
-      if (window.Adm) { this.seenBy = Adm.id(); r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.here; r.cant = !r.can; }
+      if (window.Adm) { this.seenBy = Adm.id(); r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.may; r.cant = !r.can; }
       const o = d && d.opts, sheet = o && !web, wait = !!this.run_;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',

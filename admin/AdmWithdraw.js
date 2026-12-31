@@ -19,10 +19,17 @@ const VIEW = { get: () => ASK.get('wdview'), set: v => ASK.set('wdview', v) };
 const END = { a: '', p: '审核已经做完，在等打款。', done: '钱已经转给用户，零钱没有退。', rej: '钱已经退回用户的零钱，只退了一次。', back: '钱已经退回用户的零钱，只退了一次。' };
 const SURE_T = '已核对银行流水，上次那笔没有转出', SURE = '请先核对银行流水，再勾选';
 let turn = 0; // 每次打开收款码换一个编号
-const CAN = () => Adm.can('payout'), BLANK = { no: '', from: '打款账户 B', pics: {} }, FRESH = { see: null, ck: {}, card: '', e: '' };
+const CAN = () => Adm.can('payout'), BLANK = { no: '', from: '打款账户 B', pics: {} }, FRESH = { see: null, ck: {}, card: '', e: '', ok: '' }; // ok：刚审核通过的那张单，留在画面上，等人选下一步
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { st: p.start === 'pay' ? 'p' : 'a', k: '', img: 'ok', net: 'ok', up: 'ok', chk: 'real', bill: {}, ...FRESH }; this.vw = null; this.back(); }
+  constructor(p) { super(p); this.state = { st: p.start === 'pay' ? 'p' : 'a', k: '', img: 'ok', net: 'ok', up: 'ok', chk: 'real', bill: {}, ...FRESH }; this.vw = null; this.from(p); this.back(); }
+  /* 从别的页面点过来：?o=单号 直接打开那张单，属于哪一栏就到哪一栏。回来时（keep）填了一半的流水号和账户还在，只给同一个人 */
+  from(p) {
+    const bad = p.o && Adm.wrong(), r = p.o && !bad && P.find(p.o); if (r) Object.assign(this.state, { st: { a: 'a', p: 'p' }[r.st] || 'z', k: r.id }); else if (p.o) Object.assign(this.state, { mk: 'wait', msg: bad || '没有找到单号 ' + p.o + '，下面是最新的待办。' });
+    const w = p.keep && ASK.get('wdbill', null); ASK.set('wdbill', null); if (w && w.who === Adm.id()) this.state.bill = w.b;
+  }
+  /* 去看相关的记录。填的流水号和账户先记下，回来接着办 */
+  away(f, o, id) { return { href: Adm.to(f, o, Adm.here({ o: id })), onclick: () => ASK.set('wdbill', { who: Adm.id(), b: JSON.parse(JSON.stringify(this.state.bill)) }) }; }
   /* 换了示例品牌：没显示出来的收款码作废，别记到另一个品牌里 */
   moved() { if (this.vw) this.vw.over = 1; super.moved(); }
   again_() { if (!this.busy_) this.componentDidMount(); }
@@ -58,7 +65,7 @@ class Component extends Page {
       if (r.dup) return this.open('dup', { id: r.dup.id });
       if (r.stop) { this.go({}); return this.open('old', { id }); }
       if (r.lost) { this.setState({ net: 'ok' }); return this.open('unk', { id }); }
-      this.on = ''; this.quit(); this.setState(s => ({ k: '', ...FRESH, msg: q.msg, mk: 'ok', bill: { ...s.bill, [id]: undefined } })); if (q.say) this.say(q.say);
+      this.on = ''; this.quit(); this.setState(s => ({ k: '', ...FRESH, ok: q.to === 'p' ? id : '', msg: q.to === 'p' ? '' : q.msg, mk: 'ok', bill: { ...s.bill, [id]: undefined } })); if (q.say) this.say(q.say);
     });
     this.still = this.draw(); this.forceUpdate();
   }
@@ -142,13 +149,18 @@ class Component extends Page {
   view() { if (this.redo) return K.admin({ title: '提现打款', body: K.busy('正在核对刚才确认的那一笔') }); return this.busy_ && this.still || (this.still = this.draw()); }
   /* 这张单的结果还没查到：先查，不给别的按钮 */
   unk(c, L) { const q = P.waiting(c.id), can = CAN(); return h('section.k-card', {}, K.state({ kind: 'wait', icon: 'clock', t: '还不知道「' + P.DO[q.to] + '」有没有办成', s: c.n + '，' + K.yuan(c.fen) + ' 元，单号 ' + c.id + '。没收到结果，可能已经记上，也可能没有。先按单号查，不要再转账，也不要退回。', more: K.kv(this.whose(q)), btns: [can && K.btn('按单号查结果', () => this.find(c.id)), L.some(r => r.id !== c.id) && K.btn('先看别的单', () => this.go({ k: L.find(r => r.id !== c.id).id }), 'plain')].filter(Boolean) }), !can && K.note('由财务核对。')); }
+  /* 审核通过以后：留着这张单的结果。办理打款只是打开同一张单，不会自动付款 */
+  done(r, L) {
+    const p = r.st === 'p' && !P.waiting(r.id) && CAN();
+    return h('section.k-card', {}, K.state({ kind: 'ok', icon: 'check', t: r.st === 'p' ? '已通过：' + r.n + '，转到「待打款」' : r.n + ' 这张单现在是「' + P.WD[r.st][0] + '」', s: r.st === 'p' ? '钱还没有转，要在网银里转好，再回来确认打款。' : '', more: K.kv([['单号', r.id], ['金额', '¥ ' + K.yuan(r.fen)], ['收款', r.to + '，' + r.name], r.by && ['谁审核的', r.by + '　' + (r.when || '')]]), btns: [L.length > 0 && K.btn('审核下一笔', () => this.go({ st: 'a', k: '' }), p ? 'plain' : 'primary'), p && K.btn('办理这笔打款', () => this.go({ st: 'p', k: r.id }))].filter(Boolean) }));
+  }
   whose(q) { return [['谁提交的', Adm.staff(q.who)], ['提交时间', q.at], CAN() && q.o.slip && ['付款流水号', q.o.slip], CAN() && q.o.slip && ['打款账户', q.o.from]]; }
   draw() {
     this.me = Adm.id();
-    const S = this.state, H = P.holds(), A = Object.fromEntries(Object.entries(H).filter(([, w]) => !w.ok)), busy = this.busy_, { L, c: at, lost: gone } = this.cur(), can = CAN(), N = Adm.payouts(), wait = [at, gone].find(r => r && A[r.id]), c = wait ? null : at, lost = !wait && gone, more = Object.keys(A).filter(id => !wait || id !== wait.id), code = c && c.m !== 'card', seen = c && this.ready(c), b = c && this.bill(c);
+    const S = this.state, H = P.holds(), A = Object.fromEntries(Object.entries(H).filter(([, w]) => !w.ok)), busy = this.busy_, { L, c: at, lost: gone } = this.cur(), can = CAN(), N = Adm.payouts(), okd = S.ok && P.find(S.ok), wait = !okd && [at, gone].find(r => r && A[r.id]), c = wait || okd ? null : at, lost = !wait && !okd && gone, more = Object.keys(A).filter(id => !wait || id !== wait.id), code = c && c.m !== 'card', seen = c && this.ready(c), b = c && this.bill(c);
     const pass = () => {
       if (!CAN()) return this.no(Adm.deny);
-      if (c.frz) return this.ask('fz', { title: '零钱已经冻结', text: '要先解冻，才能提现。', ok: '去看看', go: 'AdmFreeze.html' });
+      if (c.frz) return this.ask('fz', { title: '零钱已经冻结', text: '要先解冻，才能提现。', info: true });
       const e = this.stop(c) || (c.codeName ? '姓名不一致，不能通过' : code && !(S.ck.n && S.ck.c) ? '请先核对姓名和渠道，并勾选' : '');
       e ? this.setState({ e }) : this.put(c.id, 'a', 'p', {}, '', '已通过：' + c.n + '，转到「待打款」');
     };
@@ -157,14 +169,14 @@ class Component extends Page {
       Page.solo && K.tip('这个浏览器不能让几个窗口排队，请只在一个窗口里处理提现。', 'wait'),
       more.length > 0 && K.tip('有 ' + more.length + ' 笔还不知道办成没有，查清楚之前不要再转账。', 'wait', h('button.k-link', { type: 'button', onclick: () => { const r = P.find(more[0]); this.go({ st: { a: 'a', p: 'p' }[r.st] || 'z', k: r.id }); } }, '去查')),
       h('div.k-toolbar', {}, h('div.po-tabs', { role: 'tablist' }, [['a', '待审核'], ['p', '待打款'], ['z', '已结束']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': S.st === k, onclick: () => this.go({ st: k, k: '' }) }, t + '（' + N[k] + '）'))), h('span.k-grow'), h('span', { style: 'color:var(--ink-label)' }, '这一栏合计 ' + K.yuan(L.reduce((a, r) => a + r.fen, 0)) + ' 元')),
-      h('div.adm-split', {}, h('section.adm-q', {}, L.map(r => h('button', { type: 'button', key: r.id, 'aria-current': r === at, onclick: () => r !== at && this.go({ k: r.id }) }, K.img(av(r.i), 40), h('span', {}, r.n, h('small', {}, r.at)), h('span.r', {}, K.yuan(r.fen), h('small', { class: r.tip && r.st === 'a' ? 'red' : null }, A[r.id] ? '结果待查' : H[r.id] ? '先核对银行' : r.frz ? '零钱已冻结' : r.st === 'a' ? (r.codeName ? '姓名不一致' : P.KIND[r.m][0]) : P.WD[r.st][0])))), !L.length && h('p.k-empty', {}, '都处理完了')),
-        h('div.adm-d', { key: c ? c.id : 'none' }, S.msg && K.tip(S.msg, S.mk || 'ok'), wait && this.unk(wait, L), lost && h('section.k-card', {}, K.state({ kind: 'wait', icon: 'clock', t: '这张单刚刚在别处处理过', s: lost.n + '，' + K.yuan(lost.fen) + ' 元，单号 ' + lost.id + '。现在是「' + P.WD[lost.st][0] + '」。', btns: [K.btn('看这张单', () => this.go({ st: { a: 'a', p: 'p' }[lost.st] || 'z', k: lost.id }), 'plain'), L.length > 0 && K.btn('看下一单', () => this.go({ k: '' }))] })), c && [
-          K.card(h('div', { style: 'display:flex;align-items:center;gap:16px' }, h('div', { style: 'flex:1' }, h('span', { style: 'color:var(--ink-label)' }, '提现金额'), h('div.adm-big', {}, '¥ ' + K.yuan(c.fen)), h('span', { style: 'color:var(--ink-label)' }, c.n + '，单号 ' + c.id + '。' + (S.st === 'z' ? '单子已经结束' : '不收手续费，这笔钱已经冻结'))), h('a.k-link', { href: 'AdmUser.html' }, '查看用户'))),
+      h('div.adm-split', {}, h('section.adm-q', {}, L.map(r => h('button', { type: 'button', key: r.id, 'aria-current': !okd && r === at, onclick: () => (okd || r !== at) && this.go({ k: r.id }) }, K.img(av(r.i), 40), h('span', {}, r.n, h('small', {}, r.at)), h('span.r', {}, K.yuan(r.fen), h('small', { class: r.tip && r.st === 'a' ? 'red' : null }, A[r.id] ? '结果待查' : H[r.id] ? '先核对银行' : r.frz ? '零钱已冻结' : r.st === 'a' ? (r.codeName ? '姓名不一致' : P.KIND[r.m][0]) : P.WD[r.st][0])))), !L.length && h('p.k-empty', {}, '都处理完了')),
+        h('div.adm-d', { key: c ? c.id : 'none' }, S.msg && K.tip(S.msg, S.mk || 'ok'), okd && this.done(okd, L), wait && this.unk(wait, L), lost && h('section.k-card', {}, K.state({ kind: 'wait', icon: 'clock', t: '这张单刚刚在别处处理过', s: lost.n + '，' + K.yuan(lost.fen) + ' 元，单号 ' + lost.id + '。现在是「' + P.WD[lost.st][0] + '」。', btns: [K.btn('看这张单', () => this.go({ st: { a: 'a', p: 'p' }[lost.st] || 'z', k: lost.id }), 'plain'), L.length > 0 && K.btn('看下一单', () => this.go({ k: '' }))] })), c && [
+          K.card(h('div', { style: 'display:flex;align-items:center;gap:16px' }, h('div', { style: 'flex:1' }, h('span', { style: 'color:var(--ink-label)' }, '提现金额'), h('div.adm-big', {}, '¥ ' + K.yuan(c.fen)), h('span', { style: 'color:var(--ink-label)' }, c.n + '，单号 ' + c.id + '。' + (S.st === 'z' ? '单子已经结束' : '不收手续费，这笔钱已经冻结'))), h('a.k-link', this.away('AdmUsers', { id: c.u }, c.id), '查看用户'))),
           can && H[c.id] && K.tip('上次「确认打款」查过了，系统里没有记上，银行有没有转出还不知道。' + Adm.staff(H[c.id].who) + '提交，' + H[c.id].o.from + '，流水号 ' + H[c.id].o.slip + '。已经转出，就用这个流水号确认；要换流水号或退回，先核对清楚那笔没有转出。', 'wait'),
           S.st === 'z' ? h('section.k-card', {}, h('b', {}, '处理结果'), K.kv([['状态', K.tag(...P.WD[c.st])], ['收款方式', c.to], ['收款人', c.name], c.slip && ['付款流水号', c.slip], c.from && ['打款账户', c.from], c.why && ['给用户的原因', c.why], c.note && ['内部备注', c.note], c.by && ['处理人', c.by], c.when && ['处理时间', c.when]]), code && K.note('已结束的提现只保留文字记录，不能再看收款码。'))
-            : h('section.k-card', {}, h('b', {}, S.st === 'a' ? '第一步：审核' : '第二步：打款'), S.st === 'a' && K.kv([['钱从哪来', c.src], ['以前提现', c.old], ['系统提示', c.tip || '没有异常', !!c.tip && !c.tip.includes('重新提交')]]), h('b', {}, '收款资料'), this.pay(c),
-              S.st === 'p' && can && h('div.adm-2', {}, h('label', {}, '从哪个账户打款', K.select('从哪个账户打款', b.from, ['打款账户 B', '收款账户 A'], from => this.setBill(c.id, { from }))), h('label', {}, '付款流水号', K.input('付款流水号', b.no, no => this.setBill(c.id, { no }), { ph: '转账成功后，抄过来' }))), S.st === 'p' && can && h('div', {}, K.btn(b.pic === 'ok' ? '付款回单已上传' : b.pic === 'up' ? '正在上传…' : '上传付款回单', () => this.upload(c, b), 'plain', { disabled: b.pic === 'up' }), b.pic !== 'ok' && b.other && h('small', { style: 'display:block;margin-top:6px;color:var(--ink-label)' }, '原来的回单留在流水号 ' + b.other.split('|')[1] + '（' + b.other.split('|')[0] + '）那一笔。现在这一笔要另外上传。')), S.st === 'p' && can && K.note('同一个打款账户，一个流水号只能记在一张单上。现有系统确认打款时还没有流水号和回单这两项，要不要加待确认。'),
-              K.err(S.e), !can ? K.note('审核、打款、驳回和退回由财务处理。') : h('div.k-btns.end', {}, S.st === 'a' ? [K.btn('驳回', () => this.rej(c), 'plain', { disabled: busy }), K.btn(busy ? '处理中…' : c.frz ? '先处理冻结' : '通过，转去打款', pass, 'primary', { 'aria-disabled': !c.frz && (!seen || !!c.codeName), disabled: busy })] : [K.btn('没转成功', () => this.rej(c, 1), 'plain'), K.btn('已经转好，确认打款', paid, 'primary', { 'aria-disabled': !seen })]))]))] });
+            : h('section.k-card', {}, h('b', {}, S.st === 'a' ? '第一步：审核' : '第二步：打款'), S.st === 'a' && c.frz && K.tip('零钱已经冻结，解冻以后才能通过。' + (Fz.wait(c.u).some(r => r.c[1].t === '解冻') ? '解冻申请在等财务主管处理。' : '还没有人申请解冻。'), 'wait'), S.st === 'a' && K.kv([['钱从哪来', c.src], ['以前提现', c.old], ['系统提示', c.tip || '没有异常', !!c.tip && !c.tip.includes('重新提交')]]), h('b', {}, '收款资料'), this.pay(c),
+              S.st === 'p' && can && h('div.adm-2', {}, h('label', {}, '从哪个账户打款', K.select('从哪个账户打款', b.from, ['打款账户 B', '收款账户 A'], from => this.setBill(c.id, { from }))), h('label', {}, '付款流水号', K.input('付款流水号', b.no, no => this.setBill(c.id, { no }), { ph: '转账成功后，抄过来' }))), S.st === 'p' && can && h('div', {}, K.btn(b.pic === 'ok' ? '付款回单已上传' : b.pic === 'up' ? '正在上传…' : '上传付款回单', () => this.upload(c, b), 'plain', { disabled: b.pic === 'up' }), b.pic !== 'ok' && b.other && h('small', { style: 'display:block;margin-top:6px;color:var(--ink-label)' }, '原来的回单留在流水号 ' + b.other.split('|')[1] + '（' + b.other.split('|')[0] + '）那一笔。现在这一笔要另外上传。')), S.st === 'p' && can && K.note('同一个打款账户，一个流水号只能记在一张单上。'),
+              K.err(S.e), !can ? K.note('审核、打款、驳回和退回由财务处理。') : h('div.k-btns.end', {}, S.st === 'a' ? [K.btn('驳回', () => this.rej(c), 'plain', { disabled: busy }), c.frz ? h('a.k-btn.primary', this.away('AdmFreeze', { u: c.u }, c.id), '看冻结申请') : K.btn(busy ? '处理中…' : '审核通过', pass, 'primary', { 'aria-disabled': !seen || !!c.codeName, disabled: busy })] : [K.btn('没转成功', () => this.rej(c, 1), 'plain'), K.btn('已经转好，确认打款', paid, 'primary', { 'aria-disabled': !seen })]))]))] });
   }
   rej(c, back) { if (!CAN()) return this.no(Adm.deny); this.setState({ why: '', more: '', note: '', re: '', sure: '' }); this.open('rej', { id: c.id, from: c.st, back, who: this.me, att: P.att(c.id) }); }
   /* 上次那笔打款银行有没有转出还不知道：换流水号或退回之前要勾选 */

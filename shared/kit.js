@@ -104,7 +104,7 @@
    * cols: ['名称', { t:'金额', al:'right', w:'12%' }]，rows: [[单元格…]]，单元格可以是文字、{ t, c 标签颜色, i 头像 } 或 h() */
   K.table = (cols, rows, o = {}) => h('div.k-table', {}, h('table.t', { 'aria-label': o.label || '列表', style: `min-width:${o.min || 760}px` },
     h('thead', {}, h('tr', {}, cols.map(c => h('th', { scope: 'col', style: (c.w ? `width:${c.w};` : '') + (c.al ? `text-align:${c.al}` : '') || null }, c.t ?? c)))),
-    h('tbody', {}, rows.map(r => h('tr', { key: r.key, class: r.bad ? 'bad' : null }, (r.c || r).map((c, i) => h('td', { style: cols[i] && cols[i].al ? `text-align:${cols[i].al}` : null }, c == null || c === '' ? '—' : c.a ? c : c.t != null ? h('span.k-tc', {}, c.i && K.img(c.i, 34), c.c ? K.tag(c.t, c.c) : c.t) : c)))))),
+    h('tbody', {}, rows.map(r => h('tr', { key: r.key, class: r.bad ? 'bad' : r.on ? 'on' : null }, (r.c || r).map((c, i) => h('td', { style: cols[i] && cols[i].al ? `text-align:${cols[i].al}` : null }, c == null || c === '' ? '—' : c.a ? c : c.t != null ? h('span.k-tc', {}, c.i && K.img(c.i, 34), c.c ? K.tag(c.t, c.c) : c.t) : c)))))),
     !rows.length && h('p.k-empty', {}, o.empty || '没有符合条件的内容'));
   K.ops = l => h('span.k-ops', {}, l.filter(Boolean).map(o => typeof o.go === 'string' ? h('a', { href: o.go }, o.t) : h('button', { type: 'button', class: o.red ? 'red' : null, disabled: !!o.off, title: o.off || null, onclick: o.go }, o.t)));
   K.toolbar = (...c) => h('div.k-toolbar', {}, c);
@@ -112,21 +112,22 @@
   K.input = (label, v, on, x = {}) => h('input.k-input', { 'aria-label': label, value: v, placeholder: x.ph || label, oninput: e => on(e.target.value), ...x, ph: null });
 
   /* ---------- 后台菜单和页面框架 ---------- */
+  /* 六类入口。每项 [文件, 名称, 标志, 哪些岗位有]：标志 1 是设计提案，'b' 只有示例品牌乙有；m 表示平时收在「更多」里，用不上不打扰 */
+  const ALL = ['cs', 'fin', 'acc', 'ops', 'sup'], CS = ['cs', 'sup'], FIN = ['fin', 'acc'], OPS = ['ops', 'sup'], SUP = ['sup'], FS = ['fin', 'acc', 'sup'];
   const MENU = [
-    ['', [['AdmHome', '数据概览']]],
-    ['用户', [['AdmUsers', '用户管理'], ['AdmImport', '新增和导入'], ['AdmBans', '封禁列表'], ['AdmFriend', '群好友权限', 0, 'b'], ['AdmKyc', '实名审核', 6], ['AdmGroups', '群组管理'], ['AdmInvite', '邀请码'], ['AdmFeedback', '反馈和申诉', 5]]],
-    ['内容', [['AdmReports', '举报处理', 5], ['AdmMoments', '动态审核', 6, 1], ['AdmWords', '敏感词']]],
-    ['资金', [['AdmTopup', '充值确认', 5], ['AdmWithdraw', '提现打款'], ['AdmAdjust', '人工调账'], ['AdmFunds', '资金对账'], ['AdmAccounts', '收付款账户'], ['AdmTrades', '交易流水'], ['AdmPackets', '红包管理'], ['AdmFreeze', '冻结记录'], ['AdmRisk', '风控规则', 0, 1], ['AdmLimits', '红包和转账额度']]],
-    ['运营', [['AdmNotice', '系统通知'], ['AdmServices', '服务号', 0, 1], ['AdmCheckin', '签到'], ['AdmApps', '工作台应用'], ['AdmVersion', '版本更新']]],
-    ['系统', [['AdmFeatures', '功能开关和品牌'], ['AdmLines', '网络线路'], ['AdmHealth', '第三方和诊断'], ['AdmAdmins', '管理员和登录安全'], ['AdmRoles', '角色权限'], ['AdmAudit', '查询审计'], ['AdmLogs', '操作日志'], ['AdmSettings', '参数设置']]]
+    ['', [['AdmHome', '首页', 0, ALL]]],
+    ['用户管理', [['AdmUsers', '用户', 0, ALL], ['AdmImport', '新增和导入', 0, CS], ['AdmKyc', '实名审核', 0, CS], ['AdmFeedback', '反馈和申诉', 0, CS], ['AdmReports', '举报处理', 0, CS], ['AdmBans', '封禁记录', 0, CS], ['AdmAudit', '查聊天记录', 0, CS], ['AdmMoments', '动态审核', 1, CS]]],
+    ['群聊管理', [['AdmGroups', '群聊', 0, CS], ['AdmFriend', '群内加好友权限', 'b', SUP], ['AdmWords', '敏感词', 0, CS]]],
+    ['财务管理', [['AdmRecharge', '人工充值', 0, FIN], ['AdmTopup', '充值审核', 0, FIN], ['AdmWithdraw', '提现打款', 0, FIN], ['AdmTrades', '交易流水', 0, FS], ['AdmAdjust', '资金调整', 0, FIN], ['AdmLimits', '额度设置', 0, FS], ['AdmFunds', '资金对账', 0, FIN, 'm'], ['AdmFreeze', '冻结申请', 0, FIN, 'm'], ['AdmAccounts', '收付款账户', 0, FIN, 'm'], ['AdmPackets', '红包管理', 0, FS, 'm'], ['AdmRisk', '风控规则', 1, ['fin'], 'm']]],
+    ['运营管理', [['AdmNotice', '系统通知', 0, OPS], ['AdmInvite', '邀请码', 0, OPS], ['AdmCheckin', '签到', 0, ['ops', 'fin', 'acc', 'sup']], ['AdmApps', '工作台应用', 0, OPS], ['AdmVersion', '版本更新', 0, OPS], ['AdmServices', '服务号', 1, OPS], ['AdmStats', '数据统计', 0, ['ops', 'sup', 'fin'], 'm']]],
+    ['系统设置', [['AdmHealth', '第三方服务', 0, SUP], ['AdmLines', '线路配置', 0, SUP], ['AdmSettings', '注册和参数', 0, SUP], ['AdmFeatures', '功能开关和品牌', 0, SUP], ['AdmAdmins', '管理员和登录安全', 0, SUP], ['AdmRoles', '角色权限', 0, SUP], ['AdmLogs', '操作日志', 0, SUP]]]
   ];
-  const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' };
+  const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' }, ITEM = f => MENU.flatMap(g => g[1]).find(x => x[0] === (SUB[f] || f));
   K.MENU = MENU;
   const LOGS = 'AdmLogs.html';
   /* 后台演示身份：只存这一处（Page.store 的 adm），页头、菜单、权限判断、操作记录都从这里取。
    * 默认是客服，换页面不会变，只能在演示面板里换。系统管理员就是超级管理员 */
   const STAFF = { cs: ['小何（客服）', 'lotus', 31], fin: ['陈立（财务主管）', 'moon', 18], acc: ['许静（财务）', 'cat', 19], ops: ['阿明（运营）', 'tea', 22], sup: ['系统管理员', 'koi', 5] };
-  const DUTY = { 用户: ['cs', 'sup'], 内容: ['cs', 'sup'], 资金: ['fin', 'acc'], 运营: ['ops', 'sup'], 系统: ['sup'] }, OWN = { AdmFriend: ['sup'], AdmInvite: ['ops', 'sup'], AdmAudit: ['cs', 'sup'] };
   window.Adm = {
     id: () => { Page.store.load(); const v = Page.store.get('adm', 'cs'); return STAFF[v] ? v : 'cs'; }, // 每次重新读，别的标签页换了身份马上算数
     set: v => Page.store.set('adm', v),
@@ -136,14 +137,15 @@
     head: () => h('a.adm-me', { href: LOGS }, K.img(STAFF[Adm.id()][1], 32), Adm.name)
   };
   /* 当前身份平时管不管这一页。资金页按 POWER 真的拦住，其他页只在演示面板里说明 */
-  const offDuty = f => { const g = MENU.find(([, l]) => l.some(x => x[0] === (SUB[f] || f))), who = OWN[f] || (g && DUTY[g[0]]); return who && !who.includes(Adm.id()) ? '这一页平时由' + names(who) + '处理。' + (FUND[f] ? '其他身份只能看，不能操作。' : '原型照常显示，方便看设计。') : ''; };
+  const offDuty = f => { const m = ITEM(f), who = m && m[3]; return who && !who.includes(Adm.id()) ? '这一页平时由' + names(who) + '处理。' + (FUND[f] || CONF.includes(f) ? '其他身份只能看，不能操作。' : '原型照常显示，方便看设计。') : ''; };
   /* 资金权限，和「角色权限」页的表一致：系统管理员也不能动钱。红包和转账额度跟风控规则一样，只有财务主管能改
    *   Adm.can('payout')           现在能不能做，每次重新读身份和登录状态
    *   Adm.deny                    不能做时弹窗里写的话
    *   this.ask(k, { power, old }) 确认前再查一次：没有权限、或 old() 说已经变了，就不执行 fn
-   * 演示用的划分，业务定了再改：entry 零钱和充值的开关、充值上限，只有系统管理员（超级管理员）能改，能审核充值不等于能改开关；limit 红包和转账额度，recon 确认对账，bonus 补发签到奖励，apply 运营提交处理申请，sign 签到规则。改规则和补发互不包含 */
-  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'], limit: ['fin'], recon: ['fin', 'acc'], bonus: ['fin', 'acc'], apply: ['ops'], sign: ['sup'], entry: ['sup'] };
-  const FUND = { AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'recon', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'limit' };
+   * 演示用的划分，业务定了再改：entry 零钱和充值的开关、充值上限，只有系统管理员（超级管理员）能改，能审核充值不等于能改开关；limit 红包和转账额度，recon 确认对账，bonus 补发签到奖励，apply 运营提交处理申请，sign 签到规则。改规则和补发互不包含；user 处理账号、群、实名、申诉和举报；notice 发系统通知；conf 改第三方服务、线路和其他系统设置 */
+  const POWER = { trade: ['sup', 'fin', 'acc'], topup: ['fin', 'acc'], payout: ['fin', 'acc'], adjust: ['fin', 'acc'], freeze: ['fin'], rule: ['fin'], limit: ['fin'], recon: ['fin', 'acc'], bonus: ['fin', 'acc'], apply: ['ops'], sign: ['sup'], entry: ['sup'], user: ['cs', 'sup'], notice: ['ops', 'sup'], conf: ['sup'] };
+  const CONF = ['AdmHealth', 'AdmLines', 'AdmSettings', 'AdmFeatures', 'AdmAdmins', 'AdmRoles']; // 系统设置：别的岗位直接打开也只能看，改不了
+  const FUND = { AdmRecharge: 'adjust', AdmTopup: 'topup', AdmWithdraw: 'payout', AdmPayout: 'payout', AdmAdjust: 'adjust', AdmFunds: 'recon', AdmAccounts: 'adjust', AdmTrades: 'trade', AdmTrade: 'topup', AdmPackets: 'trade', AdmPacket: 'trade', AdmFreeze: 'freeze', AdmRisk: 'rule', AdmLimits: 'limit' };
   const names = l => l.map(k => STAFF[k][0]).join('、'), here = () => FUND[location.pathname.split('/').pop().replace('.html', '')];
   Object.defineProperties(Adm, Object.getOwnPropertyDescriptors({
     can: k => !Page.mem.get('gate', '') && POWER[k].includes(Adm.id()),
@@ -151,10 +153,28 @@
     /* 点确认的人和轮到时的人是不是同一个。不是就返回一句话：两个人都有权限也不能接着办，免得记到后一个人名下 */
     other: who => (who === Adm.id() ? '' : '操作的人换了：点的时候是' + STAFF[who][0] + '，现在是' + Adm.name + '。这次没有改动，请现在的人重新核对、重新确认。'),
     staff: id => STAFF[id][0].split('（')[0],
+    /* 这一页在不在现在这个岗位的菜单里 */
+    sees: f => { const m = ITEM(f); return !!m && m[3].includes(Adm.id()) && (m[2] !== 'b' || Page.sample.id() === 'b'); },
+    title: f => (SUBT[f] || (ITEM(f) || [])[1] || ''),
+    /* 去某一条记录：带上编号、现在的示例品牌和回来的地方。here 是回来时的网址，例如 AdmFeedback.html?k=3 */
+    to(f, o = {}, here) { const q = Object.entries({ ...o, b: Page.sample.id() || 'a', ...(here ? { back: here } : {}) }).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)); return f + '.html?' + q.join('&'); },
+    /* 现在这一页的网址，回来时还原条件、页码和选中的那一条 */
+    here(o = {}) { const q = new URLSearchParams(location.search); q.delete('back'); Object.entries({ ...o, keep: 1 }).forEach(([k, v]) => (v === '' || v == null ? q.delete(k) : q.set(k, v))); const b = Adm.backTo(); if (b && b.length < 300) q.set('back', b); return location.pathname.split('/').pop() + '?' + q; },
+    backTo: () => { const b = new URLSearchParams(location.search).get('back') || ''; return /^Adm[A-Za-z]+\.html(\?[^<>"'\s]*)?$/.test(b) ? b : ''; },
+    /* 网址里的编号是不是这个示例品牌的。不是就返回一句话，不拿同名的顶替 */
+    wrong: () => { const b = new URLSearchParams(location.search).get('b'); return b && (b === 'b') !== (Page.sample.id() === 'b') ? '这条记录属于示例品牌' + (b === 'b' ? '乙' : '甲') + '，现在看的是示例品牌' + (Page.sample.id() ? '乙' : '甲') + '，两边不通用。' : ''; },
+    /* 列表的条件、页码和滚动位置：从详情回来、刷新时还原；从菜单点进来是新的。返回 { init, save(要记的) } */
+    keep(name) {
+      const M = Page.sample.of(Page.mem), k = 'ls-' + name, nav = (performance.getEntriesByType('navigation')[0] || {}).type, on = nav === 'reload' || nav === 'back_forward' || new URLSearchParams(location.search).has('keep'), o = (on && M.get(k, null)) || {};
+      if (!Adm.kept) { Adm.kept = 1; const box = () => document.querySelector('.adm-in'); addEventListener('pagehide', () => M.set(k + '-y', [scrollY, (box() || {}).scrollTop || 0])); if (on) addEventListener('load', () => { const [y, z] = M.get(k + '-y', [0, 0]); scrollTo(0, y); if (box()) box().scrollTop = z; }); }
+      return { init: o, save: x => M.set(k, x) };
+    },
     /* 这一页的按钮出不出现；不是资金页的都出现 */
-    get here() { const k = here(); return !k || Adm.can(k); },
+    get may() { const k = here(); return !k || Adm.can(k); },
     /* 资金页顶上的一句说明，有权限时不出现 */
     tip: () => { const k = here(); return k && !Adm.can(k) && K.tip('你现在是' + Adm.name + '，' + (k === 'trade' ? '没有查看交易流水的权限，这里只展示示例，不能导出。' : '这一页只能看。') + '有权限的是' + names(POWER[k]) + '。', 'info'); },
+    /* 系统设置页：不是系统管理员就只能看 */
+    conf: () => !Adm.can('conf') && K.tip('你现在是' + Adm.name + '，这一页只能看。能改的是系统管理员。', 'info'),
     /* 操作日志：写一条，「操作日志」页马上能按日期、操作人查到。甲、乙各记各的，只增不改。示例里今天固定是 12-28，时间依次往后排，after 是不能早于的时间（例如用户提交的时间）。返回这一条的时间 */
     log(what, obj = '', text = '', as = Adm.id(), after = '') {
       const S = Page.sample.of(Page.store); S.load(); const l = S.get('adm-log', []), sec = t => (t ? (+t.slice(6, 8) - 10) * 3600 + +t.slice(9, 11) * 60 + (+t.slice(12, 14) || 0) : -1), s = Math.max(1920 + l.length * 7, l.length ? sec(l[0].c[0]) + 7 : 0, after ? sec(after) + 60 : 0), p = n => String(n).padStart(2, '0'), at = '12-28 ' + p(10 + Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
@@ -174,14 +194,18 @@
     /* 资金页的列表：处理结果存一份，各标签页一致，甲、乙分开。one 取这一行现在的样子 */
     book(key, rows) {
       const S = Page.sample.of(Page.store), all = () => S.get('adm-' + key, rows), save = l => S.set('adm-' + key, l), one = k => all().find(r => r.k === k);
-      return { all, one, put: (r, i, v) => save(all().map(x => (x.k === r.k ? { ...x, c: x.c.map((c, j) => (j === i ? v : c)) } : x))), add: c => save([{ k: 'n' + Date.now() + all().length, c }, ...all()]), old: r => (JSON.stringify(one(r.k)) !== JSON.stringify(r) ? '这一条刚刚在别处改过，这次没有改动。请重新核对。' : '') };
+      return { all, one, set: (k, i, v) => save(all().map(x => (x.k === k ? { ...x, c: x.c.map((c, j) => (j === i ? v : c)) } : x))), put: (r, i, v) => save(all().map(x => (x.k === r.k ? { ...x, c: x.c.map((c, j) => (j === i ? v : c)) } : x))), add: (c, x) => save([{ k: 'n' + Date.now() + all().length, c, ...x }, ...all()]), old: r => (JSON.stringify(one(r.k)) !== JSON.stringify(r) ? '这一条刚刚在别处改过，这次没有改动。请重新核对。' : '') };
     }
   }));
   const LOGO = '<rect width="96" height="96" rx="22" fill="#FBFAF6"></rect><path d="M16 47a32 32 0 0 1 64 0H66a18 18 0 0 0-36 0z" fill="var(--brand)"></path><path d="M16 52h14a18 18 0 0 0 36 0h14a32 32 0 0 1-32 32c-5.500 0-10.700-1.400-15.200-3.800L18.500 85.500l4.200-14C18.500 66.100 16 59.300 16 52z" fill="#8FAEDA"></path><path d="M37.500 47a10.500 10.500 0 0 1 21 0z" fill="#C23B2A"></path>';
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
   const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image', 1], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
   const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebBroadcast: 'WebContacts' };
-  let menuOpen = false;
+  let menuOpen = false, moreOpen = false;
+  /* 菜单右边的数字：只在自己能办的项上出现 */
+  const pend = (k, n) => () => { if (!Adm.can('user')) return 0; const S = Page.sample.of(Page.store); S.load(); return n - Object.values(S.get(k, {})).filter(x => x.res).length; };
+  const COUNT = { AdmTopup: () => (Adm.can('topup') ? Adm.topups() : 0), AdmWithdraw: () => (Adm.can('payout') ? Adm.payouts().n : 0), AdmKyc: pend('adm-ky', 6), AdmFeedback: pend('adm-fb', 5), AdmReports: pend('adm-rp', 5) };
+  const SUBT = { AdmUser: '用户详情', AdmGroup: '群详情', AdmTrade: '交易详情', AdmPacket: '领取明细', AdmPayout: '提现打款' };
   /* 后台整页状态：登录过期、没有权限。任何一页都能在演示面板里切换 */
   const GATE = { out: ['登录已过期', '太久没有操作，请重新登录。没保存的修改不会生效。'], no: ['没有权限看这一页', '请联系系统管理员开通。'] };
   K.nav = p => {
@@ -191,11 +215,22 @@
     if (/\/web\//.test(location.pathname)) return [h('a.rail-me', { href: 'WebSettings.html' }, h('img', { alt: '我的头像', src: '../assets/avatars/koi.svg' })), RAIL.map(([k, t, i, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'data-f': k === 'WebWallet' ? 'wallet' : null, 'aria-current': k === (WSUB[cur] || cur) ? 'page' : null }, K.icon(i, 24), t, k === 'WebChat' && n > 0 && h('span', {}, n > 99 ? '99+' : n))), h('span.k-grow'), h('a', { href: 'WebLogin.html' }, '退出')];
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
-    return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到数据概览', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => [g && h('div.adm-group', {}, g), l.filter(x => x[3] !== 'b' || x[0] === cur || (Page.sample.id() === 'b' && Adm.sup)).map(([k, t, n, pro]) => [k, t, k === 'AdmTopup' ? Adm.topups() : k === 'AdmWithdraw' ? Adm.payouts().n : n, pro]).map(([k, t, n, pro]) => h('a', { href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null))]))];
+    return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到首页', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => {
+        const see = l.filter(x => (x[3].includes(Adm.id()) && (x[2] !== 'b' || Page.sample.id() === 'b')) || x[0] === cur), link = ([k, t, pro]) => { const n = COUNT[k] ? COUNT[k]() : 0; return h('a', { key: k, href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null); };
+        const main = see.filter(x => x[4] !== 'm'), rest = see.filter(x => x[4] === 'm'), open = moreOpen || rest.some(x => x[0] === cur);
+        return see.length > 0 && [g && h('div.adm-group', {}, g), main.map(link), rest.length > 0 && h('button.adm-rest', { type: 'button', 'aria-expanded': open, onclick: () => { moreOpen = !open; p.forceUpdate(); } }, '更多', K.icon(open ? 'chevron-down' : 'chevron-right', 16)), open && rest.map(link)];
+      }))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
-  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, Adm.tip(), o.body)];
+  K.back = () => { const b = Adm.backTo(); return b && h('a.adm-back', { href: b }, K.icon('back', 18), '回到' + Adm.title(b.split('.')[0])); };
+  K.admin = o => [h('header.adm-head', {}, h('h1', {}, o.title), K.tag('示例数据', 'wait'), h('span.k-grow'), o.right, Adm.head()), h('div.adm-body', {}, K.back(), Adm.tip(), o.body)];
+  /* 找不到这条记录：说清楚，不拿别的顶替 */
+  K.lost = (t, s, to, name) => h('section.k-card', {}, K.state({ icon: 'search', t, s, btns: K.btn(name, to, 'plain') }));
+  /* 分页：total 条，每页 n 条 */
+  K.pages = (total, pg, go, n = 8) => { const m = Math.max(1, Math.ceil(total / n)), b = (t, x, a) => h('button', { type: 'button', 'aria-label': a || t, 'aria-current': t === String(pg) ? 'page' : null, disabled: x < 1 || x > m, onclick: () => go(x) }, t); return h('div.adm-pages', {}, b('上一页', pg - 1), Array.from({ length: m }, (_, i) => b(String(i + 1), i + 1, '第 ' + (i + 1) + ' 页')), b('下一页', pg + 1)); };
+  /* 可以收起的一段：平时只看一行说明，点开才展开 */
+  K.fold = (t, s, open, go, body) => h('section.k-card.adm-set.adm-fold', {}, h('button', { type: 'button', 'aria-expanded': !!open, onclick: go }, h('span', {}, h('b', {}, t), s && h('small', {}, s)), K.icon(open ? 'chevron-down' : 'chevron-right', 18)), open && body);
 
   /* ---------- 演示面板 ----------
    * 不属于设计稿，只给看稿的人切换状态。页面里写 demo() 返回 [[名称, 选项, 当前值, 函数]…]。
