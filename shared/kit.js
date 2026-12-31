@@ -112,7 +112,7 @@
   K.input = (label, v, on, x = {}) => h('input.k-input', { 'aria-label': label, value: v, placeholder: x.ph || label, oninput: e => on(e.target.value), ...x, ph: null });
 
   /* ---------- 后台菜单和页面框架 ---------- */
-  /* 六类入口。每项 [文件, 名称, 标志, 哪些岗位有]：标志 1 是设计提案，'b' 只有示例品牌乙有；m 表示平时收在「更多」里，用不上不打扰 */
+  /* 六类入口。每项 [文件, 名称, 标志, 哪些岗位有]：标志 1 是设计提案，'b' 只有示例品牌乙有；m 表示平时收在「更多」里，用不上不打扰；s 只在系统管理员的菜单里收起 */
   const ALL = ['cs', 'fin', 'acc', 'ops', 'sup'], CS = ['cs', 'sup'], FIN = ['fin', 'acc'], OPS = ['ops', 'sup'], SUP = ['sup'], FS = ['fin', 'acc', 'sup'];
   const MENU = [
     ['', [['AdmHome', '首页', 0, ALL]]],
@@ -120,8 +120,10 @@
     ['群聊管理', [['AdmGroups', '群聊', 0, CS], ['AdmFriend', '群内加好友权限', 'b', SUP], ['AdmWords', '敏感词', 0, CS]]],
     ['财务管理', [['AdmRecharge', '人工充值', 0, FIN], ['AdmTopup', '充值审核', 0, FIN], ['AdmWithdraw', '提现打款', 0, FIN], ['AdmTrades', '交易流水', 0, FS], ['AdmAdjust', '资金调整', 0, FIN], ['AdmLimits', '额度设置', 0, FS], ['AdmFunds', '资金对账', 0, FIN, 'm'], ['AdmFreeze', '冻结申请', 0, FIN, 'm'], ['AdmAccounts', '收付款账户', 0, FIN, 'm'], ['AdmPackets', '红包管理', 0, FS, 'm'], ['AdmRisk', '风控规则', 1, ['fin'], 'm']]],
     ['运营管理', [['AdmNotice', '系统通知', 0, OPS], ['AdmInvite', '邀请码', 0, OPS], ['AdmCheckin', '签到', 0, ['ops', 'fin', 'acc', 'sup']], ['AdmApps', '工作台应用', 0, OPS], ['AdmVersion', '版本更新', 0, OPS], ['AdmServices', '服务号', 1, OPS], ['AdmStats', '数据统计', 0, ['ops', 'sup', 'fin'], 'm']]],
-    ['系统设置', [['AdmHealth', '第三方服务', 0, SUP], ['AdmLines', '线路配置', 0, SUP], ['AdmSettings', '注册和参数', 0, SUP], ['AdmFeatures', '功能开关和品牌', 0, SUP], ['AdmAdmins', '管理员和登录安全', 0, SUP], ['AdmRoles', '角色权限', 0, SUP], ['AdmLogs', '操作日志', 0, SUP]]]
+    ['系统设置', [['AdmHealth', '第三方服务', 0, SUP], ['AdmLines', '线路配置', 0, SUP], ['AdmSettings', '注册和参数', 0, SUP, 's'], ['AdmFeatures', '功能开关和品牌', 0, SUP, 's'], ['AdmAdmins', '管理员和登录安全', 0, SUP, 's'], ['AdmRoles', '角色权限', 0, SUP, 's'], ['AdmLogs', '操作日志', 0, SUP, 's']]]
   ];
+  /* 系统管理员常用的是系统设置，排在首页下面；其他岗位还是上面的顺序 */
+  const menu = () => (Adm.sup ? [MENU[0], MENU[5], ...MENU.slice(1, 5)] : MENU);
   const SUB = { AdmUser: 'AdmUsers', AdmGroup: 'AdmGroups', AdmTrade: 'AdmTrades', AdmPacket: 'AdmPackets', AdmPayout: 'AdmWithdraw' }, ITEM = f => MENU.flatMap(g => g[1]).find(x => x[0] === (SUB[f] || f));
   K.MENU = MENU;
   const LOGS = 'AdmLogs.html';
@@ -216,9 +218,9 @@
     if (!/\/admin\//.test(location.pathname)) return null;
     const gate = Page.mem.get('gate', '');
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到首页', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
-      h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => {
+      h('div.adm-links', { class: menuOpen ? 'open' : null }, menu().map(([g, l]) => {
         const see = l.filter(x => (x[3].includes(Adm.id()) && (x[2] !== 'b' || Page.sample.id() === 'b')) || x[0] === cur), link = ([k, t, pro]) => { const n = COUNT[k] ? COUNT[k]() : 0; return h('a', { key: k, href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null); };
-        const main = see.filter(x => x[4] !== 'm'), rest = see.filter(x => x[4] === 'm'), open = moreOpen[g] ?? rest.some(x => x[0] === cur);
+        const fold = x => x[4] === 'm' || (x[4] === 's' && Adm.sup), main = see.filter(x => !fold(x)), rest = see.filter(fold), open = moreOpen[g] ?? rest.some(x => x[0] === cur);
         return see.length > 0 && [g && h('div.adm-group', {}, g), main.map(link), rest.length > 0 && h('button.adm-rest', { type: 'button', 'aria-expanded': open, onclick: () => { moreOpen[g] = !open; p.forceUpdate(); } }, '更多', K.icon(open ? 'chevron-down' : 'chevron-right', 16)), (open ? rest : rest.filter(x => x[0] === cur)).map(link)]; // 收起来时，正在看的这一页还留着
       }))];
   };

@@ -26,7 +26,7 @@ class Component extends Page {
     const S = this.state; if (!Adm.can('topup')) return this.no_t(Adm.deny);
     const n = S.no.trim(), real = K.fen(S.amt), e = !n ? '请填写银行流水号' : Bank.used(n) ? (Bank.used(n) === 'wait' ? Bank.WAIT : '这个流水号已经用过了，请再核对') : !(real > 0) ? (S.amt.trim() ? K.moneyErr(S.amt) : '请填写银行实收金额') : Todo.gap(c, real) ? '没有存入。实收金额和申请金额一致才能存入。' : !S.ck ? '请先确认已在银行流水里看到这笔钱' : '';
     if (e) return this.setState({ e }); const x = { st: 'ok', real, no: n }, at = Todo.rows().findIndex(r => r.k === c.k), who = this.seenBy || Adm.id(); // 点的时候画面上是谁，就记谁；轮到时不是同一个人就停下
-    this.ask('ps', { power: 'topup', old: () => Todo.check(c, x), title: '给' + c.n + '存入 ' + K.yuan(real) + ' 元？', text: '单号 ' + c.id + '，附言 ' + c.code + '。银行流水号 ' + n + '，实收和申请金额一致。', ok: '确认存入 ' + K.yuan(real) + ' 元', toast: '已存入，并通知用户', fn: () => Todo.end(c, x, who), done: () => this.end(c, at) });
+    this.ask('ps', { power: 'topup', old: () => Todo.check(c, x), title: '给' + c.n + '存入 ' + K.yuan(real) + ' 元？', text: '单号 ' + c.id + '，附言 ' + c.code + '。银行流水号 ' + n + (c.name.includes('不一致') ? '。金额一致，付款人与实名不一致，请先核对。' : '，实收和申请金额一致。'), ok: '确认存入 ' + K.yuan(real) + ' 元', toast: '已存入，并通知用户', fn: () => Todo.end(c, x, who), done: () => this.end(c, at) });
   }
   draw() {
     const S = this.state, can = Adm.can('topup'), L = Todo.rows(), c = L.find(r => r.k === S.k), past = Todo.past(), here = c ? Adm.here({ o: c.id }) : Adm.here({ o: '' }), real = K.fen(S.amt), gap = c && S.amt.trim() && !K.moneyErr(S.amt) ? Todo.gap(c, real) : '', dup = c && Bank.used(S.no);
