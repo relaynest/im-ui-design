@@ -4,9 +4,9 @@
  * 收款资料状态：none 没添加 / wait 等待生效 / ok 可用 / stale 实名变更，要重新绑定
  * 提现单状态：a 待审核 / p 待打款 / done 已打款 / rej 已驳回 / back 打款失败，已退回
  * 只能这样走：a → p 或 rej，p → done 或 back。结束的单不能再动，钱也只退一次。
- * 后台的每一步都走 Payout.act(单号, 看到的状态, 改成什么, { slip 流水号, from 打款账户, why, note, sure }, 记进日志的原因, { who 点确认的人 })，返回 Promise。
+ * 后台的每一步都走 Payout.act(单号, 看到的状态, 改成什么, { slip 流水号, from 打款账户, why, note, sure 已核对银行流水（Payout.sureOf）, pic 回单是哪一条打款记录的（Payout.rec） }, 记进日志的原因, { who 点确认的人, att 打开时是哪一次打款 })，返回 Promise。
  * 先排队（Page.turn），轮到了再重新查权限、是不是同一个人、品牌、待查、原单、状态和流水号，然后把单子、零钱、账单和操作日志一起写进去。结果是下面几种，除了 ok 都没有改动：
- *   { ok } 办成了  { stop, now } 和看到的不一样，now 是最新的那张  { dup } 流水号已经记在这张单上，或正在这张单上待查  { wait } 这张单正在待查  { no } 不能办的原因
+ *   { ok } 办成了  { stop, now } 和看到的不一样，now 是最新的那张  { dup } 流水号已经记在这张单上，或正在这张单上待查  { wait } 这张单正在待查  { moved } 别处又提交过一次打款，要重新核对  { no } 不能办的原因
  * 同一个品牌、同一个打款账户，一个流水号只能记在一张单上。别的品牌、别的账户不管。
  * 日志只写单号、金额、状态和尾号，不写完整卡号、完整流水号、收款码和回单。
  * 甲、乙两个示例品牌各有各的提现单和收款资料。
@@ -22,11 +22,11 @@
   const day = at => { const t = String(at).replace('今天', '12-28'); return t.startsWith('12-28') ? t : ''; }; // 日志时间排在提交之后；前一天的单不用
   const same = (a, b) => plain(a.slip) === plain(b.slip) && a.from === b.from, guard = who => (!Adm.can('payout') ? Adm.deny : Adm.other(who));
   /* 核对这张单，dry 只核对不写。都在排队里调用 */
-  const step = (id, from, to, { sure, ...o }, memo, dry) => {
+  const step = (id, from, to, { sure, pic, ...o }, memo, dry) => {
     const r = Payout.find(id); if (!r || r.st !== from || !(NEXT[from] || []).includes(to)) return { stop: 1, now: r };
     if (to === 'p' && (r.frz || r.codeName)) return { no: r.frz ? '零钱已经冻结，要先解冻，才能提现。' : '姓名不一致，不能通过。' };
-    if (to === 'done') { if (!plain(o.slip) || !o.from) return { no: '请填写付款流水号和打款账户。' }; const dup = Payout.used(o.slip, o.from, id); if (dup) return { dup }; }
-    const odd = Payout.odd(id, to, o); if (odd && !sure) return { no: '上次那笔打款没收到结果。要换流水号或退回，先核对银行流水，确认上次那笔没有转出。这次没有改动。' };
+    if (to === 'done') { if (!plain(o.slip) || !o.from) return { no: '请填写付款流水号和打款账户。' }; const dup = Payout.used(o.slip, o.from, id); if (dup) return { dup }; if (pic !== undefined && pic !== Payout.rec(o)) return { no: '付款回单和现在填的流水号、打款账户不是同一笔。这次没有改动，请上传这一笔的回单。' }; }
+    const odd = Payout.odd(id, to, o); if (odd && sure !== Payout.sureOf(id, to, o)) return { no: '上次那笔打款没收到结果。要换流水号或退回，先核对银行流水，确认上次那笔没有转出。这次没有改动。' };
     if (dry) return { ok: 1 };
     const back = held(from) && !held(to), when = Adm.log(DO[to], id, [r.n + '，' + K.yuan(r.fen) + ' 元，' + WD[from][0] + ' → ' + WD[to][0], to === 'done' && o.from + '，流水号尾号 ' + tail(o.slip), odd && '已核对上次那笔没有转出', back && memo && '原因：' + memo, back && '钱退回零钱', '结果：成功'].filter(Boolean).join('。'), undefined, day(r.at)), n = { ...o, by: Adm.who, when, st: to };
     if (!r.mine) S.set('wdq', { ...S.get('wdq', {}), [id]: { ...S.get('wdq', {})[id], ...n } });
@@ -40,7 +40,7 @@
   const hold = (id, { from, to, o, who }) => {
     const r = Payout.find(id); if (!r) return false; const p = to === 'done' ? { slip: o.slip, from: o.from } : {};
     const at = Adm.log('提现结果待查', id, r.n + '，' + K.yuan(r.fen) + ' 元，「' + DO[to] + '」没收到结果' + (p.slip ? '，' + p.from + '，流水号尾号 ' + tail(p.slip) : '') + '。结果：等按单号核对', who, day(r.at));
-    S.set('wdwait', { ...Payout.holds(), [id]: { from, to, o: p, who, at } }); return true;
+    S.set('wdwait', { ...Payout.holds(), [id]: { n: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), from, to, o: p, who, at } }); return true;
   };
   /* 后台示例：其他用户的提现单 */
   const OTHERS = [
@@ -69,12 +69,18 @@
     /* 后台看到的全部提现单：示例里其他人的，加上我的（mine） */
     all() { S.load(); const q = S.get('wdq', {}); return OTHERS.map(r => ({ ...r, ...q[r.id] })).concat(Payout.mine().map(r => ({ n: '宁远', i: 'koi', m: r.k, src: '本人充值、红包', old: '3 笔，都已到账', tip: r.again ? '上次驳回后重新提交' : '', ...r, name: '宁＊', mine: 1 }))); },
     find: id => Payout.all().find(r => r.id === id),
-    /* 待查的单：点了确认，没收到结果。按品牌和单号存一份，所有窗口都看得到，关掉窗口也还在。{ 单号: { from 原来的状态, to 要改成的, o { slip, from }, who 谁点的, at 时间, ok } }
+    /* 待查的单：点了确认，没收到结果。按品牌和单号存一份，所有窗口都看得到，关掉窗口也还在。{ 单号: { n 第几次（每次都不一样，同一个流水号再试一次也算新的）, from 原来的状态, to 要改成的, o { slip, from }, who 谁点的, at 时间, ok } }
      * 没有 ok：还没查清，这张单谁都不能再办，流水号也不能给别的单用。ok：打款查过了，系统里没有记上，但银行有没有转出去还不知道，所以流水号继续留着，要换流水号或退回得先勾选核对过银行 */
     holds() { S.load(); return S.get('wdwait', {}); },
     waiting: id => { const w = Payout.holds()[id]; return w && !w.ok ? w : null; },
     /* 打款查过、系统里没有记上的单，这次又不是用原来的流水号确认：返回待查记录，要先勾选核对过银行（sure） */
     odd: (id, to, o) => { const w = Payout.holds()[id]; return w && w.ok && !(to === 'done' && same(w.o, o)) ? w : null; },
+    /* 这张单最近一次没收到结果的打款是哪一次，没有就是空。打开确认框时记下来，确认时再对一遍（act 的 att） */
+    att: id => { const w = Payout.holds()[id]; return w ? w.n : ''; },
+    /* 一条打款记录：打款账户加流水号。回单只认这一条，换了账户或流水号就是另一条 */
+    rec: o => o.from + '|' + plain(o.slip),
+    /* 「已核对银行流水」只对这一下有效：品牌、单号、哪一次打款、原来的账户和流水、现在的人、要做什么、新的账户和流水，有一项变了就不算 */
+    sureOf: (id, to, o = {}) => { const w = Payout.holds()[id]; return w ? [Page.sample.id() || 'a', id, w.n, Payout.rec(w.o), Adm.id(), to, to === 'done' ? Payout.rec(o) : ''].join('/') : ''; },
     /* 单子现在是不是就是当时要改成的样子。打款还要对上流水号和打款账户 */
     did: (c, q) => c.st === q.to && (q.to !== 'done' || same(c, q.o)),
     /* 这个流水号在同一个打款账户里已经记在哪张单上、或者正在哪张单上待查（带 held），没有就是 undefined。只在当前品牌里找，别的账户不算 */
@@ -82,10 +88,12 @@
       if (!plain(no)) return; const l = Payout.all().filter(r => r.id !== id), o = { slip: no, from }, H = Payout.holds(), r = l.find(r => r.slip && same(r, o)) || l.find(r => H[r.id] && H[r.id].to === 'done' && same(H[r.id].o, o));
       return r && (r.slip ? r : { ...r, held: H[r.id] });
     },
-    /* x.who 点确认的人（不写就是现在的人）；x.net 演示用：late 记上了但没收到结果，lost 没有记上也没收到结果。这两种都记成待查，返回 { lost } */
-    act(id, from, to, o = {}, memo = '', { who = Adm.id(), net = 'ok' } = {}) {
+    /* x.who 点确认的人（不写就是现在的人）；x.net 演示用：late 记上了但没收到结果，lost 没有记上也没收到结果。这两种都记成待查，返回 { lost }
+     * x.att 打开确认框时的 Payout.att：确认前别处又提交过一次打款，就返回 { moved }，不办 */
+    act(id, from, to, o = {}, memo = '', { who = Adm.id(), net = 'ok', att } = {}) {
       return Page.turn(() => {
         const no = guard(who); if (no) return { no }; const w = Payout.waiting(id); if (w) return { wait: w };
+        if (att !== undefined && att !== Payout.att(id) && (Payout.find(id) || {}).st === from) return { moved: 1 };
         const r = step(id, from, to, o, memo, net === 'lost'); if (net === 'ok' || r.no || r.dup) return r;
         return hold(id, { from, to, o, who }) ? { lost: 1 } : r;
       });

@@ -24,19 +24,19 @@ class Component extends Page {
     /* 驳回的是打开弹窗时那一笔，不是现在排在第一的那一笔 */
     const fin = () => {
       const r = S.d, memo = (S.memo || '').trim(); if (S.why === '其他' && !memo) return this.setState({ de: '请写给用户看的说明' });
-      const at = place(r), x = { st: 'rej', why: S.why === '其他' ? memo : S.why + (memo ? '。' + memo : '') }; this.turn(() => Todo.end(r, x), z => (z && z.no ? no(z.no) : next(r, at)));
+      const at = place(r), x = { st: 'rej', why: S.why === '其他' ? memo : S.why + (memo ? '。' + memo : '') }; this.turn(() => Todo.end(r, x, S.dw), z => (z && z.no ? no(z.no) : next(r, at)));
     };
     const pass = () => {
       if (!Adm.can('topup')) return no(Adm.deny);
       const n = F.no.trim(), e = !n ? '请填写银行流水号' : Todo.used(n) ? '这个流水号已经用过了，请再核对' : !(real > 0) ? (S.amt.trim() ? K.moneyErr(S.amt) : '请填写银行实际到账金额') : gap ? '没有存入。实际到账和申请金额一致才能存入。' : !S.ck ? '请先确认已在银行流水里看到这笔钱' : '';
       if (e) return this.setState({ e });
-      const x = { st: 'ok', real, no: n }, at = place(cur);
-      this.ask('ps', { power: 'topup', old: () => Todo.check(cur, x), title: '给' + cur.n + '存入 ' + K.yuan(real) + ' 元？', text: '单号 ' + cur.id + '，附言 ' + cur.code + '。' + '银行流水号 ' + n + '，实际到账和申请金额一致。', ok: '存入零钱', toast: '已存入，并通知用户', fn: () => Todo.end(cur, x), done: () => next(cur, at) });
+      const x = { st: 'ok', real, no: n }, at = place(cur), who = this.seenBy || Adm.id(); // 点的时候画面上是谁，就记谁；轮到时不是同一个人就停下
+      this.ask('ps', { power: 'topup', old: () => Todo.check(cur, x), title: '给' + cur.n + '存入 ' + K.yuan(real) + ' 元？', text: '单号 ' + cur.id + '，附言 ' + cur.code + '。' + '银行流水号 ' + n + '，实际到账和申请金额一致。', ok: '存入零钱', toast: '已存入，并通知用户', fn: () => Todo.end(cur, x, who), done: () => next(cur, at) });
     };
     const past = Todo.past();
     return { brand, x: () => {}, ...F, e: S.e, ck: S.ck, onCk: e => this.setState({ ck: e.target.checked, e: '' }), pass, fin, okT: '存入零钱', gap: gap && K.tip(gap, 'bad'), solo: Page.solo && K.tip('这个浏览器不能让几个窗口排队，请只在一个窗口里处理充值。', 'wait'), cnt: L.length, fz: cur.fen < 1e8 ? '38px' : '28px',
       q: L.map(r => ({ ...r, sel: r.k === cur.k ? 'var(--brand-tint)' : 'transparent', fc: r.risk ? 'var(--danger-strong)' : 'var(--ink-muted)', go: () => this.setState({ k: r.k, msg: '', ...CLR }) })), cur, empty: !L.length, has: L.length > 0, msg: S.msg,
-      dlg: !!S.d && Adm.can('topup') && L.length > 0, dn: S.d || {}, whys: WHY, why: S.why || WHY[0], onWhy: e => this.setState({ why: e.target.value, de: '' }), memo: S.memo || '', onMemo: e => this.setState({ memo: e.target.value, de: '' }), de: S.de, open: () => Adm.can('topup') ? this.setState({ d: cur, why: WHY[0], memo: '', de: '' }) : no(Adm.deny), shut: () => this.setState({ d: 0 }),
+      dlg: !!S.d && Adm.can('topup') && L.length > 0, dn: S.d || {}, whys: WHY, why: S.why || WHY[0], onWhy: e => this.setState({ why: e.target.value, de: '' }), memo: S.memo || '', onMemo: e => this.setState({ memo: e.target.value, de: '' }), de: S.de, open: () => Adm.can('topup') ? this.setState({ d: cur, dw: this.seenBy || Adm.id(), why: WHY[0], memo: '', de: '' }) : no(Adm.deny), shut: () => this.setState({ d: 0 }),
       past: past.length > 0 && h('section.k-card', {}, K.title('处理过的'), K.table([{ t: '单号', w: '24%' }, '用户', '附言', { t: '申请（元）', al: 'right' }, { t: '存入（元）', al: 'right' }, '结果', { t: '流水号或原因', w: '20%' }, '谁处理的'], past.map(r => [r.id, r.n, r.code, r.a, r.st === 'ok' && r.real ? K.yuan(r.real) : '—', r.st === 'ok' ? { t: '已存入', c: 'ok' } : { t: '已驳回', c: 'none' }, r.no || r.why, (r.by || '') + '　' + (r.done || '')]), { label: '处理过的充值', min: 980 })) };
   }
 }

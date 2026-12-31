@@ -412,6 +412,7 @@
      * ask('key', { title, text, ok, danger, input, opts, sel, go, info, fn, toast })
      * 样式在各页 HTML 末尾的 role="dialog" 和 role="status" 两段。
      * power：后台权限名，打开和确认时都查；old()：返回一句话表示内容已经变了，不执行 fn。
+     * 带 power 的会记下打开弹窗的人：点确认时、轮到时都要还是同一个人，换了人就停下，请现在的人重新确认。
      * 带 power 或 turn 的，确认后先排队（Page.turn），轮到了再查一遍 power 和 old，才执行 fn 和 log，几项一起生效。fn 返回 { no: 原因 } 就是没办成；办成了才执行 done、出 toast。
      * App 端：带 opts 时从底部弹出；网页和后台（centerDialog = true）：总在中间。 */
     say(t) {
@@ -419,7 +420,7 @@
       this.setState(s => ({ u: { ...(s.u || {}), toast: t } }));
       this.tm = setTimeout(() => this.setState(s => ({ u: { ...(s.u || {}), toast: '' } })), 2200);
     }
-    ask(k, d) { if (d.power && !Adm.can(d.power)) d = this.no_(Adm.deny); this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
+    ask(k, d) { if (d.power) d = Adm.can(d.power) ? { who: this.seenBy || Adm.id(), ...d } : this.no_(Adm.deny); this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
     /* 排队办一件事，办完把结果给 done。上一件还没结果时，再点不算 */
     turn(fn, done) { if (this.run_) return; this.run_ = true; Page.turn(fn).then(r => { this.run_ = false; if (done) done(r); this.forceUpdate(); Page.flush(); }); }
     no_(text) { return { title: '没有生效', text, info: true }; }
@@ -433,7 +434,7 @@
         if ('val' in a) r['v_' + k] = V[k] ?? a.val;
       });
       const end = v => {
-        const stop = () => (d.power && !Adm.can(d.power) ? Adm.deny : d.old && d.old()), off = no => put({ d: this.no_(no), err: '' }), no = stop(); if (no) return off(no);
+        const stop = () => (d.power && !Adm.can(d.power) ? Adm.deny : d.who && Adm.other(d.who) || d.old && d.old()), off = no => put({ d: this.no_(no), err: '' }), no = stop(); if (no) return off(no);
         const t = String(v ?? '').trim();
         if (d.input && !d.opt && !t) return put({ err: d.need || '请先填写' });
         if (d.num) { const x = K.money(t), no = K.moneyErr(x); if (no) return put({ err: no }); v = x; }
@@ -444,7 +445,7 @@
         this.forceUpdate(); this.turn(() => { const no = stop(); return no ? { no } : go(); }, r => (r && r.no ? off(r.no) : end()));
       };
       if (window.K && K.nav) r.nav = K.nav(this);
-      if (window.Adm) { r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.here; r.cant = !r.can; }
+      if (window.Adm) { this.seenBy = Adm.id(); r.me = Adm.head(); r.ro = Adm.tip(); r.can = Adm.here; r.cant = !r.can; }
       const o = d && d.opts, sheet = o && !web, wait = !!this.run_;
       r.u = {
         toast: u.toast || '', open: !!d, title: d ? d.title : '', text: d ? d.text || '' : '', al: sheet ? 'flex-end' : 'center', w: sheet ? '100%' : web ? '420px' : '318px', pad: sheet ? '20px 20px 34px' : '22px', rad: sheet ? '22px 22px 0 0' : '18px', ta: web || (d && (d.input || d.sel)) ? 'left' : 'center',

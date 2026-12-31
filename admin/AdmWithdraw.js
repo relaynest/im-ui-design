@@ -4,11 +4,13 @@
 // 画面是给谁看的（this.me）也算在内：别处换了人、这个窗口还没更新，点下去同样停住
 // 两种「没等到结果」分开处理：刚点完就刷新，记在 ASK 里（只在当前标签页），重开时接着办完这一次；已经知道没收到结果的，记成待查（P.holds，所有窗口共用），只能按单号查，不会当成新的打款再发一次
 // 只有财务能处理（Adm.can('payout')），打开和确认时都查；其他身份只能看列表，看不到收款资料
-// 每张单自己的流水号、回单、打款账户分开存（bill），换单、切标签、自动跳到下一单都不会串。
+// 每张单自己的流水号、打款账户分开存（bill），换单、切标签、自动跳到下一单都不会串。回单跟着「打款账户加流水号」走（pics）：换了哪一个都要重新上传，原来那张留在原来那一笔，改回去还在
+// 弹窗打开时记下是哪一次打款（att）、谁打开的（who）；别处又提交过一次、换了人，弹窗里的确认和勾选都作废
 // 看没看到收款码、勾没勾选只对当前这一次打开、当前这个人有效（see、ck、card），离开这张单就清掉，回来要重新看
 const P = Payout, av = n => '../assets/avatars/' + n + '.svg';
 const IMG = [['ok', '正常'], ['load', '加载中'], ['exp', '已过期'], ['fail', '加载失败'], ['deny', '没有权限']];
 const NET = [['ok', '正常'], ['late', '已经记上，结果没传回来'], ['lost', '没有记上，结果没传回来']];
+const PIC = [['ok', '马上好'], ['slow', '慢两秒'], ['fail', '上传失败']];
 const CHK = [['real', '按系统里的记录'], ['unsure', '仍不明确']];
 /* 已经点了确认、还没等到结果的：{ 单号: 这次操作 }。有结果就划掉 */
 const ASK = Page.sample.of(Page.mem), asks = () => ASK.get('wdask', {}), ask = (id, v) => { const { [id]: _, ...l } = asks(); ASK.set('wdask', v ? { ...l, [id]: v } : l); };
@@ -17,32 +19,42 @@ const VIEW = { get: () => ASK.get('wdview'), set: v => ASK.set('wdview', v) };
 const END = { a: '', p: '审核已经做完，在等打款。', done: '钱已经转给用户，零钱没有退。', rej: '钱已经退回用户的零钱，只退了一次。', back: '钱已经退回用户的零钱，只退了一次。' };
 const SURE_T = '已核对银行流水，上次那笔没有转出', SURE = '请先核对银行流水，再勾选';
 let turn = 0; // 每次打开收款码换一个编号
-const CAN = () => Adm.can('payout'), BLANK = { no: '', slip: false, from: '打款账户 B' }, FRESH = { see: null, ck: {}, card: '', e: '' };
+const CAN = () => Adm.can('payout'), BLANK = { no: '', from: '打款账户 B', pics: {} }, FRESH = { see: null, ck: {}, card: '', e: '' };
 class Component extends Page {
   get centerDialog() { return true; }
-  constructor(p) { super(p); this.state = { st: p.start === 'pay' ? 'p' : 'a', k: '', img: 'ok', net: 'ok', chk: 'real', bill: {}, ...FRESH }; this.vw = null; this.back(); }
+  constructor(p) { super(p); this.state = { st: p.start === 'pay' ? 'p' : 'a', k: '', img: 'ok', net: 'ok', up: 'ok', chk: 'real', bill: {}, ...FRESH }; this.vw = null; this.back(); }
   /* 换了示例品牌：没显示出来的收款码作废，别记到另一个品牌里 */
   moved() { if (this.vw) this.vw.over = 1; super.moved(); }
   again_() { if (!this.busy_) this.componentDidMount(); }
-  demo() { return [['收款码图片', IMG, this.state.img, img => { this.quit(); this.setState({ img, ...FRESH }); }], ['点确认之后', NET, this.state.net, net => this.setState({ net })], ['按单号查结果时', CHK, this.state.chk, chk => this.setState({ chk })]]; }
+  demo() { return [['收款码图片', IMG, this.state.img, img => { this.quit(); this.setState({ img, ...FRESH }); }], ['点确认之后', NET, this.state.net, net => this.setState({ net })], ['按单号查结果时', CHK, this.state.chk, chk => this.setState({ chk })], ['上传付款回单', PIC, this.state.up, up => this.setState({ up })]]; }
   /* 当前这张单：所有按钮都从这里取。on 是现在画面上的单号：它在别处处理掉以后不会悄悄换成下一单（lost），免得点到别人的单 */
   cur() { const S = this.state, G = { a: ['a'], p: ['p'], z: ['done', 'rej', 'back'] }, all = P.all(), L = all.filter(r => G[S.st].includes(r.st)), id = S.k || this.on, c = id ? L.find(r => r.id === id) : L[0]; if (c) this.on = c.id; return { all, L, G, c, lost: id && !c && all.find(r => r.id === id) }; }
   /* 这个窗口填的打款信息。没填过、上次打款又查过没有记上的，先放回原来的流水号 */
-  bill(c) { const w = P.holds()[c.id], d = this.state.bill[c.id]; return { ...BLANK, ...(d || (w && w.ok ? { no: w.o.slip, from: w.o.from, slip: true } : {})) }; }
-  setBill(c, o) { const b = this.bill(c); this.setState(s => ({ bill: { ...s.bill, [c.id]: { ...b, ...s.bill[c.id], ...o } }, e: '' })); }
+  bill(c) {
+    const w = P.holds()[c.id], d = this.state.bill[c.id], was = w && w.ok ? { no: w.o.slip, from: w.o.from } : {}, b = { ...BLANK, ...was, ...d }, key = P.rec({ slip: b.no, from: b.from });
+    const pics = { ...(w && w.ok ? { [P.rec(w.o)]: 'ok' } : {}), ...b.pics }; return { ...b, pics, key, pic: P.plain(b.no) ? pics[key] : '', other: Object.keys(pics).filter(k => k !== key && pics[k] === 'ok').pop() };
+  }
+  setBill(id, o) { this.setState(s => { const c = P.find(id), b = this.bill(c), was = s.bill[id] || { no: b.no, from: b.from }; return { bill: { ...s.bill, [id]: { ...was, ...o, pics: { ...was.pics, ...o.pics } } }, e: '' }; }); }
+  /* 上传回单：记在点的时候那张单、那一笔上。传到一半换了流水号、账户或单子，回来的结果还是记在原来那一笔 */
+  upload(c, b) {
+    if (!P.plain(b.no)) return this.setState({ e: '先填付款流水号，再上传这一笔的回单' });
+    const how = this.state.up, id = c.id, key = b.key, done = st => { this.setBill(id, { pics: { [key]: st } }); const n = this.cur().c; if (st === 'ok') this.say('已上传到 ' + c.n + ' 流水号 ' + b.no.trim() + ' 这一笔'); else if (n && n.id === id) this.setState({ e: '回单没有传上去，请再传一次' }); };
+    if (how === 'ok') return done('ok'); this.setBill(id, { pics: { [key]: 'up' } }); this.setState({ up: 'ok' }); Page.sample.later(() => this.at !== Page.sample.id() || done(how === 'slow' ? 'ok' : 'fail'), how === 'slow' ? 2000 : 400);
+  }
   go(o) { if (this.busy_ || this.lock_) return; this.quit(); this.on = ''; this.at_ = {}; this.setState({ msg: '', mk: 'ok', ...FRESH, ...o }); }
   close() { if (!this.busy_) super.close(); }
   /* 改一张单。from 是刚才看到的状态，对不上就什么都不改。处理中画面停住、按钮不能再点，有结果了才关弹窗、出提示 */
-  put(id, from, to, o, memo, msg, say, who = this.me) {
+  put(id, from, to, o, memo, msg, say, who = this.me, att) {
     if (this.run_) return; if (!CAN()) { this.closeAll(); return this.no(Adm.deny); }
-    this.send(id, { from, to, o, memo, msg, say, who, sent: Date.now(), net: this.state.net });
+    this.send(id, { from, to, o, memo, msg, say, who, sent: Date.now(), net: this.state.net, att });
   }
   send(id, q) {
     const brand = Page.sample.id(); this.busy_ = true; ask(id, q);
-    this.turn(() => P.act(id, q.from, q.to, q.o, q.memo, { who: q.who, net: q.net }), r => {
+    this.turn(() => P.act(id, q.from, q.to, q.o, q.memo, { who: q.who, net: q.net, att: q.att }), r => {
       this.busy_ = this.redo = false; this.closeAll(); Page.sample.run(brand, () => ask(id));
       if (r.no) return this.no(r.no);
       if (r.wait) return this.open('unk', { id, stop: 1 });
+      if (r.moved) return this.open('moved', { id });
       if (r.dup) return this.open('dup', { id: r.dup.id });
       if (r.stop) { this.go({}); return this.open('old', { id }); }
       if (r.lost) { this.setState({ net: 'ok' }); return this.open('unk', { id }); }
@@ -140,7 +152,7 @@ class Component extends Page {
       const e = this.stop(c) || (c.codeName ? '姓名不一致，不能通过' : code && !(S.ck.n && S.ck.c) ? '请先核对姓名和渠道，并勾选' : '');
       e ? this.setState({ e }) : this.put(c.id, 'a', 'p', {}, '', '已通过：' + c.n + '，转到「待打款」');
     };
-    const paid = () => { if (!CAN()) return this.no(Adm.deny); const e = this.stop(c).replace('不能通过', '不能打款') || (!b.no.trim() ? '请填写付款流水号' : !b.slip ? '请上传付款回单' : ''); if (e) return this.setState({ e }); const dup = P.used(b.no, b.from, c.id); this.setState({ sure: false, re: '' }); this.open(dup ? 'dup' : 'paid', { id: dup ? dup.id : c.id, who: this.me }); };
+    const paid = () => { if (!CAN()) return this.no(Adm.deny); const e = this.stop(c).replace('不能通过', '不能打款') || (!b.no.trim() ? '请填写付款流水号' : b.pic === 'up' ? '回单还在上传，请等一下' : b.pic !== 'ok' ? (b.other ? '流水号或打款账户改过了，请上传现在这一笔的付款回单' : '请上传付款回单') : ''); if (e) return this.setState({ e }); const dup = P.used(b.no, b.from, c.id); this.setState({ sure: '', re: '' }); this.open(dup ? 'dup' : 'paid', { id: dup ? dup.id : c.id, who: this.me, att: P.att(c.id), key: b.key }); };
     return K.admin({ title: '提现打款', body: [
       Page.solo && K.tip('这个浏览器不能让几个窗口排队，请只在一个窗口里处理提现。', 'wait'),
       more.length > 0 && K.tip('有 ' + more.length + ' 笔还不知道办成没有，查清楚之前不要再转账。', 'wait', h('button.k-link', { type: 'button', onclick: () => { const r = P.find(more[0]); this.go({ st: { a: 'a', p: 'p' }[r.st] || 'z', k: r.id }); } }, '去查')),
@@ -151,20 +163,21 @@ class Component extends Page {
           can && H[c.id] && K.tip('上次「确认打款」查过了，系统里没有记上，银行有没有转出还不知道。' + Adm.staff(H[c.id].who) + '提交，' + H[c.id].o.from + '，流水号 ' + H[c.id].o.slip + '。已经转出，就用这个流水号确认；要换流水号或退回，先核对清楚那笔没有转出。', 'wait'),
           S.st === 'z' ? h('section.k-card', {}, h('b', {}, '处理结果'), K.kv([['状态', K.tag(...P.WD[c.st])], ['收款方式', c.to], ['收款人', c.name], c.slip && ['付款流水号', c.slip], c.from && ['打款账户', c.from], c.why && ['给用户的原因', c.why], c.note && ['内部备注', c.note], c.by && ['处理人', c.by], c.when && ['处理时间', c.when]]), code && K.note('已结束的提现只保留文字记录，不能再看收款码。'))
             : h('section.k-card', {}, h('b', {}, S.st === 'a' ? '第一步：审核' : '第二步：打款'), S.st === 'a' && K.kv([['钱从哪来', c.src], ['以前提现', c.old], ['系统提示', c.tip || '没有异常', !!c.tip && !c.tip.includes('重新提交')]]), h('b', {}, '收款资料'), this.pay(c),
-              S.st === 'p' && can && h('div.adm-2', {}, h('label', {}, '从哪个账户打款', K.select('从哪个账户打款', b.from, ['打款账户 B', '收款账户 A'], from => this.setBill(c, { from }))), h('label', {}, '付款流水号', K.input('付款流水号', b.no, no => this.setBill(c, { no }), { ph: '转账成功后，抄过来' }))), S.st === 'p' && can && h('div', {}, K.btn(b.slip ? '付款回单已上传' : '上传付款回单', () => { this.setBill(c, { slip: true }); this.say('已上传到 ' + c.n + ' 这一笔'); }, 'plain')), S.st === 'p' && can && K.note('同一个打款账户，一个流水号只能记在一张单上。现有系统确认打款时还没有流水号和回单这两项，要不要加待确认。'),
+              S.st === 'p' && can && h('div.adm-2', {}, h('label', {}, '从哪个账户打款', K.select('从哪个账户打款', b.from, ['打款账户 B', '收款账户 A'], from => this.setBill(c.id, { from }))), h('label', {}, '付款流水号', K.input('付款流水号', b.no, no => this.setBill(c.id, { no }), { ph: '转账成功后，抄过来' }))), S.st === 'p' && can && h('div', {}, K.btn(b.pic === 'ok' ? '付款回单已上传' : b.pic === 'up' ? '正在上传…' : '上传付款回单', () => this.upload(c, b), 'plain', { disabled: b.pic === 'up' }), b.pic !== 'ok' && b.other && h('small', { style: 'display:block;margin-top:6px;color:var(--ink-label)' }, '原来的回单留在流水号 ' + b.other.split('|')[1] + '（' + b.other.split('|')[0] + '）那一笔。现在这一笔要另外上传。')), S.st === 'p' && can && K.note('同一个打款账户，一个流水号只能记在一张单上。现有系统确认打款时还没有流水号和回单这两项，要不要加待确认。'),
               K.err(S.e), !can ? K.note('审核、打款、驳回和退回由财务处理。') : h('div.k-btns.end', {}, S.st === 'a' ? [K.btn('驳回', () => this.rej(c), 'plain', { disabled: busy }), K.btn(busy ? '处理中…' : c.frz ? '先处理冻结' : '通过，转去打款', pass, 'primary', { 'aria-disabled': !c.frz && (!seen || !!c.codeName), disabled: busy })] : [K.btn('没转成功', () => this.rej(c, 1), 'plain'), K.btn('已经转好，确认打款', paid, 'primary', { 'aria-disabled': !seen })]))]))] });
   }
-  rej(c, back) { if (!CAN()) return this.no(Adm.deny); this.setState({ why: '', more: '', note: '', re: '', sure: false }); this.open('rej', { id: c.id, from: c.st, back, who: this.me }); }
+  rej(c, back) { if (!CAN()) return this.no(Adm.deny); this.setState({ why: '', more: '', note: '', re: '', sure: '' }); this.open('rej', { id: c.id, from: c.st, back, who: this.me, att: P.att(c.id) }); }
   /* 上次那笔打款银行有没有转出还不知道：换流水号或退回之前要勾选 */
-  sure(odd) { const S = this.state; return odd && [K.tip('上次提交过流水号 ' + odd.o.slip + '（' + odd.o.from + '），银行有没有转出还不知道。', 'wait'), K.agree(!!S.sure, sure => this.setState({ sure, re: '' }), SURE_T), K.err(S.re === SURE && S.re)]; }
+  sure(odd, key) { const S = this.state; return odd && [K.tip('上次提交过流水号 ' + odd.o.slip + '（' + odd.o.from + '），银行有没有转出还不知道。', 'wait'), K.agree(S.sure === key, on => this.setState({ sure: on ? key : '', re: '' }), SURE_T), K.err(S.re === SURE && S.re)]; }
   no(text) { this.ask('no', this.no_(text)); }
   /* 弹窗开着的时候单子变了、或者没有权限了：换成说明，原来的按钮不再出现 */
-  gone(id, from, who) {
+  gone(id, from, who, att) {
     if (this.busy_) return null;
     const swap = who && CAN() && Adm.other(who); if (swap) return K.sheet(this, { title: '没有生效', w: 460, body: K.state({ kind: 'wait', icon: 'lock', t: '操作的人换了', s: swap }), foot: K.btn('知道了', () => this.close()) });
     const c = P.find(id), quit = () => this.close();
     if (!CAN()) return K.sheet(this, { title: '没有生效', w: 460, body: K.state({ kind: 'wait', icon: 'lock', t: '现在不能操作', s: Adm.deny }), foot: K.btn('知道了', quit) });
     if (P.waiting(id)) return this.layers.unk.call(this, { id, stop: 1 });
+    if (c && c.st === from && att !== undefined && att !== P.att(id)) return this.layers.moved.call(this, { id });
     if (c && c.st === from) return null;
     const at = c && { a: 'a', p: 'p' }[c.st] || 'z';
     return K.sheet(this, { title: '这张单已经变了', w: 460, body: [K.tip('刚刚在别处处理过，这次没有改动。' + (c ? END[c.st] : '') + '请重新核对。', 'wait'), c && K.kv([['提现单号', c.id], ['用户', c.n], ['金额', '¥ ' + K.yuan(c.fen)], ['现在的状态', K.tag(...P.WD[c.st])], c.slip && ['付款流水号', c.slip], c.by && ['处理人', c.by], c.when && ['处理时间', c.when]])], foot: [K.btn('关闭', quit, 'plain'), c && K.btn('重新核对', () => { quit(); this.go({ st: at, k: c.id }); })] });
@@ -182,25 +195,30 @@ class Component extends Page {
       if (!q) return K.sheet(this, { title: '已经查清了', w: 460, body: [K.tip('别的窗口刚刚查清了这张单。请重新核对。', 'wait'), K.kv([['提现单号', id], ['用户', c.n], ['现在的状态', K.tag(...P.WD[c.st])]])], foot: K.btn('重新核对', () => { this.close(); this.go({ st: { a: 'a', p: 'p' }[c.st] || 'z', k: id }); }) });
       return this.unk_ = K.sheet(this, { title: '还不知道有没有办成', w: 460, body: [K.tip((stop ? '这张单正在待查，这次没有改动。' : '') + '没收到「' + P.DO[q.to] + '」的结果。可能已经记上，也可能没有，不能当成失败。先按单号查，查清楚之前不要再转账，也不要退回。', 'wait'), K.kv([['提现单号', id], ['用户', c.n], ['金额', '¥ ' + K.yuan(c.fen)], ...this.whose(q)])], foot: [K.btn('稍后再查', () => this.close(), 'plain'), K.btn('按单号查结果', () => this.find(id))] });
     },
-    /* 最后再对一遍：打开时和确认时都重新取这张单，状态变了就不能确认 */
-    paid({ id, who }) {
-      const no = this.gone(id, 'p', who); if (no) return no;
-      const S = this.state, c = P.find(id), b = this.bill(c), odd = P.odd(id, 'done', { slip: b.no, from: b.from }), ok = () => {
-        if (this.run_) return; if (odd && !S.sure) return this.setState({ re: SURE }); const now = this.cur().c;
-        if (CAN() && P.find(id).st === 'p' && (!now || now.id !== id || !this.ready(now) || !b.no.trim() || !b.slip)) { this.close(); return this.say('这张单变了，请重新核对'); }
-        this.put(id, 'p', 'done', { slip: b.no.trim(), from: b.from, sure: !!S.sure }, '', '已打款：' + c.n, '已完成，并通知用户', who);
-      };
-      return K.sheet(this, { title: '确认已经转出 ' + K.yuan(c.fen) + ' 元？', w: 460, body: [K.kv([['提现单号', c.id], ['转给', c.n + '（' + c.name + '）'], ['渠道', P.KIND[c.m][0] + (c.m === 'card' ? '，' + c.to : '')], ['金额', '¥ ' + K.yuan(c.fen)], ['打款账户', b.from], ['付款流水号', b.no.trim()], ['付款回单', '已上传']]), this.sure(odd), K.note('确认后不能撤回，会通知用户。')], foot: [K.btn('取消', () => this.close(), 'plain', { disabled: this.busy_ }), K.btn(this.busy_ ? '处理中…' : '确认打款', ok, 'primary', { disabled: this.busy_ })] });
+    /* 弹窗开着时，这张单又提交过一次打款：原来的勾选和确认都不算 */
+    moved({ id }) {
+      const c = P.find(id), w = P.holds()[id];
+      return K.sheet(this, { title: '打款记录变了', w: 460, body: [K.tip('这张单刚刚又提交过一次打款，这次没有改动。刚才的核对是对上一次的，请按现在的记录重新核对。', 'wait'), K.kv([['提现单号', id], ['用户', c.n], ['金额', '¥ ' + K.yuan(c.fen)], w && ['现在的流水号', w.o.slip], w && ['打款账户', w.o.from], w && ['谁提交的', Adm.staff(w.who)], w && ['提交时间', w.at]])], foot: K.btn('重新核对', () => { this.close(); this.setState(s => ({ bill: { ...s.bill, [id]: undefined }, sure: '', re: '' })); this.go({ st: { a: 'a', p: 'p' }[c.st] || 'z', k: id }); }) });
     },
-    rej({ id, from, back, who }) {
-      const no = this.gone(id, from, who); if (no) return no;
-      const S = this.state, c = P.find(id), W = back ? ['卡号错误', '户名不符', '收款方无法收款', '其他'] : P.WHY.concat('其他'), why = W.includes(S.why) ? S.why : W[0], odd = back && P.odd(id, 'back', {});
-      const ok = () => {
-        if (odd && !S.sure) return this.setState({ re: SURE });
-        if (why === '其他' && !(S.more || '').trim()) return this.setState({ re: '请写清楚原因' });
-        this.put(id, from, back ? 'back' : 'rej', { why: [why !== '其他' && why, S.more].filter(Boolean).join('。'), note: S.note, sure: !!S.sure }, why === '其他' ? '其他，见单子' : why, (back ? '已退回：' : '已驳回：') + c.n, '已通知用户', who);
+    /* 最后再对一遍：打开时和确认时都重新取这张单，状态变了就不能确认 */
+    paid({ id, who, att, key }) {
+      const no = this.gone(id, 'p', who, att); if (no) return no;
+      const S = this.state, c = P.find(id), b = this.bill(c), odd = P.odd(id, 'done', { slip: b.no, from: b.from }), sk = P.sureOf(id, 'done', { slip: b.no, from: b.from }), ok = () => {
+        if (this.run_) return; if (odd && S.sure !== sk) return this.setState({ re: SURE }); const now = this.cur().c;
+        if (CAN() && P.find(id).st === 'p' && (!now || now.id !== id || !this.ready(now) || b.key !== key || b.pic !== 'ok')) { this.close(); return this.say('这张单变了，请重新核对'); }
+        this.put(id, 'p', 'done', { slip: b.no.trim(), from: b.from, sure: S.sure, pic: key }, '', '已打款：' + c.n, '已完成，并通知用户', who, att);
       };
-      return K.sheet(this, { title: back ? '没转成功，退回零钱' : '驳回这笔提现', w: 460, body: [K.kv([['提现单号', c.id]]), K.note(c.n + '，' + K.yuan(c.fen) + ' 元。钱会退回用户的零钱，请先确认没有付过款。'), this.sure(odd), K.field({ label: '给用户看的原因', opts: W, value: why, on: v => this.setState({ why: v }) }), K.field({ label: '补充说明（用户能看到）', area: 2, value: S.more, ph: '选填', on: more => this.setState({ more, re: '' }), err: S.re === SURE ? '' : S.re }), K.field({ label: '内部备注（只留在后台）', area: 2, value: S.note, ph: '选填，用户看不到', on: note => this.setState({ note }) })],
+      return K.sheet(this, { title: '确认已经转出 ' + K.yuan(c.fen) + ' 元？', w: 460, body: [K.kv([['提现单号', c.id], ['转给', c.n + '（' + c.name + '）'], ['渠道', P.KIND[c.m][0] + (c.m === 'card' ? '，' + c.to : '')], ['金额', '¥ ' + K.yuan(c.fen)], ['打款账户', b.from], ['付款流水号', b.no.trim()], ['付款回单', b.pic === 'ok' ? '已上传，和这个流水号、账户是同一笔' : '还没有上传']]), this.sure(odd, sk), K.note('确认后不能撤回，会通知用户。')], foot: [K.btn('取消', () => this.close(), 'plain', { disabled: this.busy_ }), K.btn(this.busy_ ? '处理中…' : '确认打款', ok, 'primary', { disabled: this.busy_ })] });
+    },
+    rej({ id, from, back, who, att }) {
+      const no = this.gone(id, from, who, att); if (no) return no;
+      const S = this.state, c = P.find(id), W = back ? ['卡号错误', '户名不符', '收款方无法收款', '其他'] : P.WHY.concat('其他'), why = W.includes(S.why) ? S.why : W[0], odd = back && P.odd(id, 'back', {}), sk = P.sureOf(id, 'back');
+      const ok = () => {
+        if (odd && S.sure !== sk) return this.setState({ re: SURE });
+        if (why === '其他' && !(S.more || '').trim()) return this.setState({ re: '请写清楚原因' });
+        this.put(id, from, back ? 'back' : 'rej', { why: [why !== '其他' && why, S.more].filter(Boolean).join('。'), note: S.note, sure: S.sure }, why === '其他' ? '其他，见单子' : why, (back ? '已退回：' : '已驳回：') + c.n, '已通知用户', who, att);
+      };
+      return K.sheet(this, { title: back ? '没转成功，退回零钱' : '驳回这笔提现', w: 460, body: [K.kv([['提现单号', c.id]]), K.note(c.n + '，' + K.yuan(c.fen) + ' 元。钱会退回用户的零钱，请先确认没有付过款。'), this.sure(odd, sk), K.field({ label: '给用户看的原因', opts: W, value: why, on: v => this.setState({ why: v }) }), K.field({ label: '补充说明（用户能看到）', area: 2, value: S.more, ph: '选填', on: more => this.setState({ more, re: '' }), err: S.re === SURE ? '' : S.re }), K.field({ label: '内部备注（只留在后台）', area: 2, value: S.note, ph: '选填，用户看不到', on: note => this.setState({ note }) })],
         foot: [K.btn('取消', () => this.close(), 'plain', { disabled: this.busy_ }), K.btn(this.busy_ ? '处理中…' : back ? '退回零钱' : '确认驳回', ok, 'danger', { disabled: this.busy_ })] });
     }
   };
