@@ -50,7 +50,7 @@ test('八轮01 确认前换了身份：权限范围和原来一样，日志记�
 });
 
 /* ---------- 02 实名配置 ---------- */
-const WHO = '谁来审核', DAY = '照片保留多久', LIVE = '让修改生效', kyc = k => js(k, () => { Page.store.load(); const v = Page.store.get('kyc', {}); return [v.who || '客服', v.days || '180'].join(); });
+const WHO = '谁来审核', DAY = '被驳回的资料保留多久', LIVE = '让修改生效', kyc = k => js(k, () => { Page.store.load(); const v = Page.store.get('kyc', {}); return [v.who || '客服', v.days || '180'].join(); });
 for (const [name, deaf] of TWO)
   test('八轮02 审核人和保留时间各改各的，两个顺序都保留（' + name + '）', WEB, async k => {
     for (const [mine, his] of [[[WHO, '系统管理员'], [DAY, '30']], [[DAY, '365'], [WHO, '客服和财务']]]) {
@@ -58,7 +58,7 @@ for (const [name, deaf] of TWO)
     } eq(await kyc(k), '客服和财务,365', '最后');
   });
 test('八轮02 同一项两边都改：先核对；取消不生效，草稿还在；页面顶部的保存不会带上它', WEB, async k => {
-  const b = await two(k, null, b => pick(b, DAY, '365'), async a => { await pick(a, DAY, '30'); await a.tap(LIVE); }); ok(await b.has('「照片保留多久」在别处改过'), '页面没说明'); await b.tap(LIVE); all(await dlg(b), ['两边都改了', '你开始改时 180 天', '现在 30 天', '保存后 1 年']); await yes(b, '再看看'); eq(await kyc(b), '客服,30', '取消却生效了'); eq(await val(b, DAY), '365', '草稿没了'); await b.fill(H, H2); await save(b); eq(await kyc(b), '客服,30', '顶部保存带上了实名配置'); ok(await b.has('已保存，没生效'), '草稿状态没了'); await b.tap(LIVE); await yes(b, '核对过了，生效'); await gone(b); eq(await kyc(b), '客服,365', '生效');
+  const b = await two(k, null, b => pick(b, DAY, '365'), async a => { await pick(a, DAY, '30'); await a.tap(LIVE); }); ok(await b.has('「被驳回的资料保留多久」在别处改过'), '页面没说明'); await b.tap(LIVE); all(await dlg(b), ['两边都改了', '你开始改时 180 天', '现在 30 天', '保存后 1 年']); await yes(b, '再看看'); eq(await kyc(b), '客服,30', '取消却生效了'); eq(await val(b, DAY), '365', '草稿没了'); await b.fill(H, H2); await save(b); eq(await kyc(b), '客服,30', '顶部保存带上了实名配置'); ok(await b.has('已保存，没生效'), '草稿状态没了'); await b.tap(LIVE); await yes(b, '核对过了，生效'); await gone(b); eq(await kyc(b), '客服,365', '生效');
 });
 test('八轮02 检查结果、草稿、已生效分开：换检查结果不改已生效的值；没通过不能生效', WEB, async k => {
   await k.as('sup'); await k.open('admin/AdmSettings.html'); await pick(k, WHO, '系统管理员'); await k.tap(LIVE); await demo(k, '校验失败'); ok(await k.has('检查没有通过，用户现在不能提交实名'), '没说明'); eq(await val(k, WHO), '系统管理员', '已生效的值被检查结果改了'); await pick(k, DAY, '30'); ok(await k.p.getByRole('button', { name: LIVE }).isDisabled(), '没通过还能生效'); eq(await kyc(k), '系统管理员,180', '写进去了'); await k.p.reload(); await k.wait(100); eq(await val(k, DAY), '180', '刷新后');

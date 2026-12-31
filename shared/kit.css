@@ -288,6 +288,9 @@
 .au-get { min-height: 44px; flex-shrink: 0; padding: 0 6px; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: var(--txt-15); font-weight: 500; white-space: nowrap; cursor: pointer }
 .au-cap { width: 104px; height: 40px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--surface-pressed); cursor: pointer; flex-shrink: 0 }
 .k-field-c > select { flex: 0 0 auto !important; width: auto }
+/* 正在注册时整张表单不能改；不影响排版 */
+.au-lock { display: contents }
+.au-lock:disabled :is(input, select, .au-get) { color: var(--ink-muted); cursor: default }
 .shell .au { display: flex; flex-direction: column; gap: 13px }
 .shell .au .k-field { gap: 5px }
 .shell .au .k-field label { display: flex; flex-direction: column; gap: 6px }
