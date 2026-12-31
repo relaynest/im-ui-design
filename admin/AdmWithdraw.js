@@ -33,6 +33,8 @@ class Component extends Page {
   /* 换了示例品牌：没显示出来的收款码作废，别记到另一个品牌里 */
   moved() { if (this.vw) this.vw.over = 1; super.moved(); }
   again_() { if (!this.busy_) this.componentDidMount(); }
+  /* 排队时品牌已经换了、这个窗口还不知道：画面停住，有了结果再画，免得拿另一个品牌的单子来画 */
+  flush() { if (!this.busy_ || this.at === Page.sample.id()) super.flush(); else this.waiting = false; }
   demo() { return [['收款码图片', IMG, this.state.img, img => { this.quit(); this.setState({ img, ...FRESH }); }], ['点确认之后', NET, this.state.net, net => this.setState({ net })], ['按单号查结果时', CHK, this.state.chk, chk => this.setState({ chk })], ['上传付款回单', PIC, this.state.up, up => this.setState({ up })]]; }
   /* 当前这张单：所有按钮都从这里取。on 是现在画面上的单号：它在别处处理掉以后不会悄悄换成下一单（lost），免得点到别人的单 */
   cur() { const S = this.state, G = { a: ['a'], p: ['p'], z: ['done', 'rej', 'back'] }, all = P.all(), L = all.filter(r => G[S.st].includes(r.st)), id = S.k || this.on, c = id ? L.find(r => r.id === id) : L[0]; if (c) this.on = c.id; return { all, L, G, c, lost: id && !c && all.find(r => r.id === id) }; }
@@ -53,11 +55,11 @@ class Component extends Page {
   /* 改一张单。from 是刚才看到的状态，对不上就什么都不改。处理中画面停住、按钮不能再点，有结果了才关弹窗、出提示 */
   put(id, from, to, o, memo, msg, say, who = this.me, att) {
     if (this.run_) return; if (!CAN()) { this.closeAll(); return this.no(Adm.deny); }
-    this.send(id, { from, to, o, memo, msg, say, who, sent: Date.now(), net: this.state.net, att });
+    this.send(id, { from, to, o, memo, msg, say, who, sent: Date.now(), net: this.state.net, att, n: P.newId() });
   }
   send(id, q) {
     const brand = Page.sample.id(); this.busy_ = true; ask(id, q);
-    this.turn(() => P.act(id, q.from, q.to, q.o, q.memo, { who: q.who, net: q.net, att: q.att }), r => {
+    this.job(() => P.act(id, q.from, q.to, q.o, q.memo, { who: q.who, net: q.net, att: q.att, n: q.n }), r => {
       this.busy_ = this.redo = false; this.closeAll();
       /* 排到的时候示例品牌已经换了：财务点过确认，不能当成没点过。记回原来的品牌，换回去先查 */
       if (r.away) { this.park(id, q, brand); return this.ask('no', { ...this.no_('示例品牌刚刚换了，没收到这一笔的结果。换回去以后先按单号查，不要再办一次。'), title: '还不知道有没有办成' }); }
@@ -76,7 +78,7 @@ class Component extends Page {
    * 先把 sent 去掉，换回来不会自动接着办；待查记上了才划掉，没记上就留着，回来时 back 再记 */
   park(id, q, brand) {
     const at = fn => Page.sample.run(brand, fn); at(() => ask(id, { ...q, sent: 0 }));
-    return P.hold(id, q, brand).then(() => at(() => P.waiting(id) && ask(id)));
+    return P.hold(id, q, brand).then(r => at(() => ((r && r.gone) || P.waiting(id)) && ask(id)));
   }
   /* 点了确认，没等到结果就刷新了：确认已经发出去，不能因为刷新就丢掉。重开时按单号核对，已经记上的划掉；刚刚发出、还是同一个人的，接着办完这一次（P.act 会把状态、流水号重新查一遍，不会办两次）；隔久了或换了人就不自动办，记成待查 */
   back() {
@@ -84,9 +86,9 @@ class Component extends Page {
     /* 换过示例品牌的，不算「刚点完就刷新」，换回来也不接着办，只记成待查 */
     const other = Page.sample.id() ? '' : 'b'; this.far = Page.sample.run(other, () => Object.entries(asks()).map(([id, q]) => (q.sent && ask(id, { ...q, sent: 0 }), [id, q, other])));
     for (const [id, q] of Object.entries(asks())) {
-      const c = P.find(id); if (!c || P.waiting(id)) { ask(id); continue; }
+      const c = P.find(id), w = P.waiting(id), again = w && w.left && w.n === q.n; if (!c || (w && !again)) { ask(id); continue; }
       if (P.did(c, q)) { ask(id); this.state.msg = c.n + ' 的「' + P.DO[q.to] + '」已经记上，不用再办一次。'; continue; }
-      if (q.sent && !this.redo && q.who === Adm.id() && CAN() && Date.now() - q.sent < 10000) this.redo = [id, q]; else this.keep.push([id, q]);
+      if (q.sent && !this.redo && q.who === Adm.id() && CAN() && Date.now() - q.sent < 10000 && (again || !q.n || P.open(id, q.n))) this.redo = [id, q]; else if (again) ask(id); else this.keep.push([id, q]);
     }
   }
   componentDidMount() {
@@ -100,7 +102,7 @@ class Component extends Page {
   /* 按原单号查。查清了才放开；仍不明确就继续待查。打款没有记上的，流水号留着，银行那边要另外核对 */
   find(id) {
     const how = this.state.chk, who = this.me;
-    this.turn(() => P.check(id, how, who), r => {
+    this.job(() => P.check(id, how, who), r => {
       this.closeAll(); if (r.no) return this.no(r.no); this.setState({ chk: 'real' }); const c = P.find(id), st = { a: 'a', p: 'p' }[c.st] || 'z', q = r.w;
       if (r.gone) return this.go({ st, k: id, msg: '别的窗口已经查清了，现在是「' + P.WD[c.st][0] + '」。请重新核对。', mk: 'wait' });
       if (r.unsure) return this.go({ st, k: id, mk: 'wait', msg: '查过了，还是不能确定「' + P.DO[q.to] + '」有没有记上。先不要动这张单，过一会儿再查，或者先核对银行流水。' });

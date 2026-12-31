@@ -37,11 +37,36 @@
     free(id); return { ok: 1 };
   };
   const free = id => { const { [id]: w, ...l } = Payout.holds(); if (w) S.set('wdwait', l); };
-  const hold = (id, { from, to, o, who }) => {
+  const hold = (id, { from, to, o, who, n }, left) => {
     const r = Payout.find(id); if (!r) return false; const p = to === 'done' ? { slip: o.slip, from: o.from } : {};
     const at = Adm.log('提现结果待查', id, r.n + '，' + K.yuan(r.fen) + ' 元，「' + DO[to] + '」没收到结果' + (p.slip ? '，' + p.from + '，流水号尾号 ' + tail(p.slip) : '') + '。结果：等按单号核对', who, day(r.at));
-    S.set('wdwait', { ...Payout.holds(), [id]: { n: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), from, to, o: p, who, at } }); return true;
+    S.set('wdwait', { ...Payout.holds(), [id]: { n: n || newId(), from, to, o: p, who, at, ...(left && { left }) } }); return true;
   };
+  /* 点了确认、还没有结果的，每一次单独存一条：im-ui-demo-wd/品牌/单号/第几次。点确认的那一刻就存（TRY.on），不用等排队；有了结果才拿掉（TRY.off）。
+   * 办的窗口同时占着一把同名的锁。窗口关了锁就放开，这一条却还在，说明不知道有没有办成：别的窗口看到（或者下次打开后台时）就记成待查，只记一次。
+   * 不和别的数据存在一起，免得两个窗口同时写，互相盖掉 */
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), locks = navigator.locks, mine = {}, seen = {};
+  const TRY = {
+    key: (b, id, n) => 'im-ui-demo-wd/' + (b || 'a') + '/' + id + '/' + n,
+    all() { try { return Object.keys(localStorage).filter(k => k.startsWith('im-ui-demo-wd/')).map(k => { const [, b, id, n] = k.split('/'); return { k, b: b === 'a' ? '' : b, id, q: { ...JSON.parse(localStorage.getItem(k)), n } }; }); } catch (e) { return []; } },
+    has: k => { try { return localStorage.getItem(k) !== null; } catch (e) { return false; } },
+    on(k, q) { if (locks) locks.request(k, () => new Promise(r => { if (mine[k] === 0) r(); else mine[k] = r; })).catch(() => {}); mine[k] = 1; try { localStorage.setItem(k, JSON.stringify(q)); } catch (e) { /* 浏览器不让存，就只有这个窗口自己知道 */ } },
+    /* 这个窗口不再办这一次。keep：还没记成待查，那一条先留着 */
+    off(k, keep) { const r = mine[k]; mine[k] = 0; if (typeof r === 'function') r(); if (!keep) TRY.drop(k); },
+    drop(k) { try { localStorage.removeItem(k); } catch (e) { /* 同上 */ } },
+    /* 办的窗口已经不在了的。锁还占着，说明还在办，不算 */
+    async dead() { const l = []; for (const t of TRY.all()) if (!mine[t.k] && (!locks || await locks.request(t.k, { mode: 'shared', ifAvailable: true }, x => !!x))) l.push(t); return l; },
+    /* 在排队里调用：记成待查。返回真，那一条就可以拿掉。单子已经变了、这一次已经记过的不再记；这张单正为别的一次待查，就先留着，等那次查清 */
+    settle: (t, left) => Page.sample.run(t.b, () => { const c = Payout.find(t.id), w = Payout.holds()[t.id]; if (!c || c.st !== t.q.from || (w && w.n === t.q.n)) return true; return !(w && !w.ok) && hold(t.id, t.q, left); }),
+    /* 补记。轮到时对方其实还在，就不动，接着等（watch）。先留着的（keep）不用再等，查清上一次以后会再补 */
+    async sweep(more = 5, calm = 1) {
+      if (!(await TRY.dead()).length) return TRY.watch(); const r = await Page.turn(l => { const done = l.filter(t => TRY.settle(t, 1)); return { l: done, keep: l.filter(t => !done.includes(t)) }; }, TRY.dead, calm);
+      if (r.no) { if (more) setTimeout(TRY.sweep, 1000, more - 1, calm); return; } r.l.forEach(t => TRY.drop(t.k)); r.keep.forEach(t => { seen[t.k] = 1; }); if (r.l.length && Page.now) Page.now.forceUpdate(); TRY.watch();
+    },
+    /* 别的窗口正在办的：等它放开锁。放开时那一条还在，就是没等到结果。这边抢在它占锁之前的，sweep 会让它接着等 */
+    watch() { if (locks) TRY.all().filter(t => !mine[t.k] && !seen[t.k]).forEach(t => { seen[t.k] = 1; locks.request(t.k, { mode: 'shared' }, () => {}).then(() => { delete seen[t.k]; if (TRY.has(t.k)) TRY.sweep(); }).catch(() => {}); }); }
+  };
+  if (/\/admin\//.test(location.pathname)) { addEventListener('load', () => TRY.sweep(5, 2)); addEventListener('storage', e => { if (e.newValue && String(e.key).startsWith('im-ui-demo-wd/')) TRY.watch(); }); }
   /* 后台示例：其他用户的提现单 */
   const OTHERS = [
     { id: 'TX20261227223814052', u: 'gaoshou_z', n: '高手张', i: 'bamboo', at: '12-27 22:38', fen: 980000, m: 'card', to: '银行卡 8830', name: '张＊＊', src: '近 7 天收到 63 人转账，多为 800 元', old: '5 笔，共 36,400.00 元', tip: '短时间内多笔同额收款，又被 6 人举报', frz: 1 },
@@ -63,13 +88,13 @@
     /* 提现页记住选的收款方式，只在当前标签页有效 */
     pick: Page.sample.of(Page.mem),
     /* 演示面板用：直接把我这张单改成某个状态，零钱跟着对上 */
-    set(o) { S.load(); const { slip, from, note, by, when, ...r } = Payout.req(), n = { ...r, ...o }; S.set('wd', n); if (held(r.st) !== held(n.st)) Acct.move(held(r.st) ? r.fen : -r.fen); free(n.id); },
+    set(o) { S.load(); const { slip, from, note, by, when, ...r } = Payout.req(), n = { ...r, ...o }; S.set('wd', n); if (held(r.st) !== held(n.st)) Acct.move(held(r.st) ? r.fen : -r.fen); free(n.id); TRY.all().filter(t => t.id === n.id && t.b === Page.sample.id()).forEach(t => TRY.drop(t.k)); },
     /* 我的提现单，新的在前 */
     mine: () => [Payout.req()].concat(S.get('wds', [])),
     /* 后台看到的全部提现单：示例里其他人的，加上我的（mine） */
     all() { S.load(); const q = S.get('wdq', {}); const f = r => (window.Dir ? { frz: Dir.user(r.u).frz ? 1 : 0 } : {}); return OTHERS.map(r => ({ ...r, ...f(r), ...q[r.id] })).concat(Payout.mine().map(r => ({ u: 'ningyuan_88', n: '宁远', i: 'koi', m: r.k, src: '本人充值、红包', old: '3 笔，都已到账', tip: r.again ? '上次驳回后重新提交' : '', ...r, name: '宁＊', mine: 1 }))); },
     find: id => Payout.all().find(r => r.id === id),
-    /* 待查的单：点了确认，没收到结果。按品牌和单号存一份，所有窗口都看得到，关掉窗口也还在。{ 单号: { n 第几次（每次都不一样，同一个流水号再试一次也算新的）, from 原来的状态, to 要改成的, o { slip, from }, who 谁点的, at 时间, ok } }
+    /* 待查的单：点了确认，没收到结果。按品牌和单号存一份，所有窗口都看得到，关掉窗口也还在。{ 单号: { n 第几次（每次都不一样，同一个流水号再试一次也算新的）, from 原来的状态, to 要改成的, o { slip, from }, who 谁点的, at 时间, ok, left 办的窗口关了、由别的窗口记的 } }
      * 没有 ok：还没查清，这张单谁都不能再办，流水号也不能给别的单用。ok：打款查过了，系统里没有记上，但银行有没有转出去还不知道，所以流水号继续留着，要换流水号或退回得先勾选核对过银行 */
     holds() { S.load(); return S.get('wdwait', {}); },
     waiting: id => { const w = Payout.holds()[id]; return w && !w.ok ? w : null; },
@@ -89,18 +114,25 @@
       return r && (r.slip ? r : { ...r, held: H[r.id] });
     },
     /* x.who 点确认的人（不写就是现在的人）；x.net 演示用：late 记上了但没收到结果，lost 没有记上也没收到结果。这两种都记成待查，返回 { lost }
-     * x.att 打开确认框时的 Payout.att：确认前别处又提交过一次打款，就返回 { moved }，不办 */
-    act(id, from, to, o = {}, memo = '', { who = Adm.id(), net = 'ok', att } = {}) {
-      return Page.turn(() => {
-        const no = guard(who); if (no) return { no }; const w = Payout.waiting(id); if (w) return { wait: w };
-        if (att !== undefined && att !== Payout.att(id) && (Payout.find(id) || {}).st === from) return { moved: 1 };
+     * x.att 打开确认框时的 Payout.att：确认前别处又提交过一次打款，就返回 { moved }，不办
+     * x.n 是第几次（Payout.newId）。刷新后接着办用原来那个：刷新的空当被别的窗口记成待查的，还是同一次，可以接着办 */
+    act(id, from, to, o = {}, memo = '', { who = Adm.id(), net = 'ok', att, n = newId() } = {}) {
+      const k = TRY.key(Page.sample.id(), id, n); let over = []; TRY.on(k, { from, to, o: { slip: o.slip, from: o.from }, who });
+      return Page.turn(l => {
+        const no = guard(who); if (no) return { no }; over = l.filter(t => TRY.settle(t, 1));
+        const w = Payout.waiting(id), again = w && w.left && w.n === n; if (w && !again) return { wait: w };
+        if (!again && att !== undefined && att !== Payout.att(id) && (Payout.find(id) || {}).st === from) return { moved: 1 };
         const r = step(id, from, to, o, memo, net === 'lost'); if (net === 'ok' || r.no || r.dup) return r;
-        return hold(id, { from, to, o, who }) ? { lost: 1 } : r;
-      });
+        return hold(id, { from, to, o, who, n }) ? { lost: 1 } : r;
+      }, TRY.dead).then(r => { if (!r.no) over.forEach(t => TRY.drop(t.k)); TRY.off(k, r.away); return r; });
     },
+    newId, open: (id, n) => TRY.has(TRY.key(Page.sample.id(), id, n)),
     /* 点了确认没等到结果，重开时又不能接着办的：也记成待查。单子已经变了就不用。
-     * brand 是点确认时的示例品牌：现在换到了别的品牌，也记回原来那个，不动现在这个 */
-    hold: (id, q, brand = Page.sample.id()) => Page.turn(() => Page.sample.run(brand, () => { const c = Payout.find(id); return c && c.st === q.from && !Payout.waiting(id) && hold(id, q); })),
+     * brand 是点确认时的示例品牌：现在换到了别的品牌，也记回原来那个，不动现在这个。这一次别的窗口已经记过、或者已经查清了，返回 { gone } */
+    hold(id, q, brand = Page.sample.id()) {
+      const k = q.n && TRY.key(brand, id, q.n); let keep = false;
+      return Page.turn(() => Page.sample.run(brand, () => { const c = Payout.find(id), w = Payout.waiting(id); keep = !!w && w.n !== q.n; if (k && (!TRY.has(k) || (w && !keep))) return { gone: 1 }; return c && c.st === q.from && !w && hold(id, q); })).then(r => { if (k && !keep && !(r && r.no)) TRY.drop(k); return r; });
+    },
     /* 按原单号查。只看单子现在是什么样，不会再办一次。how：unsure 演示仍不明确。返回 { did } 记上了  { none } 系统里没有记上  { unsure } 还是不知道，继续待查  { stop } 单子早就是别的结果  { gone } 别处已经查清 */
     check: (id, how, who = Adm.id()) => Page.turn(() => {
       const no = guard(who); if (no) return { no }; const w = Payout.waiting(id), c = Payout.find(id); if (!w) return { gone: 1 };
@@ -108,7 +140,7 @@
       Adm.log('按单号核对提现', id, c.n + '，' + K.yuan(c.fen) + ' 元，查「' + DO[w.to] + '」，' + Adm.staff(w.who) + '提交。结果：' + { unsure: '仍不明确，继续待查', did: '已经记上', stop: '没有记上，单子早就是「' + WD[c.st][0] + '」', none: '系统里没有记上' }[r], undefined, day(c.at));
       if (r !== 'unsure') S.set('wdwait', r === 'none' && w.to === 'done' ? { ...l, [id]: { ...w, ok: 1 } } : l);
       return { [r]: 1, w };
-    }),
+    }).then(r => { TRY.sweep(); return r; }),
     /* 看收款资料：一次查看记一条「打开」（只有收款码有），再记一条结果。日志先记上，才显示。日志里只有尾号，没有图片地址
      * live()：轮到时还是不是这一次、这张单，不是就不记。end：ok 真的显示了，fail 加载失败，exp 过期，who 换了人，off 没等到就离开了。身份换了、单子办完了，一律不显示，也不记成已查看 */
     view: (id, what, { who = Adm.id(), end = 'ok', live = () => true } = {}) => Page.turn(() => {

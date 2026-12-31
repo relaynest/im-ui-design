@@ -77,14 +77,17 @@
   /* ---------- 几个窗口排队改 ----------
    * Page.turn(fn) 轮到自己才执行 fn：重新读最新的数据，核对和写入都在 fn 里做，几项一起写进去；写完稍等再读一遍，确认没有被别的窗口盖掉，才把 fn 的结果交出来。
    * fn 要同步，返回 false 或 { no: 原因 } 就是没办成，一项都不写。排不上、存不进、品牌换了，也返回 { no }；品牌换了的多带一个 away。返回 Promise；在另一个 turn 里面调用时直接执行。
+   * Page.turn(fn, ready)：ready 可以是异步的，轮到以后、改之前先跑完，结果交给 fn。
+   * Page.turn(fn, ready, 1)：自己在后面补记的，不是人点的。一直排到为止，也不管现在是哪个品牌（fn 里自己用 sample.run 指明）；写 2 是刚打开时补的，算处理中。
    * 排队用浏览器的 Web Locks。没有的浏览器退一步：先占位再看是不是自己，占不到就不办（Page.solo 为真，后台提示只用一个窗口）。
    * 这是本地演示的做法。真实系统要靠服务端的事务，不能照搬。 */
   const locks = navigator.locks, KEEP = 50, nap = ms => new Promise(r => setTimeout(r, ms));
   let inside = false, busy = 0;
-  async function commit(fn, brand) {
+  async function commit(fn, brand, ready) {
+    const got = ready && await ready();
     for (let i = 0; i < 3; i++) {
-      store.load(); if (sample.id() !== brand) return { no: '示例品牌刚刚换了，这次没有改动。', away: 1 };
-      const [r, id] = store.whole(() => { inside = true; try { return fn(); } finally { inside = false; } });
+      store.load(); if (brand !== null && sample.id() !== brand) return { no: '示例品牌刚刚换了，这次没有改动。', away: 1 };
+      const [r, id] = store.whole(() => { inside = true; try { return fn(got); } finally { inside = false; } });
       if (!id) return r;
       await nap(KEEP); store.load(); if (store.get('tick') === id) return r;
     }
@@ -96,11 +99,11 @@
     st.setItem(K, JSON.stringify({ me, at: Date.now() })); await nap(300); if (read().me !== me) return { no: BUSY };
     try { return await work(); } finally { if (read().me === me) st.removeItem(K); }
   }
-  async function turn(fn) {
-    const brand = sample.id(), work = () => commit(fn, brand), stop = new AbortController(), t = setTimeout(() => stop.abort(), 5000); root.toggleAttribute('data-busy', ++busy > 0);
-    try { return await (locks ? locks.request('im-ui-demo', { signal: stop.signal }, () => { clearTimeout(t); return work(); }) : claim(work)); }
+  async function turn(fn, ready, calm) {
+    const brand = calm ? null : sample.id(), work = () => commit(fn, brand, ready), stop = new AbortController(), t = calm || setTimeout(() => stop.abort(), 5000), mark = n => calm === 1 || root.toggleAttribute('data-busy', (busy += n) > 0); mark(1);
+    try { return await (locks ? locks.request('im-ui-demo', { signal: stop.signal }, () => { if (!calm) clearTimeout(t); return work(); }) : claim(work)); }
     catch (e) { if (e.name === 'AbortError') return { no: BUSY }; if (!(e instanceof DOMException)) setTimeout(() => { throw e; }); return { no: LOST }; }
-    finally { clearTimeout(t); root.toggleAttribute('data-busy', --busy > 0); }
+    finally { if (!calm) clearTimeout(t); mark(-1); }
   }
 
   const q0 = new URLSearchParams(location.search);
@@ -422,7 +425,9 @@
     }
     ask(k, d) { if (d.power) d = Adm.can(d.power) ? { who: this.seenBy || Adm.id(), ...d } : this.no_(Adm.deny); this.setState(s => ({ u: { ...(s.u || {}), k, d, val: d.val ?? '', sel: d.sel ? d.sel[0] : '', err: '' } })); }
     /* 排队办一件事，办完把结果给 done。上一件还没结果时，再点不算 */
-    turn(fn, done) { if (this.run_) return; this.run_ = true; Page.turn(fn).then(r => { this.run_ = false; if (done) done(r); this.forceUpdate(); Page.flush(); }); }
+    turn(fn, done) { this.job(() => Page.turn(fn), done); }
+    /* 同上，go 自己排队，返回 Promise */
+    job(go, done) { if (this.run_) return; this.run_ = true; go().then(r => { this.run_ = false; if (done) done(r); this.forceUpdate(); Page.flush(); }); }
     no_(text) { return { title: '没有生效', text, info: true }; }
     componentWillUnmount() { clearTimeout(this.tm); }
     ui(A) {
@@ -486,14 +491,14 @@
   };
 
   Page.store = store;
-  Page.turn = fn => (inside ? fn() : turn(fn));
+  Page.turn = (fn, ready, calm) => (inside ? fn() : turn(fn, ready, calm));
   Page.solo = !locks;
   Page.mem = mem;
   Page.sample = sample;
   Page.look = applyLook;
   Page.size = size; // 放大字号后实际能用的宽高
   Page.render = (el, nodes) => patch(el, list(nodes)); // 不建页面，直接把 h() 结构放进某个节点，组件预览用
-  Page.reset = () => { store.reset(); mem.reset(); applyLook(); };
+  Page.reset = () => { store.reset(); mem.reset(); try { Object.keys(localStorage).filter(k => k.startsWith('im-ui-demo-wd/')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* 浏览器不让存，本来就没有 */ } applyLook(); };
   Page.inApp = inApp;
   window.Page = Page;
   window.h = h;
