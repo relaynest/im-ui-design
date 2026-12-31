@@ -14,7 +14,7 @@ class Component extends Page {
   demo() { return [['客户端', [['', '已拿到新设置'], ['old', '有旧版本']], this.state.ver || '', ver => this.setState({ ver })], ['保存结果', [['', '成功'], ['bad', '校验失败']], this.state.out || '', out => this.setState({ out })]]; }
   can(ch) { return !ch.includes('checkin') || Adm.can('sign'); }
   view() {
-    const S = this.state, N = this.seen = live(), d = this.d, ch = d.keys(N), cur = k => d.val(k, N), set = (k, v, x = '') => { d.put(k, x, v, N); this.setState({ e: '' }); }, moved = ch.filter(k => d.clash(k, N));
+    const S = this.state, d = this.d, N = this.seen = d.settle(live()), ch = d.keys(N), cur = k => d.val(k, N), set = (k, v, x = '') => { d.put(k, x, v, N); this.setState({ e: '' }); }, moved = ch.filter(k => d.clash(k, N));
     const st = k => ch.includes(k) ? K.tag('没保存', 'wait') : S.lag.includes(k) ? K.tag('已保存', 'info') : N[k] ? K.tag('已生效', 'ok') : K.tag('未开启', 'none');
     const save = () => {
       const N = live(), ch = d.keys(N), max = K.int(d.val('videoMax', N)); if (S.out === 'bad' || !(max >= 10 && max <= 2048)) return this.setState({ e: (S.out === 'bad' ? '没有保存：' : '') + '大视频上限要在 10 到 2048 MB 之间' });

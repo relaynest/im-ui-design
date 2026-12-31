@@ -219,6 +219,7 @@
    *   text(项, L)    输入框里显示什么；没有草稿返回 undefined，显示 L 的
    *   on(项, L)      这一项真的要改吗；keys(L) 全部要改的项
    *   was(项)        我开始改这一项时，整份内容是什么样
+   *   settle(L)      和最新的已经一样的项到此结束。页面每次画之前调一次
    *   clash(项, L)   这一项别处也改过；moved(L) 我开始改之后，别处改了哪几项（不含我也在改的），[项, 原来, 现在]
    * 数组、对象按内容比较。none 是「没有这一项」时当成什么，名单这类一条一项的用 false */
   const same = (a, b) => a === b || (!!a && !!b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => k in b && same(a[k], b[k])));
@@ -231,6 +232,8 @@
       val: (k, L) => (own.on(k, L) ? f[k].v : at(L, k)),
       was: k => (f[k] ? f[k].was : null), keys: L => Object.keys(f).filter(k => own.on(k, L)), clash: (k, L) => own.on(k, L) && !same(at(f[k].was, k), at(L, k)),
       moved(L) { const mine = own.keys(L), a = mine.map(k => f[k]).sort((x, y) => x.n - y.n)[0]; return a ? Object.keys({ ...a.was, ...L }).filter(k => !mine.includes(k) && !same(at(a.was, k), at(L, k))).map(k => [k, at(a.was, k), at(L, k)]) : []; },
+      /* 我改的和最新的已经一样：这一项到此结束，以后别人再改也不会带回来。其他没存的不动。只在按最新内容画完页面、或明确说「没有修改」时调用，读值的函数不调 */
+      settle(L) { Object.keys(f).forEach(k => { const o = f[k]; if (!same(o.v, o.saw) && same(o.v, at(L, k))) f[k] = { ...o, was: L, saw: o.v }; }); return L; },
       merge: L => ({ ...L, ...Object.fromEntries(own.keys(L).map(k => [k, f[k].v])) }),
       drop: k => { delete f[k]; }, clear: () => { f = {}; }
     };

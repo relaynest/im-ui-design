@@ -4,6 +4,8 @@ const WAY = [['account', '账号注册', '账号和密码，不用短信'], ['sm
 const BASE = { wallet: '开启', topup: '50000', hours: '工作日 9:00 到 18:00', noKyc: '不能', idle: '30', invite: '20', area: '中国、马来西亚' };
 const N = { wallet: '零钱功能', topup: '单笔充值最多', hours: '财务工作时间', noKyc: '没实名能用零钱吗', idle: '自动退出后台', invite: '每人最多邀请', area: '可以注册的地区', mode: '注册开关', app: 'App 注册方式', web: '网页版注册方式', sms: '短信服务' };
 const word = (k, x) => ({ mode: MODE, app: WAY, web: WAY.concat([['follow', '跟随 App']]) }[k] || []).find(a => a[0] === x)?.[1] || (typeof x === 'boolean' ? (x ? '已开通' : '未开通') : x || '（没填）');
+/* 三个数字只查格式，和「红包和转账额度」一样填大于 0 的整数，最多 9 位。填 0 算什么、最大能填多少，业务还没定 */
+const NUM = ['topup', 'invite', 'idle'], badNum = x => (!String(x).trim() ? '还没有填' : K.int(x) > 0 ? '' : /^\d{10,}$/.test(K.whole(x)) ? '太大了，最多 9 位数' : '要填大于 0 的整数');
 /* 现在的设置，每次现读。注册几项存在 reg（App 和网页版也读），其余存在 params；保存时各写各的，没改的不写 */
 const REG = ['mode', 'app', 'web', 'sms'], live = () => { Page.store.load(); return { ...BASE, ...Page.store.get('params', {}), ...Reg.get() }; };
 const write = o => { const reg = {}, rest = {}; Object.keys(o).forEach(k => { (REG.includes(k) ? reg : rest)[k] = o[k]; }); if (Object.keys(reg).length) Reg.set(reg); if (Object.keys(rest).length) Page.store.set('params', { ...Page.store.get('params', {}), ...rest }); };
@@ -13,7 +15,7 @@ class Component extends Page {
   get centerDialog() { return true; }
   constructor(p) {
     super(p); this.state = {};
-    this.main = { d: K.draft(), live, name: k => N[k], word, wrong: v => ((v.app === 'sms' || v.web === 'sms') && !v.sms ? '短信服务没有开通，不能用短信注册' : ''), set: write, log: (t, as) => Adm.log('修改参数', '注册和安全', t, as),
+    this.main = { d: K.draft(), live, name: k => N[k], word, wrong: v => (NUM.some(k => badNum(v[k])) ? NUM.filter(k => badNum(v[k])).map(k => N[k] + badNum(v[k])).join('；') : (v.app === 'sms' || v.web === 'sms') && !v.sms ? '短信服务没有开通，不能用短信注册' : ''), set: write, log: (t, as) => Adm.log('修改参数', '注册和安全', t, as),
       title: '保存这些修改？', ok: '保存', done: '已保存，注册页会跟着变', note: () => '保存后马上生效，并记入操作日志。', sample: { mode: ['closed', 'invite', 'open'], web: ['account', 'follow'], hours: ['工作日 10:00 到 16:00', '每天 9:00 到 21:00', '工作日 9:00 到 17:00'], topup: ['20000', '30000', '10000'], idle: ['20', '40', '60'], invite: ['10', '15', '25'] } };
     this.kyc_ = { d: K.draft(), live: kycLive, name: k => ({ who: '谁来审核', days: '照片保留多久' })[k], word: (k, x) => (k === 'days' ? DAYS.find(a => a[0] === x)[1] : x), wrong: (v, page) => ({ none: '还没有配置，不能生效', bad: '检查没有通过，不能生效' })[page.checked()] || '', set: o => Page.store.set('kyc', { ...kycAll(), ...o }),
       title: '让这些修改生效？', ok: '生效', done: '已生效', note: () => '只改实名配置，不影响其他参数。', sample: { days: ['365', '30', '180'], who: WHO } };
@@ -22,7 +24,7 @@ class Component extends Page {
   /* 检查结果：none 没有配置，bad 没通过，live 通过 */
   checked() { const k = kycAll(), c = this.state.chk; return c || ([k.key, k.store].includes('none') ? 'none' : [k.key, k.store].includes('bad') ? 'bad' : 'live'); }
   put(o, x) { Object.keys(x).forEach(k => o.d.put(k, x[k], x[k], o.seen)); this.setState({ e: '' }); }
-  save() { const o = this.main, L = live(), e = o.d.keys(L).length ? o.wrong(o.d.merge(L)) : ''; if (!o.d.keys(L).length) return this.say('没有修改'); if (e) return this.setState({ e }); this.setState({ rv: null }); this.open('sv'); }
+  save() { const o = this.main, L = o.d.settle(live()), n = NUM.find(k => badNum(o.d.val(k, L))), e = o.d.keys(L).length ? o.wrong(o.d.merge(L)) : ''; if (!o.d.keys(L).length) return this.say('没有修改'); if (n) return this.setState({ ne: 1, e: '' }, () => { const i = document.querySelector('[data-k=' + n + ']'); if (i) i.focus(); }); if (e) return this.setState({ e }); this.setState({ rv: null }); this.open('sv'); }
   /* 画面上的就是最新的、没有冲突，直接生效；否则先列出来核对 */
   apply() {
     const o = this.kyc_, seen = o.seen, L = kycLive(), ch = o.d.keys(L), now = JSON.stringify(L), differ = now !== JSON.stringify(seen) || ch.some(k => o.d.clash(k, L));
@@ -30,7 +32,7 @@ class Component extends Page {
     if (o.wrong(0, this)) return this.forceUpdate(); o.set(Object.fromEntries(ch.map(k => [k, o.d.val(k, L)]))); o.d.clear(); this.forceUpdate(); this.say(o.done);
   }
   view() {
-    const S = this.state, o = this.main, v = o.d.merge(o.seen = live()), set = k => x => this.put(o, { [k]: x }), box = (t, ...c) => h('section.k-card.adm-set', {}, h('h2', {}, t), c), num = (k, t, s, u) => K.set(t, s, [K.input(t, v[k], set(k)), h('span', { style: 'min-width:30px' }, u)]);
+    const S = this.state, o = this.main, v = o.d.merge(o.seen = o.d.settle(live())), set = k => x => this.put(o, { [k]: x }), box = (t, ...c) => h('section.k-card.adm-set', {}, h('h2', {}, t), c), num = (k, t, s, u) => { const e = S.ne && badNum(v[k]); return K.set(t, s, h('div.adm-num', {}, [K.input(t, o.d.text(k, o.seen) ?? v[k], x => { x = K.whole(x); o.d.put(k, x, K.int(x) > 0 ? String(K.int(x)) : x, o.seen); this.setState({ e: '' }); }, { inputmode: 'numeric', 'data-k': k, 'aria-invalid': e ? 'true' : null, 'aria-describedby': e ? 'e-' + k : null }), h('span', { style: 'min-width:30px' }, u), e && h('span.k-err', { id: 'e-' + k, role: 'alert' }, N[k] + e)])); };
     const pick = (list, k) => h('div.adm-pick', { role: 'radiogroup' }, list.map(([x, t, s]) => h('button', { type: 'button', role: 'radio', 'aria-checked': v[k] === x, onclick: () => set(k)(x) }, h('span', {}, h('b', {}, t), h('small', {}, s)), v[k] === x && h('em', {}, '已选'))));
     const web = v.web === 'follow' ? v.app : v.web, on = v.mode !== 'closed';
     return K.admin({ title: '参数设置', right: K.btn('保存修改', () => this.save()), body: [K.err(S.e), K.moved(this, o), h('div.k-grid', {},
@@ -47,8 +49,8 @@ class Component extends Page {
   }
   /* 实名配置：没配好之前，用户不能提交实名 */
   kyc(box) {
-    const o = this.kyc_, L = o.seen = kycLive(), k = o.d.merge(L), c = this.checked(), T = { none: ['没有配置', 'none'], bad: ['校验失败', 'bad'], saved: ['已保存，没生效', 'wait'], live: ['已生效', 'ok'] }, st = c !== 'live' ? c : o.d.keys(L).length ? 'saved' : 'live';
-    return box(['实名配置 ', K.tag(...T[st])], K.moved(this, o), K.set('资料加密', '姓名和身份证号加密保存', K.tag(...T[c === 'none' ? 'none' : 'live'])), K.set('证件照片存放', '单独存放，只有审核员能看', K.tag(...T[c])), K.set('谁来审核', '', K.select('谁来审核', k.who, WHO, who => this.put(o, { who }))), K.set('照片保留多久', '审核结束后开始算', K.select('照片保留多久', k.days, DAYS, days => this.put(o, { days }))),
+    const o = this.kyc_, L = o.seen = o.d.settle(kycLive()), k = o.d.merge(L), c = this.checked(), T = { none: ['没有配置', 'none'], bad: ['校验失败', 'bad'], saved: ['已保存，没生效', 'wait'], live: ['已生效', 'ok'] }, st = c !== 'live' ? c : o.d.keys(L).length ? 'saved' : 'live';
+    return box(['实名配置 ', K.tag(...T[st])], K.tip('这里只演示保存的效果，不影响真实实名，请不要填真实资料。谁能改、改了要不要记日志，还没有定。', 'info'), K.moved(this, o), K.set('资料加密', '姓名和身份证号加密保存', K.tag(...T[c === 'none' ? 'none' : 'live'])), K.set('证件照片存放', '单独存放，只有审核员能看', K.tag(...T[c])), K.set('谁来审核', '', K.select('谁来审核', k.who, WHO, who => this.put(o, { who }))), K.set('照片保留多久', '审核结束后开始算', K.select('照片保留多久', k.days, DAYS, days => this.put(o, { days }))),
       st === 'none' || st === 'bad' ? K.tip(st === 'none' ? '还没配置好，用户现在不能提交实名。' : '检查没有通过，用户现在不能提交实名。', st === 'bad' ? 'bad' : 'wait') : null,
       K.btns(K.btn('检查配置', () => this.say({ none: '还没有配置', bad: '证件存放位置连不上，请在「第三方服务」里检查', saved: '检查通过，点「让修改生效」', live: '检查通过' }[st]), 'plain'), K.btn('让修改生效', () => this.apply(), 'tint', { disabled: st !== 'saved' })));
   }

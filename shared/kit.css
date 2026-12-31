@@ -811,6 +811,9 @@ button.w-row { cursor: pointer }
 .adm-pick em { font-size: 14px; font-style: normal; font-weight: 600; color: var(--brand-text) }
 .adm-pick [aria-checked=true] { border-color: var(--brand); background: var(--brand-wash) }
 @media (max-width: 560px) { .k-set { flex-wrap: wrap } }
+.adm-num { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 14px }
+.adm-num .k-err { flex-basis: 100%; text-align: right }
+.adm-num .k-input[aria-invalid] { border-color: var(--danger-text) }
 .adm-cols { display: flex; gap: 12px }
 .adm-cols button { width: 40px; height: 40px; border: 0; border-radius: 11px; cursor: pointer }
 .adm-cols [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px }

@@ -86,8 +86,15 @@
   /* ---------- 注册 ---------- */
   class Register extends Auth {
     get end() { return this.desk ? 'web' : 'app'; }
-    get way() { return this.props.start || Reg.way(this.end); }
+    get way() { const S = this.state; return this.props.start || ((S.busy || S.done) && S.by) || Reg.way(this.end); } // 已经受理的，按受理时的方式显示
+    sendCode() { Page.store.load(); if (Reg.get().sms) return super.sendCode(); this.forceUpdate(); return false; }
+    /* 提交时重新读注册开关、方式和短信服务。点「注册」并通过检查就算受理，之后再关闭不影响这一次；
+     * 演示里选「返回结果时才受理」，就在返回前再查一次。真实系统由服务端决定 */
     submit() {
+      if (this.sending || this.state.done) return; Page.store.load(); // 连点只算一次
+      if (Reg.get().mode === 'closed') { this.no = 1; return this.setState({ e: {} }); }
+      if (this.shown !== this.way) return this.setState({ e: { top: '注册方式刚刚改了，请按现在的方式填写。' } });
+      if (this.way === 'sms' && !Reg.get().sms) return this.setState({ e: {} });
       const S = this.state, f = S.f, c = Reg.get(), sms = this.way === 'sms', e = {}, v = k => (f[k] || '').trim();
       if (sms) { e.tel = K.badPhone(v('tel')) || (v('tel') === USED_PHONE ? '这个手机号已经注册过，请直接登录' : ''); e.code = this.badCode(); }
       else e.acc = K.badAccount(v('acc')) || (TAKEN.includes(v('acc').toLowerCase()) ? '这个账号已经有人用了，换一个' : '');
@@ -99,14 +106,15 @@
       if (S.needCap) e.cap = this.badCap();
       if (!S.ok) e.ok = '请先勾选同意用户协议和隐私政策';
       if (Object.values(e).some(Boolean)) return this.setState({ e });
-      this.setState({ busy: true, e: {} });
-      setTimeout(() => this.setState({ busy: false, done: v('acc') === LOGIN_FAIL || S.failLogin ? 'nologin' : 'ok' }), 500);
+      this.sending = 1; this.setState({ busy: true, by: this.way, e: {} });
+      setTimeout(() => { this.sending = 0; Page.store.load(); if (this.state.late && Reg.get().mode === 'closed') { this.no = 1; return this.setState({ busy: false }); } this.setState({ busy: false, done: v('acc') === LOGIN_FAIL || S.failLogin ? 'nologin' : 'ok' }); }, 500);
     }
     demo() {
       const c = Reg.get(), S = this.state, put = o => { Reg.set(o); this.setState({ e: {}, done: '' }); };
       return [['注册开关', [['open', '开放'], ['invite', '要邀请码'], ['closed', '关闭']], c.mode, mode => put({ mode })],
         !this.props.start && [this.desk ? '网页版注册方式' : 'App 注册方式', this.desk ? [['follow', '跟随 App'], ['account', '账号'], ['sms', '短信']] : [['account', '账号'], ['sms', '短信']], c[this.end], v => put({ [this.end]: v })],
         this.way === 'sms' && this.smsDemo(),
+        ['什么时候受理', [[false, '点注册时'], [true, '返回结果时']], !!S.late, late => this.setState({ late })],
         ['图形验证码', [[false, '不需要'], [true, '需要']], !!S.needCap, needCap => this.setState({ needCap })],
         ['注册后自动登录', [[false, '成功'], [true, '失败']], !!S.failLogin, failLogin => this.setState({ failLogin })]];
     }
@@ -114,8 +122,10 @@
       const S = this.state, f = S.f, c = Reg.get(), sms = this.way === 'sms', login = this.desk ? 'WebLogin.html' : 'LoginPwd.html', who = sms ? f.zone + ' ' + f.tel : f.acc;
       if (S.done === 'ok') return K.state({ kind: 'ok', icon: 'check', t: '注册成功', s: '已登录：' + who, btns: K.btn(this.desk ? '进入聊天' : '设置头像和昵称', this.desk ? 'WebChat.html' : 'SetProfile.html') });
       if (S.done) return K.state({ kind: 'wait', t: '账号已注册，请登录', s: ['账号 ', h('strong', {}, who), ' 已经建好，只是没能自动登录。不用重新注册，用刚才的密码登录就行。'], btns: K.btn('去登录', login + '?acc=' + encodeURIComponent(sms ? f.tel : f.acc)) });
-      if (c.mode === 'closed') return K.state({ icon: 'lock', t: '暂不开放注册', s: '已有账号可以照常登录。', btns: K.btn('去登录', login) });
+      if (c.mode === 'closed' && !S.busy) return K.state({ icon: 'lock', t: '暂不开放注册', s: (this.no ? '注册刚刚关闭了，这次没有注册。' : '') + '已有账号可以照常登录。', btns: K.btn('去登录', login) });
+      if (!S.busy) this.no = 0; this.shown = this.way;
       return [
+        K.err(S.e.top), sms && !c.sms && K.tip('短信服务现在不能用，收不到验证码，暂时不能注册。已有账号可以照常登录。', 'wait'),
         this.wrap(
           sms ? [this.phone(), this.smsCode()] : K.field({ label: '账号', value: f.acc, on: this.set('acc'), ph: '输入账号', max: 60, err: S.e.acc, keep: 1, hint: '4 到 40 位，可以只用数字' + (this.desk ? '，也可以用字母、下划线、短横线和点。' : '，') + '以后用它登录' }),
           this.desk && K.field({ label: '昵称', value: f.nick, on: this.set('nick'), ph: '朋友看到的名字', max: 20, err: S.e.nick }),

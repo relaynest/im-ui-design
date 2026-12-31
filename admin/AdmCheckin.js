@@ -9,6 +9,8 @@ class Component extends Page {
   get centerDialog() { return true; }
   constructor(p) { super(p); this.d = K.draft(); this.seen = live(); this.adds = []; this.from = this.seen; this.state = { t: +p.t || 0, q: '', f: '', re: 'ok', chk: 'ok', ack: '' }; }
   demo() { const S = this.state; return [['补发结果（演示提案）', [['ok', '已到账'], ['wait', '没有返回结果'], ['fail', '还是失败']], S.re, re => this.setState({ re })], ['查账结果', [['ok', '查到已到账'], ['', '还没有结果'], ['no', '确认没有到账']], S.chk, chk => this.setState({ chk })]]; }
+  /* 和最新的已经一样的项到此结束；我去掉的那一档别处也去掉了，同样算完 */
+  settle(L) { const d = this.d; d.settle(L); d.keys(L).filter(k => !k.includes('.') && !L[k] && !this.adds.includes(k) && !d.val(k, L)).forEach(d.drop); return L; }
   /* 改一项。这一页还没有别的改动时，从现在看到的规则重新算起 */
   put(k, x, v) { if (!this.changes(this.seen).length) { this.from = this.seen; this.adds = this.adds.filter(id => this.d.on(id, this.seen)); } this.d.put(k, x, v, this.seen); this.setState({ e: '', ack: this.from === this.seen ? '' : this.state.ack }); }
   add() { const L = this.seen, l = this.list(L), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n = ((l[l.length - 1] || { v: [1] }).v[0] || 1) + 7; this.put(id, '', 1); this.adds = this.adds.concat(id); this.put(id + '.d', String(n), n); this.put(id + '.m', '1.00', 100); }
@@ -64,7 +66,7 @@ class Component extends Page {
         r.st === 'fail' && fin ? K.ops([{ t: '重新发放', go: () => pay(r) }, r.req && { t: '看申请', go: () => this.ask('rq', { title: r.req.by + '的申请', text: r.req.memo, info: true }) }]) : r.st === 'wait' && fin ? K.ops([{ t: '查账', go: () => check(r) }]) : r.st === 'fail' && ops && !r.req ? K.ops([{ t: '申请处理', go: () => apply(r) }]) : r.st === 'fail' && r.req ? '已申请，等财务处理' : ''] })), { label: '签到记录', min: 900 }), K.note('奖励发错了，请用「人工调账」处理，不能直接改记录。')];
   }
   view() {
-    const S = this.state, L = this.seen = live(), d = this.d, may = Adm.can('sign'), l = this.list(L), C = this.changes(L), num = (val, on, l) => h('input.k-input', { 'aria-label': l, inputmode: 'decimal', disabled: !may, value: val, oninput: e => on(e.target.value), style: 'width:110px' });
+    const S = this.state, L = this.seen = this.settle(live()), d = this.d, may = Adm.can('sign'), l = this.list(L), C = this.changes(L), num = (val, on, l) => h('input.k-input', { 'aria-label': l, inputmode: 'decimal', disabled: !may, value: val, oninput: e => on(e.target.value), style: 'width:110px' });
     const all = Sign.all(), count = st => all.filter(r => r.st === st).length; // 金额填得不对读成 0，保存时会拦住
     const save = () => { const L = live(), e = this.wrong(this.next(L)); e ? this.setState({ e }) : !this.changes(L).length ? this.say('没有修改') : (this.setState({ step: 0 }), this.open('rule')); };
     return K.admin({ title: '签到', right: !S.t && may && K.btn('保存修改', save, 'primary', { 'aria-disabled': !C.length }), body: [K.toolbar(K.chips([[0, '规则'], [1, '记录']], S.t, t => this.setState({ t }))), K.err(S.e),

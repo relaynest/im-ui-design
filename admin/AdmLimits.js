@@ -21,9 +21,11 @@ class Component extends Page {
   can() { return this.state.role === 'edit' && Adm.can('limit'); }
   /* 我改了、而且和现在的数字不一样的项。at 和 was 是开始改时的版本和数字 */
   mine(L) { const d = this.state.d; return KS(k => k in d && !same(d[k], L.v[k])); }
+  /* 我填的和最新的已经一样：这一项到此结束，以后别人再改也不会带回来。每次画页面前调一次 */
+  settle(L) { const d = this.state.d, l = Object.keys(d).filter(k => !same(d[k], L.v[k])); if (l.length < Object.keys(d).length) this.state = { ...this.state, d: Object.fromEntries(l.map(k => [k, d[k]])) }; return L; }
   type(k, x) { this.setState(s => { const L = live(), fresh = !this.mine(L).length, d = { ...(fresh ? {} : s.d), [k]: K.whole(x) }; if (same(d[k], L.v[k])) delete d[k]; return { d, ...(fresh ? { at: L.ver, was: L.v } : {}), e: '' }; }); }
   view() {
-    const S = this.state, L = live(), ro = !this.can(), D = this.mine(L), v = { ...L.v, ...S.d }, lagged = KS(k => L.v[k] !== L.eff[k]);
+    const L = this.settle(live()), S = this.state, ro = !this.can(), D = this.mine(L), v = { ...L.v, ...S.d }, lagged = KS(k => L.v[k] !== L.eff[k]);
     if (S.role === 'none') return K.admin({ title: '红包和转账额度', body: K.state({ icon: 'lock', t: '没有权限查看', s: '需要「查看红包和转账额度」权限，请联系系统管理员。', btns: K.btn('回到数据概览', 'AdmHome.html', 'plain') }) });
     const row = k => { const lag = L.v[k] !== L.eff[k]; return K.set(F[k][0], lag ? '设置值 ' + L.v[k] + '，现在生效的还是 ' + L.eff[k] : '现在生效：' + (+L.eff[k]).toLocaleString('zh-CN') + ' ' + F[k][1], [lag && K.tag('等待生效', 'wait'), h('input.k-input', { 'aria-label': G(k) + ' ' + F[k][0], inputmode: 'numeric', disabled: ro, value: v[k], oninput: e => this.type(k, e.target.value) }), h('span', { style: 'min-width:30px' }, F[k][1])]); };
     const save = () => { const L = live(), D = this.mine(L), e = wrong({ ...L.v, ...S.d }, D); e ? this.setState({ e }) : !D.length ? this.say('没有修改') : this.open('diff'); };
