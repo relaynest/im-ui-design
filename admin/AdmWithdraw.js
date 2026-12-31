@@ -58,7 +58,10 @@ class Component extends Page {
   send(id, q) {
     const brand = Page.sample.id(); this.busy_ = true; ask(id, q);
     this.turn(() => P.act(id, q.from, q.to, q.o, q.memo, { who: q.who, net: q.net, att: q.att }), r => {
-      this.busy_ = this.redo = false; this.closeAll(); Page.sample.run(brand, () => ask(id));
+      this.busy_ = this.redo = false; this.closeAll();
+      /* 排到的时候示例品牌已经换了：财务点过确认，不能当成没点过。记回原来的品牌，换回去先查 */
+      if (r.away) { this.park(id, q, brand); return this.ask('no', { ...this.no_('示例品牌刚刚换了，没收到这一笔的结果。换回去以后先按单号查，不要再办一次。'), title: '还不知道有没有办成' }); }
+      Page.sample.run(brand, () => ask(id));
       if (r.no) return this.no(r.no);
       if (r.wait) return this.open('unk', { id, stop: 1 });
       if (r.moved) return this.open('moved', { id });
@@ -69,11 +72,17 @@ class Component extends Page {
     });
     this.still = this.draw(); this.forceUpdate();
   }
+  /* 在 brand 里点过确认、没等到结果，现在已经换到别的品牌：马上按原单号记成待查，原来那个品牌的所有窗口都看得到。
+   * 先把 sent 去掉，换回来不会自动接着办；待查记上了才划掉，没记上就留着，回来时 back 再记 */
+  park(id, q, brand) {
+    const at = fn => Page.sample.run(brand, fn); at(() => ask(id, { ...q, sent: 0 }));
+    return P.hold(id, q, brand).then(() => at(() => P.waiting(id) && ask(id)));
+  }
   /* 点了确认，没等到结果就刷新了：确认已经发出去，不能因为刷新就丢掉。重开时按单号核对，已经记上的划掉；刚刚发出、还是同一个人的，接着办完这一次（P.act 会把状态、流水号重新查一遍，不会办两次）；隔久了或换了人就不自动办，记成待查 */
   back() {
     this.keep = []; this.left = VIEW.get();
-    /* 换过示例品牌的，不算「刚点完就刷新」，换回来也不接着办 */
-    Page.sample.run(Page.sample.id() ? '' : 'b', () => Object.entries(asks()).forEach(([id, q]) => q.sent && ask(id, { ...q, sent: 0 })));
+    /* 换过示例品牌的，不算「刚点完就刷新」，换回来也不接着办，只记成待查 */
+    const other = Page.sample.id() ? '' : 'b'; this.far = Page.sample.run(other, () => Object.entries(asks()).map(([id, q]) => (q.sent && ask(id, { ...q, sent: 0 }), [id, q, other])));
     for (const [id, q] of Object.entries(asks())) {
       const c = P.find(id); if (!c || P.waiting(id)) { ask(id); continue; }
       if (P.did(c, q)) { ask(id); this.state.msg = c.n + ' 的「' + P.DO[q.to] + '」已经记上，不用再办一次。'; continue; }
@@ -83,6 +92,7 @@ class Component extends Page {
   componentDidMount() {
     if (this.redo) this.send(...this.redo);
     if (this.left) this.tell(this.left, 'off');
+    this.far.forEach(l => this.park(...l));
     this.keep.forEach(([id, q]) => P.hold(id, q).then(r => { if (r && r.no) return; ask(id); if (!r) this.open('old', { id }); this.forceUpdate(); }));
   }
   /* 收款码还没回来就换了人：马上停下，不等图片 */

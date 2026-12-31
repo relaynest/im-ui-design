@@ -98,8 +98,9 @@
         return hold(id, { from, to, o, who }) ? { lost: 1 } : r;
       });
     },
-    /* 点了确认没等到结果，重开时又不能接着办的：也记成待查。单子已经变了就不用 */
-    hold: (id, q) => Page.turn(() => { const c = Payout.find(id); return c && c.st === q.from && !Payout.waiting(id) && hold(id, q); }),
+    /* 点了确认没等到结果，重开时又不能接着办的：也记成待查。单子已经变了就不用。
+     * brand 是点确认时的示例品牌：现在换到了别的品牌，也记回原来那个，不动现在这个 */
+    hold: (id, q, brand = Page.sample.id()) => Page.turn(() => Page.sample.run(brand, () => { const c = Payout.find(id); return c && c.st === q.from && !Payout.waiting(id) && hold(id, q); })),
     /* 按原单号查。只看单子现在是什么样，不会再办一次。how：unsure 演示仍不明确。返回 { did } 记上了  { none } 系统里没有记上  { unsure } 还是不知道，继续待查  { stop } 单子早就是别的结果  { gone } 别处已经查清 */
     check: (id, how, who = Adm.id()) => Page.turn(() => {
       const no = guard(who); if (no) return { no }; const w = Payout.waiting(id), c = Payout.find(id); if (!w) return { gone: 1 };

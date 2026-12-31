@@ -76,14 +76,14 @@
 
   /* ---------- 几个窗口排队改 ----------
    * Page.turn(fn) 轮到自己才执行 fn：重新读最新的数据，核对和写入都在 fn 里做，几项一起写进去；写完稍等再读一遍，确认没有被别的窗口盖掉，才把 fn 的结果交出来。
-   * fn 要同步，返回 false 或 { no: 原因 } 就是没办成，一项都不写。排不上、存不进、品牌换了，也返回 { no }。返回 Promise；在另一个 turn 里面调用时直接执行。
+   * fn 要同步，返回 false 或 { no: 原因 } 就是没办成，一项都不写。排不上、存不进、品牌换了，也返回 { no }；品牌换了的多带一个 away。返回 Promise；在另一个 turn 里面调用时直接执行。
    * 排队用浏览器的 Web Locks。没有的浏览器退一步：先占位再看是不是自己，占不到就不办（Page.solo 为真，后台提示只用一个窗口）。
    * 这是本地演示的做法。真实系统要靠服务端的事务，不能照搬。 */
   const locks = navigator.locks, KEEP = 50, nap = ms => new Promise(r => setTimeout(r, ms));
   let inside = false, busy = 0;
   async function commit(fn, brand) {
     for (let i = 0; i < 3; i++) {
-      store.load(); if (sample.id() !== brand) return { no: '示例品牌刚刚换了，这次没有改动。' };
+      store.load(); if (sample.id() !== brand) return { no: '示例品牌刚刚换了，这次没有改动。', away: 1 };
       const [r, id] = store.whole(() => { inside = true; try { return fn(); } finally { inside = false; } });
       if (!id) return r;
       await nap(KEEP); store.load(); if (store.get('tick') === id) return r;
