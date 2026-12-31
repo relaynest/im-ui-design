@@ -9,6 +9,8 @@
  *   Lines.get()           { ver, live 用户在用的, draft 草稿, res 检查结果, hist 发布记录 }
  */
 (function () {
+  /* 两个完整地址首尾粘在一起了吗。第二个地址跟在 = 后面的是正常参数，例如 ?to=wss://…，不算 */
+  const TWO = '这里像是填了两个地址，请只保留一个', twice = t => [...String(t).matchAll(/(?:wss?|https?):\/\/(?=[^\s/?#]+\.[^\s/?#])/gi)].some(m => m.index > 0 && t[m.index - 1] !== '=');
   const T = Page.sample.of(Page.store), one = { must: 1 }, brand = () => (Page.sample.id() ? '乙' : '甲');
   /* 字段：[编号, 名称, { sec 密钥, opts 下拉, ph 示例, hint 说明, must 必填, re 格式, bad 格式不对时说什么 }] */
   const KEY = (k, n, hint) => [k, n, { sec: 1, must: 1, ph: '示例：DEMO-KEY-01', hint }], REG = [['cn-hangzhou', '华东 1（杭州）'], ['cn-shanghai', '华东 2（上海）'], ['cn-shenzhen', '华南 1（深圳）'], ['ap-southeast-1', '新加坡'], ['ap-southeast-3', '马来西亚（吉隆坡）']], QR = [['z0', '华东'], ['z2', '华南'], ['as0', '东南亚']];
@@ -23,7 +25,7 @@
       def: {}, set: { st: 'bad', p: 'aliyun', v: { sign: '示例应用', tpl: 'SMS_000001' }, sec: ['keyid', 'secret'], why: '验证码模板还没有通过审核，请核对模板编号。', f: 'tpl' },
       out: [['secret', '密钥不对', '服务商说密钥不对，请核对。'], ['tpl', '模板没通过审核', '验证码模板还没有通过审核，请核对模板编号。'], ['sign', '试发没收到', '账号和模板都对，测试短信没有送达。请核对短信签名。']] },
     { k: 'rtc', n: '音视频通话', use: '语音、视频和群通话', steps: [['应用', '核对应用编号', 'app'], ['凭证', '生成一次通话凭证', 'secret'], ['连通', '连接通话服务', 'host']],
-      ps: [['rtc', '音视频服务']], f: () => [['app', '应用编号（AppID）', { must: 1, ph: '示例：1000000001', re: /^\d{6,12}$/, bad: '只填数字编号' }], KEY('secret', '服务端密钥（ServerSecret）'), ['host', '通话服务地址', { must: 1, ph: '示例：wss://rtc.example/ws', re: /^wss:\/\/[^\s/]+\.[^\s/]+/, bad: '要以 wss:// 开头' }]],
+      ps: [['rtc', '音视频服务']], f: () => [['app', '应用编号（AppID）', { must: 1, ph: '示例：1000000001', re: /^\d{6,12}$/, bad: '只填数字编号' }], KEY('secret', '服务端密钥（ServerSecret）'), ['host', '通话服务地址', { must: 1, ph: '示例：wss://rtc.example/ws', re: /^wss:\/\/[^\s/]+\.[^\s/]+/, bad: '要以 wss:// 开头', url: 1 }]],
       def: {}, set: { st: 'live', p: 'rtc', v: { app: '1000000001', host: 'wss://rtc.example/ws' }, sec: ['secret'] }, out: [['app', '应用编号不存在', '没有找到这个应用编号。'], ['secret', '密钥不对', '生成不了通话凭证，请核对服务端密钥。'], ['host', '地址连不上', '凭证正常，通话服务地址连不上。']] },
     { k: 'push', n: '推送', use: '锁屏后收到新消息', steps: [['包名', '核对应用包名', 'pkg'], ['凭据', '换取推送凭据', 'secret'], ['送达', '给测试手机推一条', 'app']],
       ps: [['huawei', '华为推送'], ['xiaomi', '小米推送'], ['oppo', 'OPPO 推送'], ['vivo', 'vivo 推送']], f: p => [['pkg', '应用包名', { must: 1, ph: '示例：com.example.im', re: /^[a-z]\w*(\.\w+)+$/i, bad: '格式不对，例如 com.example.im' }], ['app', 'App ID', { must: 1, ph: '示例：100000001' }], (p === 'oppo' || p === 'vivo') && KEY('keyid', 'App Key'), KEY('secret', p === 'oppo' ? 'Master Secret' : 'App Secret')].filter(Boolean),
@@ -36,7 +38,7 @@
     /* 填得对不对：返回 { 字段: 一句话 }。密钥留空表示不改；换了服务商要重新填。演示里只收 DEMO- 开头的示例值 */
     wrong(k, x) {
       const now = Svc.get(k), e = {}, same = now.p === x.p && now.st !== 'none';
-      Svc.fields(k, x.p, x.v).forEach(([f, n, o = {}]) => { const t = String((o.sec ? x.sec : x.v)[f] || '').trim(); if (o.sec) { if (t && !/^DEMO-[A-Z0-9-]{3,40}$/i.test(t)) e[f] = '这是演示页面，只能填 DEMO- 开头的示例值，不要填真实密钥'; else if (!t && !(same && now.sec.includes(f))) e[f] = '请填写' + n; } else if (o.must && !t) e[f] = '请填写' + n; else if (t && o.re && !o.re.test(t)) e[f] = n + '：' + o.bad; });
+      Svc.fields(k, x.p, x.v).forEach(([f, n, o = {}]) => { const t = String((o.sec ? x.sec : x.v)[f] || '').trim(); if (o.sec) { if (t && !/^DEMO-[A-Z0-9-]{3,40}$/i.test(t)) e[f] = '这是演示页面，只能填 DEMO- 开头的示例值，不要填真实密钥'; else if (!t && !(same && now.sec.includes(f))) e[f] = '请填写' + n; } else if (o.must && !t) e[f] = '请填写' + n; else if (o.url && twice(t)) e[f] = TWO; else if (t && o.re && !o.re.test(t)) e[f] = n + '：' + o.bad; });
       return e;
     },
     /* 改了哪几项，给人看的文字。密钥只写换没换，不写内容 */
@@ -63,14 +65,14 @@
   const L0 = { ver: 12, live: V12, draft: V12, res: {}, hist: [{ ver: 12, at: '12-20 15:30', by: '系统管理员', what: '加上备用线路 1', l: V12 }, { ver: 11, at: '11-02 10:04', by: '系统管理员', what: '只有主线路', l: V11 }] };
   const get = () => { T.load(); return T.get('line-cfg', L0); }, put = o => T.set('line-cfg', { ...get(), ...o }), chg = (a, b) => NM.map((n, i) => (str(a[i]) !== str(b[i]) ? i : -1)).filter(i => i >= 0);
   const Lines = window.Lines = {
-    NM, get, chg, err: ([a, m]) => [a && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(a) ? '要以 https:// 开头' : !a && m ? '还没有填' : '', m && !/^wss:\/\/[^\s/]+\.[^\s/]+/.test(m) ? '要以 wss:// 开头' : !m && a ? '还没有填' : ''],
+    NM, get, chg, err: ([a, m]) => [twice(a) ? TWO : a && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(a) ? '要以 https:// 开头' : !a && m ? '还没有填' : '', twice(m) ? TWO : m && !/^wss:\/\/[^\s/]+\.[^\s/]+/.test(m) ? '要以 wss:// 开头' : !m && a ? '还没有填' : ''],
     edit(i, j, v) { const g = get(), d = g.draft.map(x => [...x]); d[i][j] = v; const res = { ...g.res }; delete res[i]; put({ draft: d, res }); },
     clear: i => { const g = get(), res = { ...g.res }; delete res[i]; put({ draft: g.draft.map((x, k) => (k === i ? ['', ''] : x)), res }); },
     drop: () => put({ draft: get().live, res: {} }),
     /* 记下检查结果。检查的地址和现在的草稿不一样就不记 */
     check: (i, at, r) => { const g = get(); if (str(g.draft[i]) === str(at)) put({ res: { ...g.res, [i]: r } }); },
     /* 现在能不能发布，不能返回一句话 */
-    stop(g = get()) { const c = chg(g.live, g.draft); if (!c.length) return '没有要发布的修改'; if (!g.draft[0][0]) return '主线路不能空着'; const bad = c.filter(i => g.draft[i][0] || g.draft[i][1]).filter(i => { const r = g.res[i]; return !r || r.a.e || r.m.e; }); return bad.length ? bad.map(i => NM[i]).join('、') + (bad.some(i => g.res[i]) ? '没有检查通过，改好再发布，或先停用这一条' : '还没有检查') : ''; },
+    stop(g = get()) { const c = chg(g.live, g.draft); if (!c.length) return '没有要发布的修改'; if (!g.draft[0][0]) return '主线路不能空着'; const bad = c.filter(i => g.draft[i][0] || g.draft[i][1]).filter(i => { const r = g.res[i]; return !r || r.a.e || r.m.e || Lines.err(g.draft[i]).some(Boolean); }); return bad.length ? bad.map(i => NM[i]).join('、') + (bad.some(i => g.res[i]) ? '没有检查通过，改好再发布，或先停用这一条' : '还没有检查') : ''; },
     word: (a, b) => { const l = []; chg(a, b).forEach(i => ['接口地址', '消息地址'].forEach((t, j) => a[i][j] !== b[i][j] && l.push([NM[i] + '　' + t, (a[i][j] || '（没有）') + ' → ' + (b[i][j] || '（没有）')]))); return l; },
     /* seen 是打开确认框时看到的那一份；back 是要退回去的版本号。失败时返回 { fail }，生效的不变，草稿也还在 */
     publish: (seen, who, out, back) => Page.turn(() => {

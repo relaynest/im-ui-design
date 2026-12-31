@@ -201,7 +201,7 @@
   const TABS = [['Main', '消息', 'tab-message'], ['Contacts', '通讯录', 'tab-contacts'], ['Discover', '发现', 'tab-discover'], ['Me', '我', 'tab-me']];
   const RAIL = [['WebChat', '消息', 'chat-bubble'], ['WebContacts', '通讯录', 'contacts-book'], ['WebMoments', '动态', 'image', 1], ['WebWallet', '钱包', 'wallet'], ['WebSettings', '设置', 'settings']];
   const WSUB = { WebPay: 'WebChat', WebBills: 'WebWallet', WebStates: 'WebSettings', WebBroadcast: 'WebContacts' };
-  let menuOpen = false, moreOpen = false;
+  let menuOpen = false; const moreOpen = {}; // 每一类的「更多」各记各的
   /* 菜单右边的数字：只在自己能办的项上出现 */
   const pend = (k, n) => () => { if (!Adm.can('user')) return 0; const S = Page.sample.of(Page.store); S.load(); return n - Object.values(S.get(k, {})).filter(x => x.res).length; };
   const COUNT = { AdmTopup: () => (Adm.can('topup') ? Adm.topups() : 0), AdmWithdraw: () => (Adm.can('payout') ? Adm.payouts().n : 0), AdmKyc: pend('adm-ky', 6), AdmFeedback: pend('adm-fb', 5), AdmReports: pend('adm-rp', 5) };
@@ -218,8 +218,8 @@
     return [gate && h('div.adm-gate', { role: 'alertdialog', 'aria-label': GATE[gate][0] }, h('div', {}, K.state({ kind: gate === 'out' ? 'wait' : 'gray', icon: 'lock', t: GATE[gate][0], s: GATE[gate][1], btns: gate === 'out' ? K.btn('重新登录', () => { Page.mem.set('gate', ''); location.href = 'AdmLogin.html'; }) : K.btn('回到首页', () => { Page.mem.set('gate', ''); location.href = 'AdmHome.html'; }, 'plain') }))), h('div.adm-logo', {}, h('svg', { role: 'img', 'aria-label': '应用 Logo', width: 36, height: 36, viewBox: '0 0 96 96', html: LOGO }), h('strong', {}, '管理后台'), h('button.adm-more', { type: 'button', 'aria-expanded': menuOpen, onclick: () => { menuOpen = !menuOpen; p.forceUpdate(); } }, menuOpen ? '收起菜单' : '全部菜单')),
       h('div.adm-links', { class: menuOpen ? 'open' : null }, MENU.map(([g, l]) => {
         const see = l.filter(x => (x[3].includes(Adm.id()) && (x[2] !== 'b' || Page.sample.id() === 'b')) || x[0] === cur), link = ([k, t, pro]) => { const n = COUNT[k] ? COUNT[k]() : 0; return h('a', { key: k, href: k + '.html', 'data-p': pro === 1 && k !== cur ? '' : null, 'aria-current': k === cur ? 'page' : null }, h('span', {}, t), n ? h('b', {}, n) : null); };
-        const main = see.filter(x => x[4] !== 'm'), rest = see.filter(x => x[4] === 'm'), open = moreOpen || rest.some(x => x[0] === cur);
-        return see.length > 0 && [g && h('div.adm-group', {}, g), main.map(link), rest.length > 0 && h('button.adm-rest', { type: 'button', 'aria-expanded': open, onclick: () => { moreOpen = !open; p.forceUpdate(); } }, '更多', K.icon(open ? 'chevron-down' : 'chevron-right', 16)), open && rest.map(link)];
+        const main = see.filter(x => x[4] !== 'm'), rest = see.filter(x => x[4] === 'm'), open = moreOpen[g] ?? rest.some(x => x[0] === cur);
+        return see.length > 0 && [g && h('div.adm-group', {}, g), main.map(link), rest.length > 0 && h('button.adm-rest', { type: 'button', 'aria-expanded': open, onclick: () => { moreOpen[g] = !open; p.forceUpdate(); } }, '更多', K.icon(open ? 'chevron-down' : 'chevron-right', 16)), (open ? rest : rest.filter(x => x[0] === cur)).map(link)]; // 收起来时，正在看的这一页还留着
       }))];
   };
   /* 后台页面：放在 <main class="adm-main" data-slot="view"> 里 */
