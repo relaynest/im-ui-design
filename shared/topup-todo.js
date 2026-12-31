@@ -36,7 +36,7 @@
     /* 实际到账和申请金额对不对得上。差一分也不能存入，也不改原单的金额 */
     gap(o, real) {
       if (!TopUp.okFen(real)) return '金额不对，系统只能记 0.01 到 ' + K.yuan(TopUp.TECH) + ' 元，这次不能存入。';
-      return real === o.fen ? '' : '金额对不上，不能存入。申请 ' + K.yuan(o.fen) + ' 元，实收 ' + K.yuan(real) + ' 元，' + (real < o.fen ? '少了 ' : '多了 ') + K.yuan(Math.abs(real - o.fen)) + ' 元。请再核对流水；确实不是这个数，就驳回，并告诉用户怎么处理。';
+      return real === o.fen ? '' : '金额对不上，不能存入。申请 ' + K.yuan(o.fen) + ' 元，实收 ' + K.yuan(real) + ' 元，' + (real < o.fen ? '少了 ' : '多了 ') + K.yuan(Math.abs(real - o.fen)) + ' 元。请再核对流水，没查清就先留着；确实不是这个数再驳回。驳回不会自动退款，要告诉用户带上转账凭证联系客服。';
     },
     /* 处理一笔。先排队，轮到了重新读订单、流水号、身份，再把订单、零钱、账单、流水号和日志一起写进去。没办成返回 { no 原因 }，什么都不写 */
     end: (r, x) => Page.turn(() => {

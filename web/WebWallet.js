@@ -31,7 +31,7 @@ class Component extends Page {
       if (done) return K.sheet(this, { title: '已提交', body: [K.state({ kind: 'wait', icon: 'clock', t: '等财务核对', s: '核对后存入零钱，会在「支付助手」通知你。' }), K.kv([['充值金额', K.yuan(o.fen) + ' 元'], ...row])], foot: K.btn('知道了', quit) });
       /* 每一步都先读最新状态：在别处改过金额、撤回或提交过，上面会换成说明，这里就不再往下走 */
       const send = () => { const x = TopUp.get(S.id); if (x && x.st === 'new' && !x.pic) return set({ e: '请先上传转账截图' }); this.turn(() => TopUp.submit(S.id), r => set({ e: (r && r.no) || '' })); };
-      return K.sheet(this, { title: '转账并上传凭证', w: 460, body: [soon, h('div.pay-amt', {}, '¥ ', K.yuan(o.fen)), K.kv([['银行', '[后台填写收款银行]'], ['户名', '[后台填写公司户名]'], ['账号', '0000 0000 0000 0000'], ...row]), K.note('用你本人的银行卡转。附言一定要写，财务靠它找到你的钱。'), K.btn(o.pic ? '转账截图已上传，点一下可换' : '上传转账截图', () => this.turn(() => TopUp.pic(S.id), r => set({ e: (r && r.no) || '' })), 'plain'), K.err(S.e)], foot: [K.btn('返回修改', () => set({ ed: 1, a: TopUp.text(o.fen), e: '' }), 'plain'), K.btn('我已转账，提交', send)] });
+      return K.sheet(this, { title: '转账并上传凭证', w: 460, body: [soon, h('div.pay-amt', {}, '¥ ', K.yuan(o.fen)), K.kv([['银行', '[后台填写收款银行]'], ['户名', '[后台填写公司户名]'], ['账号', '0000 0000 0000 0000'], ...row]), K.note('用你本人的银行卡转。附言一定要写，财务靠它找到你的钱。已经转了的，留好凭证，不要再转一次。'), K.btn(o.pic ? '转账截图已上传，点一下可换' : '上传转账截图', () => this.turn(() => TopUp.pic(S.id), r => set({ e: (r && r.no) || '' })), 'plain'), K.err(S.e)], foot: [K.btn('返回修改', () => set({ ed: 1, a: TopUp.text(o.fen), e: '' }), 'plain'), K.btn('我已转账，提交', send)] });
     },
     wd() {
       const S = this.state.wd, set = o => this.setState(s => ({ wd: { ...s.wd, ...o } })), quit = () => this.close(), fen = Pay.fen(S.a), a = P.acc(S.k || 'card'), r = P.req();

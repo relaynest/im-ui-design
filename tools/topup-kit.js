@@ -31,4 +31,6 @@ const reject = async (a, why, memo) => { await a.p.locator('main button').filter
 const menu = async a => +(await a.p.locator('.adm-links a', { hasText: '充值确认' }).innerText()).replace(/\D/g, '');
 /* 后台改「充值」开关 */
 const sw = async (a, v) => { await front(a); await field(a, '充值').selectOption(v); await a.wait(30); await save(a); };
-module.exports = { tab, DLG, js, front, txt, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, live, oid, E, TOP, pays, say, has, start, sent, same, one, list, book, bal, bills, rowOf, choose, box, fill, pass, yes, reject, menu, sw };
+/* 提交以后自己撤回是设计提案，默认不显示，要先打开 */
+const undo = async p => { await js(p, () => { Feat.set('proposal', true); }); await p.wait(30); await p.tap('撤回这次充值'); };
+module.exports = { undo, tab, DLG, js, front, txt, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, live, oid, E, TOP, pays, say, has, start, sent, same, one, list, book, bal, bills, rowOf, choose, box, fill, pass, yes, reject, menu, sw };

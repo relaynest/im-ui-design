@@ -13,28 +13,30 @@
  *   TopUp.pic / submit / cancel(id)   已传截图、提交、撤回。先读最新状态，状态不对就不动
  *   TopUp.settle(id, x)  财务处理：x 是 { st: 'ok', real 实际到账 } 或 { st: 'rej', why 原因 }。只认还在等核对的，处理过就返回 false；实际到账和申请金额不一样也返回 false；存入时零钱和账单一起变
  *   以上几个会改数据的（make pic submit cancel settle）都要排队（Page.turn），返回 Promise；没排上或没存进去返回 { no 原因 }
+ *   TopUp.halt(V)       为什么不能充值：wallet stop due，能充值就是空的。V 是没保存的设置，用来预览
  *   TopUp.why(o, at)     这一笔不能在「填金额」（edit）、「转账说明」（pay）或「进度」（done）里继续时，要说的话
  *
  * 一笔充值：id 单号、code 附言、fen 金额（整数分）、st 状态：new 等转账 / wait 等财务核对 / ok 已存入 / rej 已驳回 / off 已撤回 / void 改过金额，作废
  * 真实系统的上限和充值单以服务端为准。
  */
 (function () {
-  const S = Page.sample.of(Page.store, 1), BASE = { wallet: '开启', recharge: '开启', stopAt: '2026-12-28T18:00', topup: '50000', hours: '工作日 9:00 到 18:00' }; // 50,000 元只是示例初值，后台可以改
+  const S = Page.sample.of(Page.store, 1), BASE = { wallet: '开启', recharge: '开启', stopAt: '2026-12-29T18:00', topup: '50000', hours: '工作日 9:00 到 18:00' }; // 50,000 元只是示例初值，后台可以改
   const TECH = 1e10; // 系统能记的最大金额：1 亿元。只用来挡住离谱的数字，不是经营上限
   const all = () => { S.load(); return S.get('topups', []); }, get = id => (id && all().find(o => o.id === id)) || null;
   const put = (id, x) => S.set('topups', all().map(o => (o.id === id ? { ...o, ...x } : o))), par = k => { S.load(); return S.get('params', {})[k] ?? BASE[k]; };
   const text = fen => (fen % 100 ? (fen / 100).toFixed(2) : String(fen / 100)), show = fen => (fen % 100 ? K.yuan(fen) : (fen / 100).toLocaleString('zh-CN'));
   const SENT = ['wait', 'ok', 'rej'], okFen = x => Number.isInteger(x) && x > 0 && x <= TECH;
-  /* 为什么不能充值：wallet 零钱整个关着，stop 充值停用或到了定好的停用时间。due 由演示面板拨，真实系统看服务端时间 */
-  const halt = () => { S.load(); return !Feat.get('wallet') ? 'wallet' : par('recharge') === '停用' || (par('recharge') === '定时停用' && par('due')) ? 'stop' : ''; }, on = () => !halt();
+  /* 为什么不能充值：wallet 零钱整个关着，stop 充值停用，due 到了定好的停用时间；能充值就是空的。到没到时间由演示面板拨，真实系统看服务端时间
+   * App、网页版、后台都用这一个判断。V 是后台还没保存的设置，用来预览保存以后会怎样；不传就看已经保存的 */
+  const halt = V => { S.load(); const p = V || { ...BASE, ...S.get('params', {}) }; return !(V ? Feat.all().wallet && V.wallet !== '关闭' : Feat.get('wallet')) ? 'wallet' : p.recharge === '停用' ? 'stop' : p.recharge === '定时停用' && p.due ? 'due' : ''; }, on = () => !halt();
   const when = x => String(x || '').slice(5).replace('T', ' '), turn = fn => (...a) => Page.turn(() => fn(...a));
   const TopUp = window.TopUp = {
-    S, BASE, TECH, text, get, all, on, okFen, when, sent: o => !!o && SENT.includes(o.st),
+    S, BASE, TECH, text, get, all, on, halt, okFen, when, sent: o => !!o && SENT.includes(o.st),
     badCap: x => { const fen = K.fen(x); return !String(x ?? '').trim() ? '还没有填' : fen > TECH || /^\d{10,}(\.\d*)?$/.test(K.whole(x)) ? '太大了，不能超过 ' + K.yuan(TECH) + ' 元' : fen ? '' : '要填大于 0 的金额，最多两位小数'; },
     /* 以前存过读不懂的值，就按示例初值算 */
     capText: () => { const x = par('topup'); return TopUp.badCap(x) ? BASE.topup : text(K.fen(x)); },
     cap: () => K.fen(TopUp.capText()), hours: () => par('hours'),
-    soon: () => (on() && par('recharge') === '定时停用' ? '平台将在 ' + when(par('stopAt')) + ' 停用充值。要充值，请在这之前转账并提交；到时还没转的，请不要再转。已经提交的照常核对。' : ''),
+    soon: () => (on() && par('recharge') === '定时停用' ? '平台将在 ' + when(par('stopAt')) + ' 停用充值（北京时间）。要充值，请在这之前转账并提交；到时还没转的，请不要再转。已经提交的照常核对。' : ''),
     make: turn((fen, from) => {
       const old = get(from); if ((from && (!old || old.st !== 'new')) || !on()) return { stop: 1 };
       if (old && old.fen === fen) return { o: old };

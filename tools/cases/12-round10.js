@@ -43,7 +43,7 @@ test('十轮01 没有这一笔时，只给重新填写的入口，不显示 500 
   await E.App.next(k); const u = k.p.url(); await see(k, '500', oid(k), '500 元'); await js(k, () => Page.sample.set('b')); await k.wait(120); ok(await k.has('没有找到这笔充值'), '乙看到了甲的'); eq((await live(k)).length, 0, '乙的笔数'); await js(k, () => Page.sample.set('')); await k.p.goto(u); await k.wait(120); ok(await k.has('¥ 500.00'), '切回来没有了');
 });
 test('十轮01 App 撤回后不能再按它转账', APP, async k => {
-  await E.App.open(k); await E.App.type(k, '300'); await E.App.next(k); const u = k.p.url(); await E.App.shot(k); await E.App.send(k); await k.tap('撤回这次充值'); await k.tap('撤回', { wait: 150 }); ok(k.file().startsWith('Wallet.html'), '没回钱包'); await k.p.goto(u); await k.wait(120); ok(await k.has('这笔充值已经撤回') && !(await k.has('300.00')), '还能转');
+  await E.App.open(k); await E.App.type(k, '300'); await E.App.next(k); const u = k.p.url(); await E.App.shot(k); await E.App.send(k); await k.p.evaluate(() => Feat.set('proposal', true)); await k.wait(30); await k.tap('撤回这次充值'); await k.tap('撤回', { wait: 150 }); ok(k.file().startsWith('Wallet.html'), '没回钱包'); await k.p.goto(u); await k.wait(120); ok(await k.has('这笔充值已经撤回') && !(await k.has('300.00')), '还能转');
 });
 
 /* ---------- 02 后台上限 ---------- */

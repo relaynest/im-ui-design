@@ -1,6 +1,6 @@
 // 第十一轮：同一笔充值在两处修改、用户提交和后台确认接成同一单、停用充值
 const { test, eq, ok, APP, WEB } = require('../test.js');
-const { tab, DLG, js, front, txt, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, live, oid, E, TOP, pays, say, has, start, sent, same, one, list, book, bal, bills, rowOf, choose, box, fill, pass, yes, reject, menu, sw } = require('../topup-kit.js');
+const { undo, tab, DLG, js, front, txt, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, live, oid, E, TOP, pays, say, has, start, sent, same, one, list, book, bal, bills, rowOf, choose, box, fill, pass, yes, reject, menu, sw } = require('../topup-kit.js');
 
 /* ---------- 01 同一笔在两处修改 ---------- */
 for (const [name, e] of Object.entries(E)) {
@@ -59,8 +59,8 @@ test('十一轮02 两个窗口先后确认：同一笔只存一次，也不能�
 test('十一轮02 确认时权限没了、登录过期、用户刚撤回，都不生效；财务处理完，用户不能再撤回', WEB, async k => {
   await k.as('fin'); const p = await tab(k, APP, DEAF), x = await sent(p, E.App, '300'), was = await bal(p), a = await tab(k, null, DEAF); await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await k.as('cs'); await a.p.bringToFront(); await yes(a); await has(a, '没有这项权限', '撤权'); eq([(await one(p, x)).st, await bal(p)].join(), 'wait,' + was, '撤权后'); await k.as('fin');
   await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await js(k, () => Page.mem.set('gate', 'out')); await a.p.bringToFront(); await js(a, () => Page.mem.set('gate', 'out')); await yes(a); eq((await one(p, x)).st, 'wait', '过期后'); for (const t of [k, a]) await js(t, () => Page.mem.set('gate', ''));
-  await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await p.p.bringToFront(); await p.tap('撤回这次充值'); await p.tap('撤回', { wait: 150 }); await a.p.bringToFront(); await yes(a); await has(a, '用户刚刚撤回了', '撤回'); eq([(await one(p, x)).st, await bal(p)].join(), 'off,' + was, '撤回后'); ok(!(await js(a, () => Todo.used('B-1'))), '占了流水号');
-  const y = await sent(p, E.App, '200'); await p.tap('撤回这次充值'); await a.open(TOP); await choose(a, y); await pass(a, 'B-1', '200'); await yes(a); await p.p.bringToFront(); await p.tap('撤回', { wait: 150 }); await has(p, '不能再撤回', '处理后撤回'); eq([(await one(p, y)).st, await bal(p)].join(), 'ok,' + (was + 20000), '处理后');
+  await a.open(TOP); await choose(a, x); await pass(a, 'B-1', '300'); await p.p.bringToFront(); await undo(p); await p.tap('撤回', { wait: 150 }); await a.p.bringToFront(); await yes(a); await has(a, '用户刚刚撤回了', '撤回'); eq([(await one(p, x)).st, await bal(p)].join(), 'off,' + was, '撤回后'); ok(!(await js(a, () => Todo.used('B-1'))), '占了流水号');
+  const y = await sent(p, E.App, '200'); await undo(p); await a.open(TOP); await choose(a, y); await pass(a, 'B-1', '200'); await yes(a); await p.p.bringToFront(); await p.tap('撤回', { wait: 150 }); await has(p, '不能再撤回', '处理后撤回'); eq([(await one(p, y)).st, await bal(p)].join(), 'ok,' + (was + 20000), '处理后');
 });
 /* 第十二轮改了规则：差额不能再存入。这里保留「两笔金额一样，按单号各算各的」，差额改到第十二轮的用例里断言不能存入 */
 test('十一轮02 两笔金额一样，倒着处理：一笔驳回，一笔存入，各是各的', WEB, async k => {

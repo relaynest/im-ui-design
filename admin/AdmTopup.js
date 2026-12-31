@@ -1,7 +1,7 @@
 // 充值确认。待办从 ../shared/topup-todo.js 取：用户提交的充值单和固定示例排在一起，按单号处理。同一笔只能处理一次，同一个流水号只能用一次，实际到账和申请金额一致才能存入
 // 几个窗口同时点时排队办（Page.turn），后一个重新核对；没办成就说明原因，填的内容不丢
 // 只有财务能处理，打开和确认时都查。「宁远」就是 App 和网页版里的我，存入后零钱、账单和充值进度跟着变
-const ACTS = {}, WHY = ['银行没有收到这笔钱', '付款人不是本人', '金额不对，已原路退回', '重复提交', '其他'], CLR = { no: '', amt: '', ck: false, e: '' };
+const ACTS = {}, WHY = ['银行没有收到这笔钱', '付款人不是本人', '金额不对', '重复提交', '其他'], CLR = { no: '', amt: '', ck: false, e: '' };
 class Component extends Page {
   get centerDialog() { return true; }
   constructor(p) { super(p); const l = Todo.rows(), q = new URLSearchParams(location.search).get('o'); this.state = { k: (l.find(r => r.k === q) || l[0] || {}).k, d: 0, msg: '', ...CLR }; }

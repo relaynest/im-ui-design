@@ -249,15 +249,16 @@
    *   演示：state.out 是 fail 先失败一次，old 先替别人改一项（从 sample 里挑），再走同一套核对 */
   const rowOf = o => (k, a, b) => [o.name(k), o.row && o.row(k, a, b) || o.word(k, a) + ' → ' + o.word(k, b)];
   K.review = (page, o) => {
-    const { d } = o, S = page.state, R = S.rv || {}, N = o.live(), ch = d.keys(N), V = d.merge(N), both = ch.filter(k => d.clash(k, N)), moved = d.moved(N), row = rowOf(o), now = JSON.stringify(N);
+    const { d } = o, S = page.state, R = S.rv || {}, N = o.live(), ch = d.keys(N), V = d.merge(N), both = ch.filter(k => d.clash(k, N)), moved = d.moved(N), row = rowOf(o), now = JSON.stringify(N), note = o.note(V), hit = o.hit ? o.hit() : [];
     const end = x => { page.setState({ rv: null, ...x }); page.close(); }, line = (l, from) => l.map(([k, v]) => row(k, from[k], v).join('：')).join('；');
     if (!ch.length) return K.sheet(page, { title: '没有要保存的修改', w: 480, body: K.note('你改的内容，和现在的设置一样。'), foot: K.btn('知道了', () => { d.clear(); end(); }) });
-    const e = o.wrong(V, page), put = (l, as) => { o.set(Object.fromEntries(l)); if (o.log) o.log(line(l, N), as, l.map(x => x[0])); };
-    /* 排队，轮到了再核对最新的设置和身份，改动和日志一起存 */
+    const diff = (R.from || []).map(([t, n], i) => n !== hit[i][1] && [t, n + ' 笔 → ' + hit[i][1] + ' 笔']).filter(Boolean), e = o.wrong(V, page), put = (l, as) => { o.set(Object.fromEntries(l)); if (o.log) o.log(line(l, N), as, l.map(x => x[0])); };
+    /* 排队，轮到了再核对最新的设置、身份和影响（o.note 重新算一遍，和刚才看到的不一样就先不存），改动和日志一起存 */
     const ok = () => page.turn(() => {
       const no = o.no && o.no(ch); if (no) return { no, deny: 1 };
       if (S.out === 'old') { const C = o.sample, k = [...ch, ...Object.keys(C)].find(k => (C[k] || []).some(x => x !== N[k] && x !== V[k])); put([[k, C[k].find(x => x !== N[k] && x !== V[k])]], 'sup'); }
-      const L = JSON.stringify(o.live()); if (L !== now || (R.step ? L !== R.ack : both.length)) return { rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0 } };
+      const L = JSON.stringify(o.live()); if (L !== now || (R.step ? L !== R.ack : both.length)) return { rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0, from: hit, why: '' } };
+      if (o.note(V) !== note) return { rv: { ...R, step: (R.step || 0) + 1, ack: L, bad: 0, from: hit, why: 'hit' } };
       if (S.out === 'fail' && !R.tried) return { rv: { ...R, tried: 1, bad: 1 } };
       put(ch.map(k => [k, V[k]]));
     }, r => {
@@ -267,11 +268,12 @@
       d.clear(); end(); page.say(o.done);
     });
     return K.sheet(page, { title: R.step ? '请再核对一遍' : o.title, w: 480, body: [
-      R.step > 0 && K.tip((R.step > 1 ? '刚刚又有人改过，已经换成最新的。' : '有几项刚刚在别处改过。') + '这次还没有保存，你的修改还在。', 'wait'),
+      R.step > 0 && K.tip((R.why ? '你打开这个窗口以后，受影响的单子有变化，下面已经换成最新的。' : R.step > 1 ? '刚刚又有人改过，已经换成最新的。' : '有几项刚刚在别处改过。') + '这次还没有保存，你的修改还在。', 'wait'),
+      diff.length > 0 && K.kv(diff),
       K.note('你要改的'), K.kv(ch.map(k => row(k, N[k], V[k]))),
       both.map(k => { const w = d.was(k)[k]; return [K.tip('「' + o.name(k) + '」两边都改了，保存后以你的为准。', 'wait'), K.kv([['你开始改时', o.word(k, w)], ['现在', o.word(k, N[k])], ['保存后', o.word(k, V[k])]])]; }),
       moved.length > 0 && [K.note('别处改过的，会保留'), K.kv(moved.map(m => row(...m)))],
-      e ? K.tip((both.length + moved.length ? '和最新的设置合在一起不对：' : '') + e, 'bad') : K.note(o.note(V)), R.bad > 0 && !e && K.tip(R.no || '没有保存成功，你的修改还在，可以重试。', 'bad')],
+      e ? K.tip((both.length + moved.length ? '和最新的设置合在一起不对：' : '') + e, 'bad') : K.note(note), R.bad > 0 && !e && K.tip(R.no || '没有保存成功，你的修改还在，可以重试。', 'bad')],
     foot: [K.btn(e ? '回去修改' : '再看看', () => end(e ? { e } : {}), 'plain'), !e && K.btn(R.bad ? '重试' : (R.step ? '核对过了，' : '') + o.ok, ok)] });
   };
   /* 页面上方的说明：我还没保存，别处已经改过 */

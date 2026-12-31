@@ -1,6 +1,6 @@
 // 第十二轮：几个窗口同一刻处理充值、差额不能存入、零钱总开关和充值开关合在一起、开关按身份控制
 const { test, eq, ok, APP, WEB } = require('../test.js');
-const { tab, DLG, js, front, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, E, TOP, has, start, sent, same, one, list, bal, choose, box, fill, pass, yes, reject, sw } = require('../topup-kit.js');
+const { undo, tab, DLG, js, front, DEAF, TWO, ST, CAP, field, put, press, save, cap, orders, E, TOP, has, start, sent, same, one, list, bal, choose, box, fill, pass, yes, reject, sw } = require('../topup-kit.js');
 const SAY = { done: '已经在别处处理过', off: '用户刚刚撤回', no: '流水号刚刚已经用过' }, okBtn = a => a.p.locator(DLG).last().getByRole('button', { name: '存入零钱', exact: true });
 /* 几个窗口在同一刻点。先各自就位，再约好同一个时间 */
 const burst = async (...l) => { const at = Date.now() + 260; const r = await Promise.all(l.map(b => b.evaluate((el, t) => new Promise(done => setTimeout(() => { const on = el.isConnected; if (on) el.click(); done(on); }, Math.max(0, t - Date.now()))), at))); ok(r.every(Boolean), '有的按钮没点到'); };
@@ -34,7 +34,7 @@ for (const n of [1, 2]) test('十二轮01 同一刻一边存入一边驳回，�
   const st = (await one(k, x)).st; ok(['ok', 'rej'].includes(st), st); await books(k, [x], was, st); eq((await js(a, () => { Page.store.load(); return Adm.logs().length; })), 1, '日志条数'); await has(st === 'ok' ? b : a, SAY.done, '没成的那边'); await front(p); await has(p, st === 'ok' ? '已存入零钱' : '没有通过', '用户');
 });
 for (const n of [1, 2]) test('十二轮01 同一刻用户撤回、财务存入：要么撤回、要么存入，不会两样都有（第 ' + n + ' 遍）', WEB, async k => {
-  const { p, x, was } = await two(k, '300'), a = await desk(k, DEAF); await choose(a, x); await pass(a, 'SIM-A', '300'); await front(p); await p.tap('撤回这次充值'); await burst(okBtn(a), p.p.locator(DLG).getByRole('button', { name: '撤回', exact: true })); await a.wait(150); await p.wait(150);
+  const { p, x, was } = await two(k, '300'), a = await desk(k, DEAF); await choose(a, x); await pass(a, 'SIM-A', '300'); await front(p); await undo(p); await burst(okBtn(a), p.p.locator(DLG).getByRole('button', { name: '撤回', exact: true })); await a.wait(150); await p.wait(150);
   const st = (await one(k, x)).st; ok(['ok', 'off'].includes(st), st); await books(k, [x], was, st); await has(st === 'ok' ? p : a, st === 'ok' ? '不能再撤回' : SAY.off, '没成的那边');
 });
 test('十二轮01 同一刻两个用户窗口各提交一笔，财务又在存入第三笔：三样都在', WEB, async k => {
