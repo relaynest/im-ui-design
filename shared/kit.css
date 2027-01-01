@@ -226,6 +226,7 @@
 .adm-rec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--txt-14); color: var(--ink-label) }
 .adm-body { flex: 1; padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 18px }
 @media (max-width: 860px) {
+  .shell:has(> .adm-rail) { flex-flow: column nowrap !important }
   .adm-rail { width: auto !important; height: auto; position: static; padding: 10px 14px }
   .adm-logo { padding: 0 }
   .adm-more { display: block }
